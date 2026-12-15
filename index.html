@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ELISE OS 2004 // St. Mark's Interactive</title>
+  <style>
+    :root {
+      --burgundy: #7a1020;
+      --burgundy-dark: #3b050d;
+      --gold: #ebd078;
+      --cream: #f7f2eb;
+      --ink: #1f1718;
+      --silver-top: #eef1f6;
+      --silver-bot: #9aa2b0;
+    }
+
+    * { box-sizing: border-box; user-select: none; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, #2d141d 0%, #090305 100%);
+      font-family: "Courier New", Courier, monospace;
+      color: var(--ink);
+      padding: 12px;
+    }
+
+    /* SLEEK 2004 FLIP-PHONE + TAMAGOTCHI CHASSIS */
+    .device {
+      width: 100%;
+      max-width: 440px;
+      background: linear-gradient(160deg, var(--silver-top) 0%, #c6cdd8 45%, var(--silver-bot) 100%);
+      border-radius: 38px;
+      padding: 16px 16px 20px;
+      border: 4px solid #353a42;
+      box-shadow:
+        0 25px 70px rgba(0, 0, 0, 0.9),
+        inset 0 3px 8px #ffffff,
+        inset 0 -5px 12px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+
+    .antenna {
+      position: absolute;
+      top: -26px;
+      right: 42px;
+      width: 15px;
+      height: 28px;
+      background: linear-gradient(90deg, #434852, #1d2026);
+      border-radius: 7px 7px 0 0;
+    }
+
+    .top-speaker {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      color: #353a42;
+      font-size: 0.68rem;
+      font-weight: 900;
+      letter-spacing: 2px;
+    }
+
+    .grill {
+      width: 46px;
+      height: 5px;
+      background: #353a42;
+      border-radius: 4px;
+    }
+
+    /* MAIN LCD DISPLAY */
+    .lcd-bezel {
+      width: 100%;
+      background: #171415;
+      padding: 9px;
+      border-radius: 20px;
+      border: 3px solid var(--burgundy);
+      box-shadow: inset 0 4px 12px rgba(0,0,0,0.85);
+    }
+
+    .lcd-screen {
+      height: 410px;
+      background: var(--cream);
+      border-radius: 13px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* TOP PHONE STATUS BAR */
+    .status-bar {
+      background: var(--burgundy);
+      color: var(--gold);
+      padding: 5px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.66rem;
+      font-weight: bold;
+      z-index: 5;
+    }
+
+    /* SUB-HUD: ROOMS & STATS */
+    .sub-hud {
+      background: #23181a;
+      color: #fff;
+      padding: 5px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.62rem;
+      gap: 4px;
+    }
+
+    .room-pills { display: flex; gap: 3px; }
+    .r-pill {
+      background: #3d2c2f;
+      color: var(--gold);
+      border: 1px solid var(--gold);
+      border-radius: 4px;
+      padding: 2px 5px;
+      font-size: 0.58rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .r-pill.active { background: var(--gold); color: #23181a; }
+
+    /* PLAYABLE WORLD STAGE */
+    .stage {
+      flex: 1;
+      position: relative;
+      cursor: pointer;
+      overflow: hidden;
+      transition: background 0.35s ease;
+    }
+    .stage.hallway { background: linear-gradient(180deg, #eae0d5 0%, #dcd0c0 72%, #b59d84 72%, #998168 100%); }
+    .stage.gym { background: linear-gradient(180deg, #f5e6d8 0%, #e6cfb8 72%, #c98c50 72%, #ad7238 100%); }
+    .stage.bleachers { background: linear-gradient(180deg, #272036 0%, #3f3354 72%, #57525c 72%, #3e3a42 100%); }
+    .stage.assembly { background: linear-gradient(180deg, #3d1820 0%, #612633 72%, #7d5b40 72%, #5e422c 100%); }
+
+    .npc {
+      position: absolute;
+      bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      z-index: 4;
+      transition: transform 0.15s ease;
+    }
+    .npc:hover { transform: scale(1.06); }
+    .npc img {
+      height: 165px;
+      width: auto;
+      object-fit: contain;
+      animation: floatIdle 2.2s ease-in-out infinite;
+    }
+    .name-tag {
+      background: rgba(31, 23, 24, 0.85);
+      color: var(--gold);
+      font-size: 0.58rem;
+      font-weight: bold;
+      padding: 1px 6px;
+      border-radius: 6px;
+      margin-bottom: 2px;
+    }
+    @keyframes floatIdle { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+
+    .elise-avatar {
+      position: absolute;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 6;
+      transition: left 0.55s linear;
+      pointer-events: none;
+    }
+    .elise-avatar img {
+      height: 172px;
+      width: auto;
+      object-fit: contain;
+      animation: bob 1.2s ease-in-out infinite;
+    }
+    .elise-avatar.walking img { animation: walk 0.28s ease-in-out infinite; }
+    .elise-avatar.flipped img { transform: scaleX(-1); }
+    @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+    @keyframes walk { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-7px) rotate(3deg); } }
+
+    .prop-item {
+      position: absolute;
+      bottom: 84px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      z-index: 3;
+    }
+
+    /* BOTTOM DIALOGUE STRIP */
+    .dialogue-strip {
+      background: #fff;
+      border-top: 2px solid var(--ink);
+      padding: 8px 10px;
+      font-size: 0.72rem;
+      font-weight: bold;
+      min-height: 74px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+    }
+    .choice-bar { display: flex; gap: 5px; flex-wrap: wrap; }
+
+    /* =========================================
+       FULL-SCREEN FLIP-PHONE OS OVERLAY
+       ========================================= */
+    .phone-os {
+      position: absolute;
+      inset: 24px 0 0 0;
+      background: #e9eff5;
+      z-index: 30;
+      display: none;
+      flex-direction: column;
+    }
+    .phone-os.open { display: flex; }
+
+    .os-topbar {
+      background: #1d3557;
+      color: #fff;
+      padding: 5px 9px;
+      font-size: 0.68rem;
+      font-weight: bold;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .os-btn-sm {
+      background: var(--gold);
+      color: var(--ink);
+      border: none;
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-size: 0.62rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    /* App Grid */
+    .app-grid {
+      flex: 1;
+      padding: 14px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      align-content: center;
+      background: linear-gradient(180deg, #f2f7fc 0%, #cfe0f5 100%);
+    }
+
+    .app-icon {
+      background: #fff;
+      border: 2px solid #1d3557;
+      border-radius: 14px;
+      padding: 10px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #1d3557;
+      text-align: center;
+    }
+    .app-icon:active { transform: translateY(2px); box-shadow: none; }
+    .app-icon span.em { font-size: 1.6rem; }
+    .app-icon span.lbl { font-size: 0.6rem; font-weight: bold; color: #1d3557; }
+
+    /* Inner Phone App View */
+    .inner-app {
+      position: absolute;
+      inset: 0;
+      background: #f8fafc;
+      display: none;
+      flex-direction: column;
+      z-index: 35;
+    }
+    .inner-app.open { display: flex; }
+
+    /* SMS App */
+    .contact-bar {
+      display: flex;
+      background: #23181a;
+      padding: 4px;
+      gap: 3px;
+      overflow-x: auto;
+    }
+    .c-tab {
+      flex: 1;
+      background: #3d2c2f;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      padding: 4px 3px;
+      font-size: 0.58rem;
+      font-weight: bold;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .c-tab.active { background: var(--gold); color: var(--ink); }
+
+    .chat-box {
+      flex: 1;
+      padding: 8px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.68rem;
+      background: #e6ecf2;
+    }
+    .msg-bubble {
+      max-width: 82%;
+      padding: 6px 8px;
+      border-radius: 10px;
+      font-weight: bold;
+      line-height: 1.3;
+    }
+    .msg-bubble.in { background: #fff; align-self: flex-start; border: 1px solid #b8c4d0; }
+    .msg-bubble.out { background: var(--burgundy); color: #fff; align-self: flex-end; }
+
+    .composer {
+      background: #d5dde6;
+      padding: 6px;
+      border-top: 1px solid #aab6c4;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .cat-row, .opt-row {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+    }
+    .cat-row button {
+      background: #23181a;
+      color: var(--gold);
+      border: none;
+      border-radius: 4px;
+      font-size: 0.58rem;
+      padding: 3px 6px;
+      white-space: nowrap;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .opt-row button {
+      background: #fff;
+      color: var(--ink);
+      border: 1px solid var(--ink);
+      border-radius: 5px;
+      font-size: 0.6rem;
+      padding: 4px 6px;
+      white-space: nowrap;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: bold;
+    }
+    .type-row { display: flex; gap: 4px; }
+    .type-row input {
+      flex: 1;
+      padding: 5px 7px;
+      border: 1.5px solid var(--ink);
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 0.68rem;
+      user-select: text;
+    }
+    .type-row button {
+      background: var(--burgundy);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 0 10px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    /* Mini-Games Canvas/Grid */
+    .game-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px;
+      background: #fff;
+    }
+
+    .snake-board {
+      display: grid;
+      grid-template-columns: repeat(14, 17px);
+      grid-template-rows: repeat(14, 17px);
+      gap: 1px;
+      background: #cbd5e1;
+      border: 2px solid #1d3557;
+    }
+    .cell { width: 17px; height: 17px; background: #f8fafc; }
+    .cell.body { background: var(--burgundy); border-radius: 3px; }
+    .cell.treat { background: var(--gold); border-radius: 50%; }
+
+    /* HINGE & HARDWARE KEYPAD */
+    .hinge {
+      width: 94%;
+      height: 12px;
+      background: linear-gradient(180deg, #525864, #282c33, #7a8291);
+      border-radius: 6px;
+      margin: 9px 0;
+    }
+
+    .hw-controls {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      padding: 0 6px;
+    }
+
+    .hw-key {
+      background: linear-gradient(180deg, #ffffff, #cfd5de);
+      border: 2px solid #454b54;
+      border-radius: 12px;
+      padding: 7px 4px;
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: bold;
+      color: #1f242b;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #454b54;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.1;
+    }
+    .hw-key span { font-size: 0.5rem; opacity: 0.7; }
+    .hw-key:active { transform: translateY(2px); box-shadow: none; }
+    .hw-key.phone-open { background: var(--burgundy); color: var(--gold); border-color: #2b040a; }
+    .hw-key.green { background: #2b9348; color: #fff; border-color: #144521; }
+    .hw-key.red { background: #c92a2a; color: #fff; border-color: #591010; }
+  </style>
+</head>
+<body>
+
+  <div class="device">
+    <div class="antenna"></div>
+    <div class="top-speaker">
+      <span>LIONS</span>
+      <div class="grill"></div>
+      <span>2004</span>
+    </div>
+
+    <div class="lcd-bezel">
+      <div class="lcd-screen">
+        <!-- TOP PHONE STATUS -->
+        <div class="status-bar">
+          <span>📶 ST.MARKS</span>
+          <span>❤️ ANYA: <b id="anyaStat">75</b>% | 🔥 DRAMA: <b id="dramaStat">40</b>%</span>
+          <span>🔋 99%</span>
+        </div>
+
+        <!-- ROOM SWITCHER -->
+        <div class="sub-hud">
+          <div class="room-pills">
+            <button class="r-pill active" onclick="setRoom('hallway', this)">HALL</button>
+            <button class="r-pill" onclick="setRoom('gym', this)">GYM</button>
+            <button class="r-pill" onclick="setRoom('bleachers', this)">BLEACHERS</button>
+            <button class="r-pill" onclick="setRoom('assembly', this)">ASSEMBLY</button>
+          </div>
+          <span style="color:var(--gold);cursor:pointer;" onclick="cycleEliseLook()">👗 OUTFIT</span>
+        </div>
+
+        <!-- INTERACTIVE STAGE -->
+        <div class="stage hallway" id="stage" onclick="walkOnTap(event)">
+          <div id="stageEntities"></div>
+          <div class="elise-avatar" id="eliseAvatar">
+            <img id="eliseSprite" src="elise_tracksuit.png" alt="Elise" />
+          </div>
+        </div>
+
+        <!-- DIALOGUE BAR -->
+        <div class="dialogue-strip">
+          <div id="dialogueText">Tap the floor to walk, tap Anya or Lisbeth to talk, or open your Flip-Phone!</div>
+          <div class="choice-bar" id="choiceBar"></div>
+        </div>
+
+        <!-- =====================================
+             FLIP-PHONE DASHBOARD OVERLAY
+             ===================================== -->
+        <div class="phone-os" id="phoneOS">
+          <div class="os-topbar">
+            <span>📱 FLIP-PHONE OS v2.4</span>
+            <button class="os-btn-sm" onclick="togglePhoneOS(false)">BACK TO WORLD ✕</button>
+          </div>
+
+          <!-- 6-APP HOME MENU -->
+          <div class="app-grid">
+            <div class="app-icon" onclick="openInnerApp('sms')">
+              <span class="em">💬</span>
+              <span class="lbl">TEXTS (60+)</span>
+            </div>
+            <div class="app-icon" onclick="openInnerApp('beat')">
+              <span class="em">💃</span>
+              <span class="lbl">LIONS BEAT</span>
+            </div>
+            <div class="app-icon" onclick="openInnerApp('snake')">
+              <span class="em">🐍</span>
+              <span class="lbl">Y2K SNAKE</span>
+            </div>
+            <div class="app-icon" onclick="openInnerApp('dodge')">
+              <span class="em">🏃‍♀️</span>
+              <span class="lbl">HALL DODGE</span>
+            </div>
+            <div class="app-icon" onclick="openInnerApp('gossip')">
+              <span class="em">🔥</span>
+              <span class="lbl">RUMOR BOARD</span>
+            </div>
+            <div class="app-icon" onclick="openInnerApp('cam')">
+              <span class="em">📸</span>
+              <span class="lbl">SELFIE CAM</span>
+            </div>
+          </div>
+
+          <!-- APP 1: 60+ TEXT MESSENGER -->
+          <div class="inner-app" id="inner-sms">
+            <div class="os-topbar" style="background:var(--burgundy);">
+              <span>💬 ST. MARK'S SMS</span>
+              <button class="os-btn-sm" onclick="closeInnerApp()">APPS</button>
+            </div>
+            <div class="contact-bar">
+              <button class="c-tab active" id="tab-anya" onclick="pickContact('anya')">ANYA</button>
+              <button class="c-tab" id="tab-lisbeth" onclick="pickContact('lisbeth')">LISBETH</button>
+              <button class="c-tab" id="tab-lions" onclick="pickContact('lions')">LIONS GC</button>
+              <button class="c-tab" id="tab-thomas" onclick="pickContact('thomas')">FR. THOMAS</button>
+              <button class="c-tab" id="tab-anon" onclick="pickContact('anon')">UNKNOWN</button>
+            </div>
+            <div class="chat-box" id="chatBox"></div>
+            <div class="composer">
+              <div class="cat-row" id="catRow"></div>
+              <div class="opt-row" id="optRow"></div>
+              <div class="type-row">
+                <input type="text" id="customSms" placeholder="Type any custom text..." onkeydown="if(event.key==='Enter') sendCustomSms()" />
+                <button onclick="sendCustomSms()">SEND</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- APP 2: LIONS RHYTHM BEAT -->
+          <div class="inner-app" id="inner-beat">
+            <div class="os-topbar" style="background:var(--burgundy);">
+              <span>💃 LIONS CHOREO // HITS: <b id="beatHits">0</b></span>
+              <button class="os-btn-sm" onclick="closeInnerApp()">EXIT</button>
+            </div>
+            <div class="game-wrap">
+              <div id="beatBox" style="width:100%;height:265px;border:2px solid #1d3557;border-radius:8px;position:relative;overflow:hidden;background:#eef5fc;">
+                <div style="position:absolute;bottom:10px;left:0;right:0;height:30px;background:rgba(122,16,32,0.18);border-top:2px solid #7a1020;border-bottom:2px solid #7a1020;display:flex;justify-content:space-around;align-items:center;font-weight:bold;">
+                  <span>◀</span><span>▲</span><span>▼</span><span>▶</span>
+                </div>
+              </div>
+              <div style="display:flex;gap:6px;width:100%;">
+                <button class="hw-key" style="flex:1;" onclick="pressBeat(0)">◀</button>
+                <button class="hw-key" style="flex:1;" onclick="pressBeat(1)">▲</button>
+                <button class="hw-key" style="flex:1;" onclick="pressBeat(2)">▼</button>
+                <button class="hw-key" style="flex:1;" onclick="pressBeat(3)">▶</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- APP 3: Y2K SNAKE -->
+          <div class="inner-app" id="inner-snake">
+            <div class="os-topbar" style="background:var(--burgundy);">
+              <span>🐍 SNAKE // SCORE: <b id="snakeScore">0</b></span>
+              <button class="os-btn-sm" onclick="closeInnerApp()">EXIT</button>
+            </div>
+            <div class="game-wrap">
+              <div class="snake-board" id="snakeBoard"></div>
+              <div style="font-size:0.64rem;font-weight:bold;">Use D-Pad buttons below or Arrow keys!</div>
+            </div>
+          </div>
+
+          <!-- APP 4: HALLWAY RUMOR DODGE -->
+          <div class="inner-app" id="inner-dodge">
+            <div class="os-topbar" style="background:var(--burgundy);">
+              <span>🏃‍♀️ DODGE RUMORS // <b id="dodgeScore">0</b>s</span>
+              <button class="os-btn-sm" onclick="closeInnerApp()">EXIT</button>
+            </div>
+            <div class="game-wrap">
+              <div id="dodgeArena" style="width:100%;height:265px;border:2px solid #1d3557;border-radius:8px;position:relative;overflow:hidden;background:#f7f2eb;">
+                <img id="dodgeElise" src="elise_tracksuit.png" style="position:absolute;bottom:6px;left:50%;transform:translateX(-50%);height:68px;" />
+              </div>
+              <div style="display:flex;gap:8px;width:100%;">
+                <button class="hw-key" style="flex:1;" onclick="moveDodge(-18)">◀ LEFT</button>
+                <button class="hw-key" style="flex:1;" onclick="moveDodge(18)">RIGHT ▶</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- APP 5: GOSSIP BOARD -->
+          <div class="inner-app" id="inner-gossip">
+            <div class="os-topbar" style="background:var(--burgundy);">
+              <span>🔥 ST. MARK'S GOSSIP</span>
+              <button class="os-btn-sm" onclick="closeInnerApp()">APPS</button>
+            </div>
+            <div class="chat-box" id="gossipBox"></div>
+            <div class="composer">
+              <button class="hw-key phone-open" style="width:100%;padding:7px;" onclick="addNewRumor()">+ Post Anonymous Lions Rumor</button>
+            </div>
+          </div>
+
+          <!-- APP 6: SELFIE CAM -->
+          <div class="inner-app" id="inner-cam">
+            <div class="os-topbar" style="background:var(--burgundy);">
+              <span>📸 0.3MP FLIP CAM</span>
+              <button class="os-btn-sm" onclick="closeInnerApp()">APPS</button>
+            </div>
+            <div class="game-wrap" style="justify-content:center;gap:12px;">
+              <img id="selfieImg" src="elise_silly.png" style="height:210px;object-fit:contain;border:3px solid var(--ink);border-radius:12px;background:#fff;padding:8px;" />
+              <div style="display:flex;gap:8px;width:90%;">
+                <button class="hw-key" style="flex:1;" onclick="cycleEliseLook()">👗 Pose</button>
+                <button class="hw-key phone-open" style="flex:1;" onclick="sendSelfieToAnya()">💌 Send to Anya</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <div class="hinge"></div>
+
+    <!-- WORKING PHYSICAL PHONE KEYPAD -->
+    <div class="hw-controls">
+      <button class="hw-key green" onclick="openDirectSms()">TEXTS<span>60+ SMS</span></button>
+      <button class="hw-key" onclick="dpad('UP')">▲ 2<span>ABC</span></button>
+      <button class="hw-key phone-open" onclick="togglePhoneOS()">📱 PHONE<span>APPS / GAMES</span></button>
+
+      <button class="hw-key" onclick="dpad('LEFT')">◀ 4<span>GHI</span></button>
+      <button class="hw-key" onclick="dpad('DOWN')">▼ 5<span>JKL</span></button>
+      <button class="hw-key" onclick="dpad('RIGHT')">▶ 6<span>MNO</span></button>
+
+      <button class="hw-key" onclick="openDirectApp('beat')">7 💃<span>BEAT</span></button>
+      <button class="hw-key" onclick="openDirectApp('snake')">8 🐍<span>SNAKE</span></button>
+      <button class="hw-key red" onclick="togglePhoneOS(false)">EXIT<span>WORLD</span></button>
+    </div>
+  </div>
+
+  <script>
+    // Retro Y2K Sound Beep Helper
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function beep(freq = 520, dur = 0.06) {
+      try {
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "square";
+        osc.frequency.value = freq;
+        gain.gain.value = 0.04;
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    // =====================================
+    // WORLD & CHARACTERS
+    // =====================================
+    const LOOKS = ["elise_tracksuit.png", "elise_annoyed.png", "elise_silly.png"];
+    let lookIdx = 0;
+    let eliseX = 50;
+    let room = "hallway";
+    let walkTimer = null;
+    let anyaBond = 75;
+    let drama = 40;
+
+    const eliseAvatar = document.getElementById("eliseAvatar");
+    const eliseSprite = document.getElementById("eliseSprite");
+    const stage = document.getElementById("stage");
+    const entities = document.getElementById("stageEntities");
+    const dialogueText = document.getElementById("dialogueText");
+    const choiceBar = document.getElementById("choiceBar");
+
+    function updateStats(b = 0, d = 0) {
+      anyaBond = Math.max(0, Math.min(100, anyaBond + b));
+      drama = Math.max(0, Math.min(100, drama + d));
+      document.getElementById("anyaStat").textContent = anyaBond;
+      document.getElementById("dramaStat").textContent = drama;
+    }
+
+    function setLook(i) {
+      lookIdx = i;
+      eliseSprite.src = LOOKS[lookIdx];
+      document.getElementById("selfieImg").src = LOOKS[lookIdx];
+    }
+
+    function cycleEliseLook() {
+      beep(660);
+      setLook((lookIdx + 1) % LOOKS.length);
+    }
+
+    function walkTo(x, cb = null) {
+      x = Math.max(12, Math.min(88, x));
+      if (x < eliseX) eliseAvatar.classList.add("flipped");
+      else if (x > eliseX) eliseAvatar.classList.remove("flipped");
+
+      eliseAvatar.classList.add("walking");
+      eliseX = x;
+      eliseAvatar.style.left = eliseX + "%";
+      clearTimeout(walkTimer);
+      walkTimer = setTimeout(() => {
+        eliseAvatar.classList.remove("walking");
+        if (cb) cb();
+      }, 550);
+    }
+
+    function walkOnTap(e) {
+      const rect = stage.getBoundingClientRect();
+      choiceBar.innerHTML = "";
+      walkTo(((e.clientX - rect.left) / rect.width) * 100);
+    }
+
+    function setRoom(r, btn) {
+      beep(480);
+      room = r;
+      stage.className = "stage " + r;
+      document.querySelectorAll(".r-pill").forEach(p => p.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      choiceBar.innerHTML = "";
+      renderWorld();
+    }
+
+    function renderWorld() {
+      entities.innerHTML = "";
+      if (room === "hallway") {
+        dialogueText.textContent = "St. Mark's Hallway: Tap Anya or Lisbeth to talk, or press 📱 PHONE!";
+        spawnNPC("ANYA", "anya.png", 80, () => walkTo(64, () => {
+          setLook(2);
+          dialogueText.textContent = "ANYA: \"Elise, everyone is whispering about us after assembly...\"";
+          setChoices([
+            { txt: "Comfort Anya ❤️", fn: () => { updateStats(8, -4); dialogueText.textContent = "ELISE: \"Let them talk. Stick with me after bell.\""; } },
+            { txt: "Text on Flip-Phone 📱", fn: () => openDirectSms("anya") }
+          ]);
+        }));
+        spawnNPC("LISBETH", "lisbeth.png", 18, () => walkTo(34, () => {
+          setLook(1);
+          dialogueText.textContent = "LISBETH: \"Father Thomas is asking questions about the Lions routine.\"";
+          setChoices([
+            { txt: "Roll eyes 🙄", fn: () => { updateStats(0, 10); dialogueText.textContent = "ELISE: \"Worry about your own choreography, Lisbeth.\""; } },
+            { txt: "Go to Gym 💃", fn: () => setRoom("gym", document.querySelectorAll(".r-pill")[1]) }
+          ]);
+        }));
+      } else if (room === "gym") {
+        dialogueText.textContent = "Lions Gym: Practice choreography with Lisbeth!";
+        spawnNPC("LISBETH", "lisbeth.png", 22, () => walkTo(38, () => {
+          setLook(0);
+          dialogueText.textContent = "LISBETH: \"Ready to run the routine from the top?\"";
+          setChoices([{ txt: "Play Lions Beat 💃", fn: () => openDirectApp("beat") }]);
+        }));
+      } else if (room === "bleachers") {
+        dialogueText.textContent = "Behind the Bleachers: Quiet escape with Anya.";
+        spawnNPC("ANYA", "anya.png", 74, () => walkTo(58, () => {
+          setLook(2);
+          dialogueText.textContent = "ANYA: \"Thanks for sneaking me out here...\"";
+          setChoices([
+            { txt: "Share earbuds 🎧", fn: () => { updateStats(12, -8); setLook(0); dialogueText.textContent = "Elise hands Anya one white earbud."; } },
+            { txt: "Take Selfie 📸", fn: () => openDirectApp("cam") }
+          ]);
+        }));
+      } else if (room === "assembly") {
+        dialogueText.textContent = "Assembly Hall: Mass panic in the pews!";
+        spawnNPC("ANYA", "anya.png", 76, () => walkTo(60, () => {
+          setLook(1);
+          dialogueText.textContent = "ANYA: \"People are fainting in the front row!\"";
+          setChoices([
+            { txt: "Grab Anya & slip out", fn: () => { updateStats(10, 5); setRoom("bleachers", document.querySelectorAll(".r-pill")[2]); } }
+          ]);
+        }));
+        spawnNPC("LISBETH", "lisbeth.png", 20, () => walkTo(36, () => {
+          setLook(1);
+          dialogueText.textContent = "LISBETH: \"Keep the squad calm, Elise!\"";
+        }));
+      }
+    }
+
+    function spawnNPC(name, src, x, onClick) {
+      const div = document.createElement("div");
+      div.className = "npc";
+      div.style.left = x + "%";
+      div.style.transform = "translateX(-50%)";
+      div.onclick = (e) => { e.stopPropagation(); beep(580); onClick(); };
+      div.innerHTML = `<div class="name-tag">${name}</div><img src="${src}" alt="${name}" />`;
+      entities.appendChild(div);
+    }
+
+    function setChoices(arr) {
+      choiceBar.innerHTML = "";
+      arr.forEach(c => {
+        const b = document.createElement("button");
+        b.className = "r-pill active";
+        b.textContent = c.txt;
+        b.onclick = (e) => { e.stopPropagation(); beep(620); choiceBar.innerHTML = ""; c.fn(); };
+        choiceBar.appendChild(b);
+      });
+    }
+
+    // =====================================
+    // FLIP-PHONE OS & 60+ TEXT MESSAGES
+    // =====================================
+    let activeContact = "anya";
+    let activeCat = 0;
+
+    const SMS_DB = {
+      anya: [
+        {
+          cat: "Flirt ❤️",
+          opts: [
+            { q: "u looked cute at assembly today 😳", a: "STOPPP Elise someone is gonna see my screen ❤️", b: 8, lk: 2 },
+            { q: "wish u were sitting next to me rn", a: "look over by the door in 2 mins...", b: 7, lk: 2 },
+            { q: "can I steal u after 4th period?", a: "yes pls rescue me from bio class 😭", b: 6, lk: 2 },
+            { q: "ur my favorite person at St. Mark's", a: "Elise Zakaria being soft?? saving this forever.", b: 10, lk: 2 }
+          ]
+        },
+        {
+          cat: "Drama 🔥",
+          opts: [
+            { q: "did u hear what they're saying about the Lions?", a: "yeah acting like our dance cursed the school 🙄", d: 5, lk: 1 },
+            { q: "don't let Father Thomas scare u", a: "i'm trying not to, it's getting so intense", b: 5, lk: 0 },
+            { q: "are u feeling dizzy or anything?", a: "no i'm fine, everyone is just panicking", b: 4, lk: 0 },
+            { q: "if they cancel showcase i'm rioting", a: "honestly same, u worked too hard on it", b: 6, lk: 1 }
+          ]
+        },
+        {
+          cat: "Sneak Out 🎧",
+          opts: [
+            { q: "meet behind the bleachers in 5?", a: "already walking out the side door 💨", b: 7, lk: 0 },
+            { q: "bring sodas from the vending machine", a: "grabbing two right now!", b: 5, lk: 2 },
+            { q: "wanna listen to my new mixtape?", a: "only if i get the left earbud 🎧", b: 8, lk: 0 },
+            { q: "skip last period with me?", a: "you're a bad influence... okay fine.", b: 9, lk: 2 }
+          ]
+        },
+        {
+          cat: "Tease 😜",
+          opts: [
+            { q: "why do u look so serious in class lol", a: "because sister mary is staring right at me!!", b: 4, lk: 2 },
+            { q: "admit it, Lions are cooler than choir", a: "obviously, don't let lisbeth hear u", b: 5, lk: 2 },
+            { q: "u owe me a dance practice", a: "i have two left feet and u know it 😂", b: 6, lk: 2 },
+            { q: "stop overthinking everything", a: "easier said than done when ur not co-captain!", b: 4, lk: 0 }
+          ]
+        }
+      ],
+      lisbeth: [
+        {
+          cat: "Lions Squad 🦁",
+          opts: [
+            { q: "we need extra gym time before Friday", a: "I already reserved the gym from 3 to 5.", d: -4, lk: 0 },
+            { q: "everyone wears the red tracksuits", a: "Agreed. Tell the freshmen no excuses.", d: -3, lk: 0 },
+            { q: "my solo transition stays in the routine", a: "Fine, just make sure it stays on count.", d: 4, lk: 1 },
+            { q: "good job leading warmups today", a: "...Thanks, Elise. You did well too.", d: -8, lk: 0 }
+          ]
+        },
+        {
+          cat: "Argue 🙄",
+          opts: [
+            { q: "stop acting like the principal's spy", a: "I'm trying to keep our team from getting shut down!", d: 10, lk: 1 },
+            { q: "you're way too uptight about rules", a: "And you're way too reckless, Elise.", d: 8, lk: 1 },
+            { q: "mind your own business about Anya", a: "I didn't even say anything! Just be careful.", d: 9, lk: 1 },
+            { q: "whatever, see u at practice", a: "Don't be late this time.", d: 3, lk: 1 }
+          ]
+        },
+        {
+          cat: "School Panic 🚨",
+          opts: [
+            { q: "is the assembly really cancelled?", a: "Yes, three more students went to the nurse.", d: 6, lk: 1 },
+            { q: "reporters are outside the front gate", a: "Nobody talks to the press without us knowing.", d: 5, lk: 0 },
+            { q: "do u believe the contagion rumor?", a: "Of course not, it's pure mass hysteria.", d: -5, lk: 0 },
+            { q: "we need to stick together as captains", a: "For once, Elise, we completely agree.", d: -10, lk: 0 }
+          ]
+        }
+      ],
+      lions: [
+        {
+          cat: "Hype 🔥",
+          opts: [
+            { q: "LIONS ON TOP 🔥 nobody touches our routine", a: "CHLOE: PERIOD CO-CAPTAIN!! 🦁❤️", d: -3, lk: 0 },
+            { q: "bringing boombox to the courtyard", a: "MAYA: omw with extra batteries!", d: 2, lk: 0 },
+            { q: "bedazzling jackets after school who's in?", a: "CHLOE: ME!! bringing rhinestones ✨", b: 3, lk: 2 },
+            { q: "ignore the haters at assembly", a: "MAYA: they're literally obsessed with us lol", d: 4, lk: 2 }
+          ]
+        },
+        {
+          cat: "Practice 💃",
+          opts: [
+            { q: "5-6-7-8 starts sharp at 3:15!", a: "CHLOE: locked in! 🫡", lk: 0 },
+            { q: "don't forget water bottles today", a: "MAYA: thank uuu", lk: 0 },
+            { q: "new formation is on gym whiteboard", a: "CHLOE: looks fire 🔥", lk: 0 },
+            { q: "who took my red scrunchie??", a: "MAYA: check Lisbeth's bag 😂", lk: 2 }
+          ]
+        }
+      ],
+      thomas: [
+        {
+          cat: "Office ⛪",
+          opts: [
+            { q: "Father Thomas, the Lions didn't cause this.", a: "We will discuss the dance assembly in my office, Elise.", d: 8, lk: 1 },
+            { q: "Students are just stressed about exams.", a: "Please keep the dance squad calm during prayer.", d: -4, lk: 0 },
+            { q: "Can we still practice in the gym today?", a: "Only under strict faculty supervision.", d: 2, lk: 1 },
+            { q: "Yes Father, we'll set a good example.", a: "Thank you, Elise. I appreciate your leadership.", d: -8, lk: 0 }
+          ]
+        }
+      ],
+      anon: [
+        {
+          cat: "Unknown 👁️",
+          opts: [
+            { q: "who is this??", a: "Someone who saw what happened after Lions practice...", d: 12, lk: 1 },
+            { q: "stop texting my flip-phone", a: "Everyone at St. Mark's is watching you, Elise.", d: 10, lk: 1 },
+            { q: "you don't scare me 🙄", a: "We'll see what happens at Friday's assembly.", d: 8, lk: 1 },
+            { q: "is this a prank from choir?", a: "Read receipts off. Watch your back.", d: 7, lk: 1 }
+          ]
+        }
+      ]
+    };
+
+    const THREADS = {
+      anya: [{ dir: "in", txt: "hey are u free between classes? ❤️" }],
+      lisbeth: [{ dir: "in", txt: "Elise, we need to talk about the dance routine." }],
+      lions: [{ dir: "in", txt: "CHLOE: Lions group chat is live!! 🦁" }],
+      thomas: [{ dir: "in", txt: "ST. MARK'S OFFICE: Please report after 4th period." }],
+      anon: [{ dir: "in", txt: "UNKNOWN: I know what started it at St. Mark's..." }]
+    };
+
+    function togglePhoneOS(force = null) {
+      beep(620);
+      const os = document.getElementById("phoneOS");
+      const open = force !== null ? force : !os.classList.contains("open");
+      if (open) {
+        os.classList.add("open");
+      } else {
+        closeInnerApp();
+        os.classList.remove("open");
+      }
+    }
+
+    function openInnerApp(app) {
+      beep(700);
+      closeInnerApp();
+      document.getElementById("inner-" + app).classList.add("open");
+      if (app === "sms") pickContact(activeContact);
+      if (app === "beat") startBeat();
+      if (app === "snake") startSnake();
+      if (app === "dodge") startDodge();
+      if (app === "gossip") renderGossip();
+    }
+
+    function openDirectSms(contact = "anya") {
+      togglePhoneOS(true);
+      activeContact = contact;
+      openInnerApp("sms");
+    }
+
+    function openDirectApp(app) {
+      togglePhoneOS(true);
+      openInnerApp(app);
+    }
+
+    function closeInnerApp() {
+      stopBeat();
+      stopSnake();
+      stopDodge();
+      document.querySelectorAll(".inner-app").forEach(a => a.classList.remove("open"));
+    }
+
+    function pickContact(c) {
+      activeContact = c;
+      activeCat = 0;
+      document.querySelectorAll(".c-tab").forEach(t => t.classList.remove("active"));
+      document.getElementById("tab-" + c).classList.add("active");
+      renderSms();
+    }
+
+    function renderSms() {
+      const box = document.getElementById("chatBox");
+      box.innerHTML = "";
+      THREADS[activeContact].forEach(m => {
+        const d = document.createElement("div");
+        d.className = "msg-bubble " + m.dir;
+        d.textContent = m.txt;
+        box.appendChild(d);
+      });
+      box.scrollTop = box.scrollHeight;
+
+      const catRow = document.getElementById("catRow");
+      catRow.innerHTML = "";
+      SMS_DB[activeContact].forEach((item, i) => {
+        const b = document.createElement("button");
+        b.textContent = item.cat;
+        if (i === activeCat) b.style.background = "#7a1020";
+        b.onclick = () => { beep(550); activeCat = i; renderSms(); };
+        catRow.appendChild(b);
+      });
+
+      const optRow = document.getElementById("optRow");
+      optRow.innerHTML = "";
+      SMS_DB[activeContact][activeCat].opts.forEach(o => {
+        const b = document.createElement("button");
+        b.textContent = o.q;
+        b.onclick = () => pushSms(o.q, o.a, o.b || 0, o.d || 0, o.lk);
+        optRow.appendChild(b);
+      });
+    }
+
+    function pushSms(q, a, b = 0, d = 0, lk = null) {
+      beep(780);
+      THREADS[activeContact].push({ dir: "out", txt: q });
+      renderSms();
+      setTimeout(() => {
+        beep(880);
+        THREADS[activeContact].push({ dir: "in", txt: a });
+        updateStats(b, d);
+        if (lk !== null && lk !== undefined) setLook(lk);
+        renderSms();
+      }, 420);
+    }
+
+    function sendCustomSms() {
+      const inp = document.getElementById("customSms");
+      const val = inp.value.trim();
+      if (!val) return;
+      inp.value = "";
+      const low = val.toLowerCase();
+      let reply = "seen.";
+      let b = 2, d = 0, lk = null;
+
+      if (activeContact === "anya") {
+        if (low.includes("love") || low.includes("cute") || low.includes("❤️")) {
+          reply = "Elise!! my face is bright red right now 😳❤️"; b = 8; lk = 2;
+        } else if (low.includes("bleachers") || low.includes("meet")) {
+          reply = "omw right now, wait for me!"; b = 6; lk = 0;
+        } else {
+          reply = "you always know what to say when St. Mark's gets crazy."; b = 4;
+        }
+      } else if (activeContact === "lisbeth") {
+        reply = low.includes("sorry") || low.includes("gym") ? "Fine, see you at gym." : "Keep pushing it, Elise.";
+        d = low.includes("sorry") ? -4 : 6;
+      } else if (activeContact === "lions") {
+        reply = "CHLOE: CO-CAPTAIN SPOKE!! 🔥🦁";
+      } else if (activeContact === "thomas") {
+        reply = "FR. THOMAS: We will speak after class.";
+      } else {
+        reply = "UNKNOWN: You can't hide forever..."; d = 8;
+      }
+      pushSms(val, reply, b, d, lk);
+    }
+
+    // =====================================
+    // MINI-GAMES: BEAT, SNAKE, HALL DODGE
+    // =====================================
+    let beatInt = null, beatSpawn = null, notes = [], beatHits = 0;
+    function startBeat() {
+      stopBeat();
+      beatHits = 0; notes = [];
+      document.getElementById("beatHits").textContent = "0";
+      const box = document.getElementById("beatBox");
+      box.querySelectorAll(".b-arrow").forEach(n => n.remove());
+      const syms = ["◀", "▲", "▼", "▶"];
+      const xs = [10, 34, 58, 82];
+
+      beatSpawn = setInterval(() => {
+        const idx = Math.floor(Math.random() * 4);
+        const el = document.createElement("div");
+        el.className = "b-arrow";
+        el.textContent = syms[idx];
+        el.style.cssText = `position:absolute;top:-22px;left:${xs[idx]}%;background:#ebd078;border:1.5px solid #1f1718;border-radius:5px;padding:2px 7px;font-weight:bold;`;
+        box.appendChild(el);
+        notes.push({ el, idx, y: -22 });
+      }, 620);
+
+      beatInt = setInterval(() => {
+        for (let i = notes.length - 1; i >= 0; i--) {
+          notes[i].y += 5;
+          notes[i].el.style.top = notes[i].y + "px";
+          if (notes[i].y > 265) { notes[i].el.remove(); notes.splice(i, 1); }
+        }
+      }, 30);
+    }
+    function pressBeat(idx) {
+      for (let i = 0; i < notes.length; i++) {
+        if (notes[i].idx === idx && notes[i].y >= 200 && notes[i].y <= 255) {
+          beep(840);
+          beatHits++;
+          document.getElementById("beatHits").textContent = beatHits;
+          notes[i].el.remove();
+          notes.splice(i, 1);
+          return;
+        }
+      }
+    }
+    function stopBeat() { clearInterval(beatInt); clearInterval(beatSpawn); }
+
+    // Snake
+    let snakeInt = null, snake = [{x:6,y:6}], sDir = {x:1,y:0}, treat = {x:10,y:6}, sScore = 0;
+    function startSnake() {
+      stopSnake();
+      const board = document.getElementById("snakeBoard");
+      board.innerHTML = "";
+      for (let i = 0; i < 196; i++) {
+        const c = document.createElement("div");
+        c.className = "cell";
+        board.appendChild(c);
+      }
+      snake = [{x:6,y:6}]; sDir = {x:1,y:0}; treat = {x:10,y:6}; sScore = 0;
+      document.getElementById("snakeScore").textContent = "0";
+      snakeInt = setInterval(tickSnake, 180);
+    }
+    function tickSnake() {
+      const h = { x: (snake[0].x + sDir.x + 14) % 14, y: (snake[0].y + sDir.y + 14) % 14 };
+      snake.unshift(h);
+      if (h.x === treat.x && h.y === treat.y) {
+        beep(900);
+        sScore += 10;
+        document.getElementById("snakeScore").textContent = sScore;
+        treat = { x: Math.floor(Math.random()*14), y: Math.floor(Math.random()*14) };
+      } else {
+        snake.pop();
+      }
+      const cells = document.getElementById("snakeBoard").children;
+      for (let i = 0; i < 196; i++) cells[i].className = "cell";
+      snake.forEach(s => cells[s.y * 14 + s.x].classList.add("body"));
+      cells[treat.y * 14 + treat.x].classList.add("treat");
+    }
+    function stopSnake() { clearInterval(snakeInt); }
+
+    // Hallway Rumor Dodge
+    let dodgeInt = null, dodgeSpawn = null, hazards = [], dodgeX = 50, dodgeSec = 0;
+    function startDodge() {
+      stopDodge();
+      dodgeX = 50; dodgeSec = 0; hazards = [];
+      document.getElementById("dodgeScore").textContent = "0";
+      const arena = document.getElementById("dodgeArena");
+      arena.querySelectorAll(".haz").forEach(h => h.remove());
+      document.getElementById("dodgeElise").style.left = "50%";
+
+      dodgeSpawn = setInterval(() => {
+        dodgeSec++;
+        document.getElementById("dodgeScore").textContent = dodgeSec;
+        const el = document.createElement("div");
+        el.className = "haz";
+        const icons = ["📜", "👁️", "🚨", "⛪"];
+        el.textContent = icons[Math.floor(Math.random()*icons.length)];
+        const hx = 10 + Math.random() * 80;
+        el.style.cssText = `position:absolute;top:-20px;left:${hx}%;font-size:1.3rem;`;
+        arena.appendChild(el);
+        hazards.push({ el, x: hx, y: -20 });
+      }, 750);
+
+      dodgeInt = setInterval(() => {
+        for (let i = hazards.length - 1; i >= 0; i--) {
+          hazards[i].y += 5;
+          hazards[i].el.style.top = hazards[i].y + "px";
+          if (hazards[i].y > 195 && hazards[i].y < 245 && Math.abs(hazards[i].x - dodgeX) < 13) {
+            beep(220, 0.15);
+            dodgeSec = 0;
+            document.getElementById("dodgeScore").textContent = "0";
+            hazards[i].el.remove();
+            hazards.splice(i, 1);
+            continue;
+          }
+          if (hazards[i].y > 265) { hazards[i].el.remove(); hazards.splice(i, 1); }
+        }
+      }, 30);
+    }
+    function moveDodge(dx) {
+      dodgeX = Math.max(12, Math.min(88, dodgeX + dx));
+      document.getElementById("dodgeElise").style.left = dodgeX + "%";
+    }
+    function stopDodge() { clearInterval(dodgeInt); clearInterval(dodgeSpawn); }
+
+    // D-Pad routing
+    function dpad(dir) {
+      beep(500);
+      if (document.getElementById("inner-snake").classList.contains("open")) {
+        if (dir === "UP" && sDir.y === 0) sDir = {x:0, y:-1};
+        if (dir === "DOWN" && sDir.y === 0) sDir = {x:0, y:1};
+        if (dir === "LEFT" && sDir.x === 0) sDir = {x:-1, y:0};
+        if (dir === "RIGHT" && sDir.x === 0) sDir = {x:1, y:0};
+      } else if (document.getElementById("inner-beat").classList.contains("open")) {
+        if (dir === "LEFT") pressBeat(0);
+        if (dir === "UP") pressBeat(1);
+        if (dir === "DOWN") pressBeat(2);
+        if (dir === "RIGHT") pressBeat(3);
+      } else if (document.getElementById("inner-dodge").classList.contains("open")) {
+        if (dir === "LEFT") moveDodge(-18);
+        if (dir === "RIGHT") moveDodge(18);
+      } else {
+        if (dir === "LEFT") walkTo(eliseX - 15);
+        if (dir === "RIGHT") walkTo(eliseX + 15);
+      }
+    }
+
+    window.addEventListener("keydown", (e) => {
+      if (document.activeElement.tagName === "INPUT") return;
+      if (e.key === "ArrowUp") dpad("UP");
+      if (e.key === "ArrowDown") dpad("DOWN");
+      if (e.key === "ArrowLeft") dpad("LEFT");
+      if (e.key === "ArrowRight") dpad("RIGHT");
+    });
+
+    // Gossip & Selfie
+    const gossipList = [
+      "ANON: Lions captains seen arguing outside Father Thomas's office!",
+      "ANON: Who put red glitter all over the assembly microphones?",
+      "ANON: Elise & Anya snuck behind the bleachers during 3rd period 👀"
+    ];
+    function renderGossip() {
+      const box = document.getElementById("gossipBox");
+      box.innerHTML = "";
+      gossipList.forEach(g => {
+        const d = document.createElement("div");
+        d.className = "msg-bubble in";
+        d.textContent = g;
+        box.appendChild(d);
+      });
+    }
+    function addNewRumor() {
+      beep(720);
+      const pool = [
+        "LIONS: Friday's routine is gonna shock the whole school 🔥",
+        "ANON: Someone is faking the fainting spells for attention...",
+        "LIONS: Red tracksuits forever, stay mad ❤️"
+      ];
+      gossipList.unshift(pool[Math.floor(Math.random()*pool.length)]);
+      updateStats(0, 6);
+      renderGossip();
+    }
+
+    function sendSelfieToAnya() {
+      beep(860);
+      THREADS.anya.push({ dir: "out", txt: "📸 [Sent Flip-Cam Selfie]" });
+      THREADS.anya.push({ dir: "in", txt: "ANYA: OMG cutest photo ever!! saving as my wallpaper ❤️" });
+      updateStats(8, 0);
+      openDirectSms("anya");
+    }
+
+    renderWorld();
+  </script>
+</body>
+</html>
