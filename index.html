@@ -1464,45 +1464,275 @@
 
     renderWorld();
   </script>
-</body>
-</html>
 <script>
   // =====================================
-  // PART 3: AUTO-SAVE, MILESTONES & BONUS TEXTS
+  // COMBINED PARTS 3, 4 & 5 (CLEAN FIX)
   // =====================================
 
-  // 1. Add extra canon text options to existing contacts
-  SMS_DB.anya.push({
-    cat: "Late Night 🌙",
-    opts: [
-      { q: "sneak out to my car after curfew?", a: "climbing out my window rn, keep your headlights off ❤️", aD: 10, lk: 2 },
-      { q: "forget Steven, everyone knows we're endgame", a: "don't tempt me Elise... I'm so close to breaking my own rule 😳❤️", aD: 12, lk: 2 },
-      { q: "put on 'Confide in Me' & practice our duet", a: "only if you do the spin move with me 💃", aD: 8, lk: 0 },
-      { q: "you look gorgeous even in the St. Mark's uniform", a: "saving this text forever ❤️", aD: 9, lk: 2 }
-    ]
-  });
+  // 1. Extra Canon Texts
+  if (typeof SMS_DB !== "undefined") {
+    SMS_DB.anya.push({
+      cat: "Late Night 🌙",
+      opts: [
+        { q: "sneak out to my car after curfew?", a: "climbing out my window rn, keep your headlights off ❤️", aD: 10, lk: 2 },
+        { q: "forget Steven, everyone knows we're endgame", a: "don't tempt me Elise... I'm so close to breaking my own rule 😳❤️", aD: 12, lk: 2 },
+        { q: "put on 'Confide in Me' & practice our duet", a: "only if you do the spin move with me 💃", aD: 8, lk: 0 },
+        { q: "you look gorgeous even in the St. Mark's uniform", a: "saving this text forever ❤️", aD: 9, lk: 2 }
+      ]
+    });
 
-  SMS_DB.katie.push({
-    cat: "Sleepover 💅",
-    opts: [
-      { q: "Claire told me she wants to hold hands during scary movies 💖", a: "tell her I already picked a horror movie for tonight 😳💖", bbD: 10, lk: 2 },
-      { q: "are u two officially girlfriends yet?", a: "keep asking and I'm telling Anya what u said about her bracelet 🙄", bbD: 8, lk: 2 },
-      { q: "help me distract Lisbeth before Regionals", a: "say less, Claire and I will lock her in the supply closet 😂", bbD: 6, lk: 2 },
-      { q: "BluntBarbie forever 💖", a: "Anya x Elise forever ❤️", aD: 5, bbD: 8, lk: 2 }
-    ]
-  });
+    SMS_DB.katie.push({
+      cat: "Sleepover 💅",
+      opts: [
+        { q: "Claire told me she wants to hold hands during scary movies 💖", a: "tell her I already picked a horror movie for tonight 😳💖", bbD: 10, lk: 2 },
+        { q: "are u two officially girlfriends yet?", a: "keep asking and I'm telling Anya what u said about her bracelet 🙄", bbD: 8, lk: 2 },
+        { q: "help me distract Lisbeth before Regionals", a: "say less, Claire and I will lock her in the supply closet 😂", bbD: 6, lk: 2 },
+        { q: "BluntBarbie forever 💖", a: "Anya x Elise forever ❤️", aD: 5, bbD: 8, lk: 2 }
+      ]
+    });
 
-  SMS_DB.claire.push({
-    cat: "Confessions 💕",
-    opts: [
-      { q: "Katie totally wants u to sit on her lap at the sleepover 💖", a: "ELISE STOP MY HEART IS POUNDING 😳💖", bbD: 12, lk: 2 },
-      { q: "u and Katie are basically co-captains of cute", a: "we learned from the best (u and Anya obv ❤️)", aD: 5, bbD: 9, lk: 2 },
-      { q: "did Katie give u her Lions hoodie yet?", a: "wearing it right now, it smells like her vanilla spray 💖", bbD: 10, lk: 2 },
-      { q: "let's double date after Regionals!", a: "OMG YES!! don't tell Steven 😂", aD: 6, bbD: 10, lk: 2 }
-    ]
-  });
+    SMS_DB.claire.push({
+      cat: "Confessions 💕",
+      opts: [
+        { q: "Katie totally wants u to sit on her lap at the sleepover 💖", a: "ELISE STOP MY HEART IS POUNDING 😳💖", bbD: 12, lk: 2 },
+        { q: "u and Katie are basically co-captains of cute", a: "we learned from the best (u and Anya obv ❤️)", aD: 5, bbD: 9, lk: 2 },
+        { q: "did Katie give u her Lions hoodie yet?", a: "wearing it right now, it smells like her vanilla spray 💖", bbD: 10, lk: 2 },
+        { q: "let's double date after Regionals!", a: "OMG YES!! don't tell Steven 😂", aD: 6, bbD: 10, lk: 2 }
+      ]
+    });
 
-  // 2. Ship Milestone Cutscene Triggers
+    SMS_DB.lisbeth.push({
+      cat: "Regionals 🏆",
+      opts: [
+        { q: "stay in the back row during 'Confide in Me'", a: "We'll see where Coach Miller puts me on Friday.", lk: 1 },
+        { q: "stop trying to turn Anya against me", a: "Anya makes her own choices, Elise.", aD: 3, lk: 1 },
+        { q: "nice try with the blackmail rumors", a: "I have no idea what you're talking about 😇", lk: 1 }
+      ]
+    });
+
+    SMS_DB.franklin.push({
+      cat: "Permission 📜",
+      opts: [
+        { q: "can the Lions still travel to Regionals this weekend?", a: "Coach Miller convinced me. Do not embarrass St. Mark's.", lk: 0 },
+        { q: "everyone is supporting Grace's family", a: "Your prayers mean a great deal, Elise.", lk: 0 }
+      ]
+    });
+  }
+
+  // 2. Add New Phone Apps (Love Calc + Secret Diary)
+  const gridContainer = document.querySelector(".app-grid");
+  const phoneContainer = document.getElementById("phoneOS");
+
+  if (gridContainer && phoneContainer) {
+    // Love Calc Icon
+    const loveTile = document.createElement("div");
+    loveTile.className = "app-icon";
+    loveTile.innerHTML = `<span class="em">💘</span><span class="lbl">LOVE CALC</span>`;
+    loveTile.onclick = () => openInnerApp("lovecalc");
+    gridContainer.appendChild(loveTile);
+
+    // Love Calc Screen
+    const loveAppDiv = document.createElement("div");
+    loveAppDiv.className = "inner-app";
+    loveAppDiv.id = "inner-lovecalc";
+    loveAppDiv.innerHTML = `
+      <div class="os-topbar" style="background:var(--burgundy);">
+        <span>💘 Y2K LOVE COMPATIBILITY</span>
+        <button class="os-btn-sm" onclick="closeInnerApp()">APPS</button>
+      </div>
+      <div class="game-wrap" style="justify-content:center;gap:10px;text-align:center;">
+        <div style="font-size:0.75rem;font-weight:bold;">PICK A ST. MARK'S SHIP:</div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:center;">
+          <button class="os-btn-sm" onclick="calcLove('Elise', 'Anya')">Elise ❤️ Anya</button>
+          <button class="os-btn-sm" onclick="calcLove('Katie', 'Claire')">Katie 💖 Claire</button>
+          <button class="os-btn-sm" onclick="calcLove('Anya', 'Steven')">Anya & Steven</button>
+          <button class="os-btn-sm" onclick="calcLove('Lisbeth', 'Drama')">Lisbeth & Drama</button>
+        </div>
+        <div id="loveResultBox" style="width:92%;padding:12px;border:2px dashed var(--burgundy);border-radius:12px;background:#fff5f7;font-weight:bold;font-size:0.74rem;min-height:95px;display:flex;flex-direction:column;justify-content:center;gap:5px;">
+          <span>Tap a pair above to scan 2004 vibes!</span>
+        </div>
+      </div>
+    `;
+    phoneContainer.appendChild(loveAppDiv);
+
+    // Secret Diary Icon
+    const diaryTile = document.createElement("div");
+    diaryTile.className = "app-icon";
+    diaryTile.innerHTML = `<span class="em">📓</span><span class="lbl">SECRET DIARY</span>`;
+    diaryTile.onclick = () => {
+      openInnerApp("diary");
+      renderDiary();
+    };
+    gridContainer.appendChild(diaryTile);
+
+    // Secret Diary Screen
+    const diaryAppDiv = document.createElement("div");
+    diaryAppDiv.className = "inner-app";
+    diaryAppDiv.id = "inner-diary";
+    diaryAppDiv.innerHTML = `
+      <div class="os-topbar" style="background:var(--burgundy);">
+        <span>📓 ELISE'S LOCKED JOURNAL</span>
+        <button class="os-btn-sm" onclick="closeInnerApp()">APPS</button>
+      </div>
+      <div class="chat-box" id="diaryContent" style="background:#fffdf7;gap:8px;"></div>
+    `;
+    phoneContainer.appendChild(diaryAppDiv);
+  }
+
+  window.calcLove = function(p1, p2) {
+    beep(820, 0.08);
+    setTimeout(() => beep(980, 0.1), 110);
+    const box = document.getElementById("loveResultBox");
+    if (p1 === "Elise" && p2 === "Anya") {
+      box.innerHTML = `<div style="font-size:1.2rem;color:#7a1020;">${stats.anya}% — SOULMATES ❤️</div><div>Matching bracelets, secret bleacher talks, and zero fake St. Mark's guilt.</div>`;
+    } else if (p1 === "Katie" && p2 === "Claire") {
+      box.innerHTML = `<div style="font-size:1.2rem;color:#c2185b;">${stats.bb}% — BLUNTBARBIE 💖</div><div>"Just best friends" who cuddle at sleepovers and kiss at Halloween parties.</div>`;
+    } else if (p1 === "Anya" && p2 === "Steven") {
+      box.innerHTML = `<div style="font-size:1.2rem;color:#555;">12% — STRICTLY FOR SHOW 🙄</div><div>Anya is literally texting Elise behind Steven's back right now.</div>`;
+    } else {
+      box.innerHTML = `<div style="font-size:1.2rem;color:#7a1020;">99% — PURE CHAOS 🐍</div><div>Lisbeth is already plotting how to steal the Regionals solo.</div>`;
+    }
+  };
+
+  window.renderDiary = function() {
+    const box = document.getElementById("diaryContent");
+    const badges = [
+      { title: "❤️ Rule Breaker", desc: "Reach 95%+ Anya×Elise", done: stats.anya >= 95 },
+      { title: "💖 BluntBarbie Captain", desc: "Reach 95%+ Katie×Claire", done: stats.bb >= 95 },
+      { title: "✨ Rhinestone Queen", desc: "Bedazzle 5+ gems on a jacket", done: document.querySelectorAll(".gem-sticker").length >= 5 },
+      { title: "💃 Choreo Master", desc: "Score 8+ hits in Confide Beat", done: beatHits >= 8 },
+      { title: "🐍 Snake Champion", desc: "Score 40+ points in Y2K Snake", done: sScore >= 40 }
+    ];
+
+    let html = `
+      <div class="msg-bubble in" style="max-width:100%;border-color:#7a1020;">
+        <b>ENTRY #14 — ST. MARK'S 2004:</b><br>
+        Everyone at St. Mark's is obsessed with acting saintly while losing their minds over rumors. Meanwhile Anya still pretends Steven is her real priority—until we're behind the bleachers.
+      </div>
+      <div class="msg-bubble in" style="max-width:100%;border-color:#c2185b;">
+        <b>SQUAD NOTES:</b><br>
+        • <b>Anya (${stats.anya}%):</b> Worth every second of hiding.<br>
+        • <b>Katie & Claire (${stats.bb}%):</b> Fooling literally nobody with the "just best friends" act.<br>
+        • <b>Lisbeth:</b> Watching her like a hawk until Regionals.
+      </div>
+      <div style="font-weight:bold;color:#7a1020;margin-top:4px;">🏆 UNLOCKED ACHIEVEMENTS:</div>
+    `;
+
+    badges.forEach(b => {
+      html += `
+        <div class="msg-bubble ${b.done ? 'out' : 'in'}" style="max-width:100%;opacity:${b.done ? '1' : '0.65'};">
+          ${b.done ? '✅' : '🔒'} <b>${b.title}</b> — ${b.desc}
+        </div>
+      `;
+    });
+
+    box.innerHTML = html;
+  };
+
+  // 3. Add Top Bar Event Buttons (Gift, Date, Regionals, Reset)
+  const hudBar = document.querySelector(".sub-hud");
+  if (hudBar) {
+    const extraBar = document.createElement("div");
+    extraBar.style.cssText = "background:#3b050d;color:#ebd078;padding:4px 8px;display:flex;justify-content:space-around;font-size:0.6rem;font-weight:bold;border-bottom:1px solid #ebd078;";
+    extraBar.innerHTML = `
+      <span style="cursor:pointer;" onclick="openGiftMenu()">🎁 GIFT</span>
+      <span style="cursor:pointer;" onclick="startMidnightDate()">🌙 DATE</span>
+      <span style="cursor:pointer;" onclick="startRegionalsEvent()">🏆 REGIONALS</span>
+      <span style="cursor:pointer;" onclick="resetSaveData()">🔄 RESET</span>
+    `;
+    hudBar.parentNode.insertBefore(extraBar, hudBar.nextSibling);
+  }
+
+  window.openGiftMenu = function() {
+    beep(640);
+    togglePhoneOS(false);
+    dialogueText.textContent = "Choose a canon gift from Elise's locker:";
+    setChoices([
+      {
+        txt: "Bracelet -> Anya ❤️",
+        fn: () => {
+          updateStats(10, 0, 0);
+          popHearts("❤️", 75);
+          dialogueText.textContent = "ELISE gave ANYA a matching woven bracelet! Anya smiles and hides it under her cuff. (+10% Anya×Elise)";
+        }
+      },
+      {
+        txt: "Horror DVD -> BluntBarbie 💖",
+        fn: () => {
+          updateStats(0, 10, 0);
+          popHearts("💖", 75);
+          dialogueText.textContent = "ELISE gave KATIE & CLAIRE a scary movie DVD for their sleepover! (+10% BluntBarbie)";
+        }
+      },
+      {
+        txt: "Energy Drink -> Elise ⚡",
+        fn: () => {
+          updateStats(0, 0, 20);
+          setLook(0);
+          dialogueText.textContent = "ELISE chugged a 2004 energy drink before practice! (+20% Energy)";
+        }
+      }
+    ]);
+  };
+
+  window.startMidnightDate = function() {
+    beep(680);
+    togglePhoneOS(false);
+    setRoom("bleachers", document.querySelectorAll(".r-pill")[2]);
+    setLook(0);
+    dialogueText.textContent = "🌙 MIDNIGHT AT ST. MARK'S: The stadium lights are off and Anya slips through the gate wearing your red Lions jacket.";
+    setChoices([
+      {
+        txt: "Stargaze & share headphones ❤️",
+        fn: () => {
+          updateStats(12, 0, 15);
+          popHearts("❤️", 75);
+          setLook(2);
+          dialogueText.textContent = "ANYA leans her head on Elise's shoulder: 'No Steven, no Lisbeth, no St. Mark's... just us.' (+12% Anya×Elise)";
+        }
+      },
+      {
+        txt: "Invite BluntBarbie to join 💖",
+        fn: () => {
+          updateStats(6, 12, 10);
+          popHearts("💖", 50);
+          dialogueText.textContent = "Katie & Claire sneak out with corner-store snacks—best double hangout of 2004!";
+        }
+      }
+    ]);
+  };
+
+  window.startRegionalsEvent = function() {
+    beep(740, 0.1);
+    togglePhoneOS(false);
+    setRoom("gym", document.querySelectorAll(".r-pill")[1]);
+    setLook(0);
+    dialogueText.textContent = "🏆 REGIONALS FINALE: The Lions step onto the mat in bedazzled red tracksuits as 'Confide in Me' starts!";
+    setChoices([
+      {
+        txt: "Lead the squad with Anya ❤️",
+        fn: () => {
+          if (stats.anya >= 85 && stats.bb >= 85) {
+            popHearts("🏆", 50);
+            setLook(2);
+            dialogueText.textContent = "🥇 1ST PLACE! Elise & Anya nail the duet, Katie & Claire crush the formation, and Lisbeth is left speechless!";
+          } else {
+            dialogueText.textContent = "🥈 2ND PLACE! Great routine, co-captain—boost Anya×Elise & BluntBarbie above 85% to unlock the 1st Place Sweep!";
+          }
+        }
+      },
+      {
+        txt: "Expose Lisbeth's sabotage 🐍",
+        fn: () => {
+          setLook(1);
+          updateStats(5, 5, 0);
+          dialogueText.textContent = "ELISE tells Coach Miller what Lisbeth tried to pull—the whole Lions squad backs Elise up!";
+        }
+      }
+    ]);
+  };
+
+  // 4. Milestones & Auto-Save
   let unlockedMilestones = { anya90: false, anya100: false, bb90: false, bb100: false };
 
   function checkShipMilestones() {
@@ -1534,18 +1764,10 @@
     }
   }
 
-  // 3. Auto-Save & Load Engine
-  const SAVE_KEY = "elise_os_2004_save_v1";
-
+  const SAVE_KEY = "elise_os_2004_save_v2";
   function saveGameData() {
     try {
-      const payload = {
-        stats,
-        THREADS,
-        gossipList,
-        unlockedMilestones
-      };
-      localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
+      localStorage.setItem(SAVE_KEY, JSON.stringify({ stats, THREADS, gossipList, unlockedMilestones }));
     } catch (e) {}
   }
 
@@ -1556,310 +1778,34 @@
       const saved = JSON.parse(raw);
       if (saved.stats) {
         stats = saved.stats;
-        updateStats(0, 0, 0);
+        document.getElementById("anyaStat").textContent = stats.anya;
+        document.getElementById("bbStat").textContent = stats.bb;
+        document.getElementById("energyStat").textContent = stats.energy;
       }
       if (saved.THREADS) {
-        Object.keys(saved.THREADS).forEach(k => {
-          if (THREADS[k]) THREADS[k] = saved.THREADS[k];
-        });
+        Object.keys(saved.THREADS).forEach(k => { if (THREADS[k]) THREADS[k] = saved.THREADS[k]; });
       }
       if (saved.gossipList) {
         gossipList.length = 0;
         saved.gossipList.forEach(item => gossipList.push(item));
       }
-      if (saved.unlockedMilestones) {
-        unlockedMilestones = saved.unlockedMilestones;
-      }
+      if (saved.unlockedMilestones) unlockedMilestones = saved.unlockedMilestones;
     } catch (e) {}
   }
 
-  function resetSaveData() {
+  window.resetSaveData = function() {
     localStorage.removeItem(SAVE_KEY);
     location.reload();
-  }
+  };
 
-  // Hook into updateStats so every interaction checks milestones & auto-saves
-  const _origUpdateStats = updateStats;
+  const _origUpdate = updateStats;
   updateStats = function(a = 0, bb = 0, e = 0) {
-    _origUpdateStats(a, bb, e);
+    _origUpdate(a, bb, e);
     checkShipMilestones();
     saveGameData();
   };
 
-  // Add subtle Reset Save button to the sub-hud
-  const resetBtn = document.createElement("span");
-  resetBtn.textContent = "🔄 RESET";
-  resetBtn.style.cssText = "color:#ebd078;cursor:pointer;margin-left:6px;";
-  resetBtn.onclick = resetSaveData;
-  document.querySelector(".sub-hud").appendChild(resetBtn);
-
-  // Load saved progress on startup
   loadGameData();
 </script>
-<script>
-  // =====================================
-  // PART 4: LOVE CALC APP, REGIONALS FINALE & GIFTS
-  // =====================================
-
-  // 1. Add 2004 Love Calculator App to Flip-Phone Home Grid
-  const appGridEl = document.querySelector(".app-grid");
-  const loveTile = document.createElement("div");
-  loveTile.className = "app-icon";
-  loveTile.innerHTML = `<span class="em">💘</span><span class="lbl">LOVE CALC</span>`;
-  loveTile.onclick = () => openInnerApp("lovecalc");
-  appGridEl.appendChild(loveTile);
-
-  const loveAppDiv = document.createElement("div");
-  loveAppDiv.className = "inner-app";
-  loveAppDiv.id = "inner-lovecalc";
-  loveAppDiv.innerHTML = `
-    <div class="os-topbar" style="background:var(--burgundy);">
-      <span>💘 Y2K LOVE COMPATIBILITY</span>
-      <button class="os-btn-sm" onclick="closeInnerApp()">APPS</button>
-    </div>
-    <div class="game-wrap" style="justify-content:center;gap:10px;text-align:center;">
-      <div style="font-size:0.75rem;font-weight:bold;">PICK A ST. MARK'S SHIP:</div>
-      <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:center;">
-        <button class="os-btn-sm" onclick="calcLove('Elise', 'Anya')">Elise ❤️ Anya</button>
-        <button class="os-btn-sm" onclick="calcLove('Katie', 'Claire')">Katie 💖 Claire</button>
-        <button class="os-btn-sm" onclick="calcLove('Anya', 'Steven')">Anya & Steven</button>
-        <button class="os-btn-sm" onclick="calcLove('Lisbeth', 'Drama')">Lisbeth & Drama</button>
-      </div>
-      <div id="loveResultBox" style="width:92%;padding:12px;border:2px dashed var(--burgundy);border-radius:12px;background:#fff5f7;font-weight:bold;font-size:0.74rem;min-height:95px;display:flex;flex-direction:column;justify-content:center;gap:5px;">
-        <span>Tap a pair above to scan 2004 vibes!</span>
-      </div>
-    </div>
-  `;
-  document.getElementById("phoneOS").appendChild(loveAppDiv);
-
-  function calcLove(p1, p2) {
-    beep(820, 0.08);
-    setTimeout(() => beep(980, 0.1), 110);
-    const box = document.getElementById("loveResultBox");
-    if (p1 === "Elise" && p2 === "Anya") {
-      box.innerHTML = `<div style="font-size:1.2rem;color:#7a1020;">${stats.anya}% — SOULMATES ❤️</div><div>Matching bracelets, secret bleacher talks, and zero fake St. Mark's guilt.</div>`;
-    } else if (p1 === "Katie" && p2 === "Claire") {
-      box.innerHTML = `<div style="font-size:1.2rem;color:#c2185b;">${stats.bb}% — BLUNTBARBIE 💖</div><div>"Just best friends" who cuddle at sleepovers and kiss at Halloween parties.</div>`;
-    } else if (p1 === "Anya" && p2 === "Steven") {
-      box.innerHTML = `<div style="font-size:1.2rem;color:#555;">12% — STRICTLY FOR SHOW 🙄</div><div>Anya is literally texting Elise behind Steven's back right now.</div>`;
-    } else {
-      box.innerHTML = `<div style="font-size:1.2rem;color:#7a1020;">99% — PURE CHAOS 🐍</div><div>Lisbeth is already plotting how to steal the Regionals solo.</div>`;
-    }
-  }
-
-  // 2. Add Canon Gift Menu & Regionals Showdown to Top Sub-HUD
-  const subHud = document.querySelector(".sub-hud");
-
-  const giftBtn = document.createElement("span");
-  giftBtn.textContent = "🎁 GIFT";
-  giftBtn.style.cssText = "color:#ebd078;cursor:pointer;margin-left:5px;";
-  giftBtn.onclick = () => {
-    beep(640);
-    dialogueText.textContent = "Choose a canon gift from Elise's locker:";
-    setChoices([
-      {
-        txt: "Bracelet -> Anya ❤️",
-        fn: () => {
-          updateStats(10, 0, 0);
-          popHearts("❤️", 75);
-          dialogueText.textContent = "ELISE gave ANYA a matching woven bracelet! Anya smiles and hides it under her cuff. (+10% Anya×Elise)";
-        }
-      },
-      {
-        txt: "Horror DVD -> BluntBarbie 💖",
-        fn: () => {
-          updateStats(0, 10, 0);
-          popHearts("💖", 75);
-          dialogueText.textContent = "ELISE gave KATIE & CLAIRE a scary movie DVD for their sleepover! (+10% BluntBarbie)";
-        }
-      },
-      {
-        txt: "Energy Drink -> Elise ⚡",
-        fn: () => {
-          updateStats(0, 0, 20);
-          setLook(0);
-          dialogueText.textContent = "ELISE chugged a 2004 energy drink before practice! (+20% Energy)";
-        }
-      }
-    ]);
-  };
-  subHud.appendChild(giftBtn);
-
-  const regBtn = document.createElement("span");
-  regBtn.textContent = "🏆 REGIONALS";
-  regBtn.style.cssText = "color:#ebd078;cursor:pointer;margin-left:5px;";
-  regBtn.onclick = startRegionalsEvent;
-  subHud.appendChild(regBtn);
-
-  function startRegionalsEvent() {
-    beep(740, 0.1);
-    togglePhoneOS(false);
-    setRoom("gym", document.querySelectorAll(".r-pill")[1]);
-    setLook(0);
-    dialogueText.textContent = "🏆 REGIONALS FINALE: The Lions step onto the mat in bedazzled red tracksuits as 'Confide in Me' starts!";
-    setChoices([
-      {
-        txt: "Lead the squad with Anya ❤️",
-        fn: () => {
-          if (stats.anya >= 85 && stats.bb >= 85) {
-            popHearts("🏆", 50);
-            setLook(2);
-            dialogueText.textContent = "🥇 1ST PLACE! Elise & Anya nail the duet, Katie & Claire crush the formation, and Lisbeth is left speechless!";
-          } else {
-            dialogueText.textContent = "🥈 2ND PLACE! Great routine, co-captain—boost Anya×Elise & BluntBarbie above 85% to unlock the 1st Place Sweep!";
-          }
-        }
-      },
-      {
-        txt: "Expose Lisbeth's sabotage 🐍",
-        fn: () => {
-          setLook(1);
-          updateStats(5, 5, 0);
-          dialogueText.textContent = "ELISE tells Coach Miller what Lisbeth tried to pull—the whole Lions squad backs Elise up!";
-        }
-      }
-    ]);
-  }
-
-  // 3. Extra Texts for Lisbeth & Father Franklin
-  SMS_DB.lisbeth.push({
-    cat: "Regionals 🏆",
-    opts: [
-      { q: "stay in the back row during 'Confide in Me'", a: "We'll see where Coach Miller puts me on Friday.", lk: 1 },
-      { q: "stop trying to turn Anya against me", a: "Anya makes her own choices, Elise.", aD: 3, lk: 1 },
-      { q: "nice try with the blackmail rumors", a: "I have no idea what you're talking about 😇", lk: 1 }
-    ]
-  });
-
-  SMS_DB.franklin.push({
-    cat: "Regionals Permission 📜",
-    opts: [
-      { q: "can the Lions still travel to Regionals this weekend?", a: "Coach Miller convinced me. Do not embarrass St. Mark's.", lk: 0 },
-      { q: "everyone is supporting Grace's family", a: "Your prayers mean a great deal, Elise.", lk: 0 }
-    ]
-  });
-</script>
-<script>
-  // =====================================
-  // PART 5: SECRET DIARY, SYNTH MUSIC & DATE NIGHT
-  // =====================================
-
-  // 1. Add Secret Diary & Achievements App to Flip-Phone Home Grid
-  const diaryTile = document.createElement("div");
-  diaryTile.className = "app-icon";
-  diaryTile.innerHTML = `<span class="em">📓</span><span class="lbl">SECRET DIARY</span>`;
-  diaryTile.onclick = () => {
-    openInnerApp("diary");
-    renderDiary();
-  };
-  document.querySelector(".app-grid").appendChild(diaryTile);
-
-  const diaryAppDiv = document.createElement("div");
-  diaryAppDiv.className = "inner-app";
-  diaryAppDiv.id = "inner-diary";
-  diaryAppDiv.innerHTML = `
-    <div class="os-topbar" style="background:var(--burgundy);">
-      <span>📓 ELISE'S LOCKED JOURNAL</span>
-      <button class="os-btn-sm" onclick="closeInnerApp()">APPS</button>
-    </div>
-    <div class="chat-box" id="diaryContent" style="background:#fffdf7;gap:8px;"></div>
-  `;
-  document.getElementById("phoneOS").appendChild(diaryAppDiv);
-
-  function renderDiary() {
-    const box = document.getElementById("diaryContent");
-    const badges = [
-      { title: "❤️ Rule Breaker", desc: "Reach 95%+ Anya×Elise", done: stats.anya >= 95 },
-      { title: "💖 BluntBarbie Captain", desc: "Reach 95%+ Katie×Claire", done: stats.bb >= 95 },
-      { title: "✨ Rhinestone Queen", desc: "Bedazzle at least 5 gems on a jacket", done: document.querySelectorAll(".gem-sticker").length >= 5 },
-      { title: "💃 Choreo Master", desc: "Score 8+ hits in Confide Beat", done: beatHits >= 8 },
-      { title: "🐍 Snake Champion", desc: "Score 40+ points in Y2K Snake", done: sScore >= 40 }
-    ];
-
-    let html = `
-      <div class="msg-bubble in" style="max-width:100%;border-color:#7a1020;">
-        <b>ENTRY #14 — ST. MARK'S 2004:</b><br>
-        Everyone at this school is obsessed with acting saintly while losing their minds over rumors. Meanwhile Anya still pretends Steven is her real priority in the hallway—until we're behind the bleachers.
-      </div>
-      <div class="msg-bubble in" style="max-width:100%;border-color:#c2185b;">
-        <b>SQUAD NOTES:</b><br>
-        • <b>Anya (${stats.anya}%):</b> Worth every second of hiding.<br>
-        • <b>Katie & Claire (${stats.bb}%):</b> Fooling literally nobody with the "just best friends" act.<br>
-        • <b>Lisbeth:</b> Watching her like a hawk until Regionals is over.
-      </div>
-      <div style="font-weight:bold;color:#7a1020;margin-top:4px;">🏆 UNLOCKED ACHIEVEMENTS:</div>
-    `;
-
-    badges.forEach(b => {
-      html += `
-        <div class="msg-bubble ${b.done ? 'out' : 'in'}" style="max-width:100%;opacity:${b.done ? '1' : '0.65'};">
-          ${b.done ? '✅' : '🔒'} <b>${b.title}</b> — ${b.desc}
-        </div>
-      `;
-    });
-
-    box.innerHTML = html;
-  }
-
-  // 2. Add Late-Night Bleachers Date Button to Top HUD
-  const dateBtn = document.createElement("span");
-  dateBtn.textContent = "🌙 DATE";
-  dateBtn.style.cssText = "color:#ebd078;cursor:pointer;margin-left:5px;";
-  dateBtn.onclick = () => {
-    beep(680);
-    togglePhoneOS(false);
-    setRoom("bleachers", document.querySelectorAll(".r-pill")[2]);
-    setLook(0);
-    dialogueText.textContent = "🌙 MIDNIGHT AT ST. MARK'S: The stadium lights are off and Anya slips through the gate wearing your red Lions jacket.";
-    setChoices([
-      {
-        txt: "Stargaze & share headphones ❤️",
-        fn: () => {
-          updateStats(12, 0, 15);
-          popHearts("❤️", 75);
-          setLook(2);
-          dialogueText.textContent = "ANYA leans her head on Elise's shoulder: 'No Steven, no Lisbeth, no St. Mark's... just us.' (+12% Anya×Elise)";
-        }
-      },
-      {
-        txt: "Invite BluntBarbie to join 💖",
-        fn: () => {
-          updateStats(6, 12, 10);
-          popHearts("💖", 50);
-          dialogueText.textContent = "Katie & Claire sneak out with corner-store snacks—best double hangout of 2004!";
-        }
-      }
-    ]);
-  };
-  document.querySelector(".sub-hud").appendChild(dateBtn);
-
-  // 3. Real 2004 Chiptune Melody Player in MP3 App
-  let musicPlaying = false;
-  let melodyTimer = null;
-  const MELODIES = [
-    [440, 523, 659, 587, 523, 659, 784, 659],
-    [523, 587, 659, 784, 880, 784, 659, 587],
-    [392, 440, 523, 659, 523, 440, 392, 523],
-    [659, 659, 587, 523, 587, 659, 784, 880]
-  ];
-
-  const _origNextMp3 = nextMp3;
-  nextMp3 = function() {
-    _origNextMp3();
-    playChiptuneLoop();
-  };
-
-  function playChiptuneLoop() {
-    clearInterval(melodyTimer);
-    let step = 0;
-    const notesSeq = MELODIES[mIdx % MELODIES.length];
-    melodyTimer = setInterval(() => {
-      if (!document.getElementById("inner-music").classList.contains("open")) {
-        clearInterval(melodyTimer);
-        return;
-      }
-      beep(notesSeq[step % notesSeq.length], 0.14);
-      step++;
-    }, 260);
-  }
-</script>
+</body>
+</html>
