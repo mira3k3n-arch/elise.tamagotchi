@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Elise-Gotchi // Interactive Edition</title>
+  <title>Elise-Gotchi // St. Mark's 2004</title>
   <style>
     :root {
       --shell-red: #8a1526;
@@ -11,13 +11,9 @@
       --accent-gold: #e8c568;
       --screen-bg: #f6f1ea;
       --ink: #23181a;
-      --bar-bg: #d9cfc4;
     }
 
-    * {
-      box-sizing: border-box;
-      user-select: none;
-    }
+    * { box-sizing: border-box; user-select: none; }
 
     body {
       margin: 0;
@@ -25,37 +21,23 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: radial-gradient(circle at top, #2c1620 0%, #12090d 100%);
+      background: radial-gradient(circle at top, #2c1620 0%, #10070b 100%);
       font-family: "Courier New", Courier, monospace;
       color: var(--ink);
-      padding: 16px;
+      padding: 12px;
     }
 
     .tamagotchi-shell {
       width: 100%;
-      max-width: 430px;
+      max-width: 490px;
       background: linear-gradient(145deg, var(--shell-red), var(--shell-dark));
-      border-radius: 50% 50% 45% 45% / 55% 55% 40% 40%;
-      padding: 28px 24px 36px;
-      box-shadow:
-        0 20px 50px rgba(0, 0, 0, 0.75),
-        inset 0 4px 12px rgba(255, 255, 255, 0.25),
-        inset 0 -8px 20px rgba(0, 0, 0, 0.6);
-      border: 4px solid #30040b;
+      border-radius: 44px;
+      padding: 20px 18px 24px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.85), inset 0 3px 10px rgba(255,255,255,0.25);
+      border: 4px solid #2b040a;
       display: flex;
       flex-direction: column;
       align-items: center;
-      position: relative;
-    }
-
-    .keyring {
-      width: 28px;
-      height: 28px;
-      border: 4px solid var(--accent-gold);
-      border-radius: 50%;
-      margin-top: -42px;
-      margin-bottom: 8px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.5);
     }
 
     .brand-header {
@@ -63,808 +45,981 @@
       color: var(--accent-gold);
       margin-bottom: 10px;
       letter-spacing: 2px;
-      text-shadow: 1px 1px 0 #2b040a;
     }
-
-    .brand-header h1 {
-      margin: 0;
-      font-size: 1.25rem;
-      font-weight: 900;
-    }
-
-    .brand-header span {
-      font-size: 0.72rem;
-      opacity: 0.9;
-    }
+    .brand-header h1 { margin: 0; font-size: 1.2rem; }
+    .brand-header span { font-size: 0.7rem; opacity: 0.9; }
 
     .screen-bezel {
       width: 100%;
-      background: #1c1617;
-      padding: 12px;
-      border-radius: 22px;
-      box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.8);
+      background: #1a1415;
+      padding: 10px;
+      border-radius: 20px;
       border: 2px solid var(--accent-gold);
     }
 
     .screen {
       background: var(--screen-bg);
-      border-radius: 14px;
-      padding: 10px;
+      border-radius: 12px;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
-      gap: 8px;
       position: relative;
-      overflow: hidden;
-      background-image: radial-gradient(#dfd5c7 1px, transparent 1px);
-      background-size: 12px 12px;
     }
 
-    .status-top {
+    /* Top HUD */
+    .hud {
+      background: #23181a;
+      color: #f6f1ea;
+      padding: 6px 8px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.7rem;
-      font-weight: bold;
-      border-bottom: 1px dashed #b8aba0;
-      padding-bottom: 5px;
-    }
-
-    .pose-badge {
-      background: var(--shell-red);
-      color: #fff;
-      padding: 2px 6px;
-      border-radius: 4px;
       font-size: 0.65rem;
-    }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 5px 10px;
-      font-size: 0.68rem;
       font-weight: bold;
+      gap: 6px;
+      flex-wrap: wrap;
     }
 
-    .stat-label {
+    .room-tabs {
       display: flex;
-      justify-content: space-between;
+      gap: 3px;
     }
 
-    .bar-track {
-      width: 100%;
-      height: 7px;
-      background: var(--bar-bg);
+    .room-tab {
+      background: #3d2c2f;
+      color: #e8c568;
+      border: 1px solid #e8c568;
       border-radius: 4px;
-      overflow: hidden;
-      border: 1px solid #9c8f84;
+      padding: 2px 5px;
+      font-size: 0.62rem;
+      cursor: pointer;
     }
 
-    .bar-fill {
-      height: 100%;
-      width: 75%;
-      background: var(--shell-red);
-      transition: width 0.3s ease, background-color 0.3s ease;
+    .room-tab.active {
+      background: #e8c568;
+      color: #23181a;
     }
 
-    /* Living Interactive Stage */
-    .stage {
-      height: 235px;
+    .meters {
+      display: flex;
+      gap: 8px;
+      color: #e8c568;
+    }
+
+    /* Interactive Game World */
+    .world {
+      height: 300px;
       position: relative;
-      background: linear-gradient(180deg, #fffdf9 0%, #efe6da 82%, #d8cbb8 82%, #cbbba4 100%);
-      border-radius: 10px;
-      border: 1.5px solid #b8aba0;
+      cursor: pointer;
       overflow: hidden;
+      transition: background 0.4s ease;
     }
 
-    /* School locker / gym background details */
-    .bg-prop {
+    .world.hallway {
+      background: linear-gradient(180deg, #e8dfd5 0%, #dfd3c5 72%, #b59f89 72%, #9e8770 100%);
+    }
+    .world.gym {
+      background: linear-gradient(180deg, #f3e4d7 0%, #e5cfb8 72%, #c98f54 72%, #b0773e 100%);
+    }
+    .world.bleachers {
+      background: linear-gradient(180deg, #2b2438 0%, #443757 72%, #59555e 72%, #434047 100%);
+    }
+    .world.assembly {
+      background: linear-gradient(180deg, #3b1c22 0%, #5c2b35 72%, #7a5c43 72%, #5e4430 100%);
+    }
+
+    /* Background Props */
+    .prop {
       position: absolute;
-      bottom: 42px;
-      font-size: 1.3rem;
-      opacity: 0.55;
+      bottom: 82px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      z-index: 3;
+      transition: transform 0.15s ease;
+    }
+    .prop:hover { transform: scale(1.08); }
+    .prop-icon { font-size: 1.9rem; filter: drop-shadow(0 3px 2px rgba(0,0,0,0.25)); }
+    .prop-tag {
+      background: rgba(35, 24, 26, 0.85);
+      color: #fff;
+      font-size: 0.56rem;
+      padding: 1px 5px;
+      border-radius: 4px;
+      margin-top: 2px;
+    }
+
+    /* NPCs (Anya & Lisbeth) */
+    .npc {
+      position: absolute;
+      bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      z-index: 4;
+      transition: transform 0.15s ease;
+    }
+    .npc:hover { transform: scale(1.05); }
+    .npc img {
+      height: 162px;
+      width: auto;
+      object-fit: contain;
+      animation: npcIdle 2.2s ease-in-out infinite;
+    }
+    .npc-label {
+      background: rgba(35, 24, 26, 0.82);
+      color: #e8c568;
+      font-size: 0.58rem;
+      font-weight: bold;
+      padding: 1px 6px;
+      border-radius: 6px;
+      margin-bottom: 2px;
+    }
+
+    @keyframes npcIdle {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
+    }
+
+    /* Playable Elise */
+    .elise-player {
+      position: absolute;
+      bottom: 18px;
+      left: 48%;
+      transform: translateX(-50%);
+      z-index: 6;
+      transition: left 0.65s linear;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
       pointer-events: none;
     }
 
-    /* Moving Character Wrapper */
-    .elise-actor {
-      position: absolute;
-      bottom: 14px;
-      left: 50%;
-      transform: translateX(-50%);
-      cursor: pointer;
-      transition: left 1.1s ease-in-out;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      z-index: 5;
-    }
-
-    .character-img {
-      height: 165px;
+    .elise-player img {
+      height: 168px;
       width: auto;
       object-fit: contain;
-      animation: idleWalk 1.6s ease-in-out infinite;
-      transform-origin: bottom center;
+      animation: bob 1.2s ease-in-out infinite;
     }
 
-    .character-img.flipped {
+    .elise-player.walking img {
+      animation: walkStep 0.3s ease-in-out infinite;
+    }
+
+    .elise-player.flipped img {
       transform: scaleX(-1);
     }
 
-    .character-img.dance-spin {
-      animation: danceSpin 0.5s ease;
+    @keyframes bob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+    @keyframes walkStep {
+      0%, 100% { transform: translateY(0) rotate(-3deg); }
+      50% { transform: translateY(-7px) rotate(3deg); }
     }
 
-    .character-img.annoyed-shake {
-      animation: annoyedShake 0.4s ease;
-    }
-
-    @keyframes idleWalk {
-      0%, 100% { transform: translateY(0) rotate(0deg); }
-      25% { transform: translateY(-4px) rotate(-2deg); }
-      75% { transform: translateY(-4px) rotate(2deg); }
-    }
-
-    @keyframes danceSpin {
-      0% { transform: scale(1) rotate(0deg); }
-      50% { transform: scale(1.12) rotate(8deg); }
-      100% { transform: scale(1) rotate(0deg); }
-    }
-
-    @keyframes annoyedShake {
-      0%, 100% { transform: translateX(0); }
-      25% { transform: translateX(-6px); }
-      75% { transform: translateX(6px); }
-    }
-
-    /* Floating Thought / Speech Bubble */
-    .thought-bubble {
+    /* Floating Heart/Spark Particles */
+    .float-emoji {
       position: absolute;
-      top: 10px;
-      left: 50%;
-      transform: translateX(-50%);
+      font-size: 1.2rem;
+      pointer-events: none;
+      animation: riseFade 1.1s ease-out forwards;
+      z-index: 15;
+    }
+    @keyframes riseFade {
+      0% { opacity: 1; transform: translateY(0) scale(0.8); }
+      100% { opacity: 0; transform: translateY(-50px) scale(1.3); }
+    }
+
+    /* Dialogue Box */
+    .speech-bar {
       background: #fff;
-      border: 1.5px solid var(--ink);
-      border-radius: 12px;
-      padding: 6px 10px;
+      border-top: 2px solid #23181a;
+      padding: 8px 10px;
       font-size: 0.72rem;
       font-weight: bold;
-      max-width: 88%;
-      text-align: center;
-      box-shadow: 0 3px 0 rgba(0,0,0,0.15);
-      z-index: 10;
-      transition: opacity 0.25s ease;
+      min-height: 68px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
     }
 
-    /* Floating Emoji Particles */
-    .particle {
+    .quick-reply-row {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    /* FLIP-PHONE OVERLAY */
+    .phone-app {
       position: absolute;
-      font-size: 1.1rem;
-      pointer-events: none;
-      animation: floatUp 1.1s ease-out forwards;
-      z-index: 20;
+      inset: 0;
+      background: #ece5dd;
+      z-index: 25;
+      display: none;
+      flex-direction: column;
+    }
+    .phone-app.open { display: flex; }
+
+    .phone-header {
+      background: #8a1526;
+      color: #e8c568;
+      padding: 7px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      font-weight: bold;
     }
 
-    @keyframes floatUp {
-      0% { opacity: 1; transform: translateY(0) scale(0.8); }
-      100% { opacity: 0; transform: translateY(-55px) scale(1.3); }
+    .contact-tabs {
+      display: flex;
+      background: #23181a;
+      padding: 4px;
+      gap: 4px;
+    }
+    .contact-tab {
+      flex: 1;
+      background: #3d2c2f;
+      color: #fff;
+      border: none;
+      padding: 4px;
+      font-size: 0.68rem;
+      font-family: inherit;
+      font-weight: bold;
+      cursor: pointer;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .contact-tab img {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #fff;
+    }
+    .contact-tab.active {
+      background: #e8c568;
+      color: #23181a;
     }
 
-    /* Mini-Game Overlays inside Stage */
-    .minigame-overlay {
+    .chat-log {
+      flex: 1;
+      padding: 8px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.7rem;
+    }
+
+    .msg {
+      max-width: 82%;
+      padding: 6px 8px;
+      border-radius: 8px;
+      line-height: 1.3;
+      font-weight: bold;
+    }
+    .msg.them {
+      background: #fff;
+      align-self: flex-start;
+      border: 1px solid #bfb5aa;
+    }
+    .msg.elise {
+      background: #8a1526;
+      color: #fff;
+      align-self: flex-end;
+    }
+
+    .chat-controls {
+      background: #dfd6cc;
+      padding: 6px;
+      border-top: 1px solid #b5a99c;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .preset-replies {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+    }
+    .preset-replies button {
+      font-size: 0.62rem;
+      padding: 4px 6px;
+      white-space: nowrap;
+      background: #fff;
+      border: 1px solid #23181a;
+      border-radius: 5px;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: bold;
+    }
+
+    .custom-type-row {
+      display: flex;
+      gap: 4px;
+    }
+    .custom-type-row input {
+      flex: 1;
+      font-family: inherit;
+      font-size: 0.7rem;
+      padding: 5px 7px;
+      border: 1.5px solid #23181a;
+      border-radius: 6px;
+      user-select: text;
+    }
+
+    /* Dance Mini-game Overlay */
+    .dance-app {
       position: absolute;
       inset: 0;
       background: rgba(246, 241, 234, 0.96);
-      z-index: 30;
+      z-index: 25;
       display: none;
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
       padding: 10px;
-      text-align: center;
     }
-
-    .minigame-overlay.active {
-      display: flex;
-    }
+    .dance-app.open { display: flex; }
 
     .rhythm-lane {
       width: 100%;
-      height: 115px;
-      border: 1.5px dashed #8a1526;
+      height: 155px;
+      background: #fff;
+      border: 2px solid #23181a;
       border-radius: 8px;
       position: relative;
       overflow: hidden;
-      background: #fff;
     }
-
-    .hit-zone {
+    .hit-line {
       position: absolute;
-      bottom: 8px;
-      left: 0;
-      right: 0;
+      bottom: 10px;
+      left: 0; right: 0;
       height: 28px;
-      background: rgba(138, 21, 38, 0.14);
+      background: rgba(138, 21, 38, 0.15);
       border-top: 2px solid #8a1526;
       border-bottom: 2px solid #8a1526;
       display: flex;
       justify-content: space-around;
       align-items: center;
-      font-size: 0.75rem;
       font-weight: bold;
-      color: #8a1526;
     }
-
-    .falling-note {
+    .note {
       position: absolute;
       top: -24px;
-      font-size: 1.1rem;
-      font-weight: bold;
-      background: var(--accent-gold);
+      background: #e8c568;
       border: 1.5px solid #23181a;
-      border-radius: 6px;
+      border-radius: 5px;
       padding: 2px 7px;
-    }
-
-    .rhythm-controls {
-      display: flex;
-      gap: 8px;
-      width: 100%;
-    }
-
-    .rhythm-controls button {
-      flex: 1;
-      padding: 8px 0;
-      font-size: 0.9rem;
-    }
-
-    /* Flip-Phone Texting Mini-game */
-    .phone-msg {
-      background: #fff;
-      border: 1.5px solid #23181a;
-      border-radius: 8px;
-      padding: 8px;
-      font-size: 0.74rem;
       font-weight: bold;
-      width: 100%;
     }
 
-    .phone-choices {
+    /* Bottom Hardware Bar */
+    .bottom-dock {
       display: flex;
-      flex-direction: column;
-      gap: 6px;
-      width: 100%;
-    }
-
-    .phone-choices button {
-      font-size: 0.7rem;
-      padding: 6px;
-    }
-
-    .missing-img-note {
-      display: none;
-      text-align: center;
-      font-size: 0.72rem;
-      padding: 12px;
-      color: var(--shell-red);
-      font-weight: bold;
-      margin-top: 50px;
-    }
-
-    /* Bottom Action Controls */
-    .actions {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
       gap: 8px;
       margin-top: 12px;
       width: 100%;
     }
-
-    button {
+    .dock-btn {
+      flex: 1;
       font-family: inherit;
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: bold;
-      padding: 8px 6px;
+      padding: 9px 4px;
       border-radius: 10px;
       border: 2px solid #2b040a;
       background: var(--accent-gold);
       color: #23181a;
       cursor: pointer;
       box-shadow: 0 3px 0 #2b040a;
-      transition: transform 0.08s ease;
     }
-
-    button:active {
-      transform: translateY(2px);
-      box-shadow: 0 1px 0 #2b040a;
-    }
-
-    button.secondary {
-      background: #f4ebe1;
-      font-size: 0.7rem;
-      padding: 6px;
-    }
-
-    .tama-hardware-btns {
-      display: flex;
-      gap: 18px;
-      margin-top: 14px;
-    }
-
-    .hw-btn {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      background: var(--accent-gold);
-      border: 2px solid #2b040a;
-      box-shadow: 0 3px 0 #2b040a;
-      cursor: pointer;
-      padding: 0;
-    }
-
-    .hw-label {
-      font-size: 0.62rem;
-      color: var(--accent-gold);
-      text-align: center;
-      margin-top: 4px;
-    }
+    .dock-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #2b040a; }
   </style>
 </head>
 <body>
 
   <div class="tamagotchi-shell">
-    <div class="keyring"></div>
     <div class="brand-header">
-      <h1>LIONS // 2004</h1>
-      <span>ELISE ZAKARIA EDITION</span>
+      <h1>ST. MARK'S // 2004</h1>
+      <span>TAP FLOOR TO WALK • TAP ANYA OR LISBETH TO TALK</span>
     </div>
 
     <div class="screen-bezel">
       <div class="screen">
-        <div class="status-top">
-          <span id="activityLabel">WALKING AROUND</span>
-          <span class="pose-badge" id="poseBadge">TRACKSUIT</span>
-        </div>
-
-        <div class="stats-grid">
-          <div class="stat-row">
-            <div class="stat-label"><span>DANCE ENERGY</span><span id="valEnergy">80%</span></div>
-            <div class="bar-track"><div class="bar-fill" id="barEnergy"></div></div>
+        <!-- Top Room Switcher & Relationship Meters -->
+        <div class="hud">
+          <div class="room-tabs">
+            <button class="room-tab active" onclick="changeRoom('hallway', this)">HALL</button>
+            <button class="room-tab" onclick="changeRoom('gym', this)">GYM</button>
+            <button class="room-tab" onclick="changeRoom('bleachers', this)">BLEACHERS</button>
+            <button class="room-tab" onclick="changeRoom('assembly', this)">ASSEMBLY</button>
           </div>
-          <div class="stat-row">
-            <div class="stat-label"><span>COOL / EDGE</span><span id="valCool">85%</span></div>
-            <div class="bar-track"><div class="bar-fill" id="barCool"></div></div>
-          </div>
-          <div class="stat-row">
-            <div class="stat-label"><span>ANYA DRAMA</span><span id="valHeart">70%</span></div>
-            <div class="bar-track"><div class="bar-fill" id="barHeart"></div></div>
-          </div>
-          <div class="stat-row">
-            <div class="stat-label"><span>SANITY</span><span id="valSanity">75%</span></div>
-            <div class="bar-track"><div class="bar-fill" id="barSanity"></div></div>
+          <div class="meters">
+            <span>❤️ ANYA: <b id="anyaBond">75</b>%</span>
+            <span>🔥 DRAMA: <b id="dramaLevel">40</b>%</span>
           </div>
         </div>
 
-        <!-- Interactive Stage -->
-        <div class="stage" id="stage">
-          <div class="bg-prop" style="left: 14px;">📻</div>
-          <div class="bg-prop" style="right: 16px;">🪩</div>
+        <!-- Interactive World Stage -->
+        <div class="world hallway" id="world" onclick="handleFloorClick(event)">
+          <div id="roomContents"></div>
 
-          <div class="thought-bubble" id="thoughtBubble">
-            "Tap me or start a Lions rehearsal!"
+          <!-- Playable Elise -->
+          <div class="elise-player" id="elisePlayer">
+            <img id="eliseImg" src="elise_tracksuit.png" alt="Elise" />
           </div>
 
-          <div class="elise-actor" id="eliseActor" onclick="pokeElise()">
-            <img id="eliseSprite" class="character-img" src="elise_tracksuit.png" alt="Elise" />
-          </div>
-
-          <div id="missingNote" class="missing-img-note">
-            Put your 3 drawings in this folder named:<br>
-            <b>elise_tracksuit.png</b>, <b>elise_annoyed.png</b>, <b>elise_silly.png</b>
-          </div>
-
-          <!-- MINI-GAME 1: Dance Choreography Rhythm Game -->
-          <div class="minigame-overlay" id="danceGame">
-            <div style="font-size: 0.75rem; font-weight: bold;">
-              LIONS CHOREO // SCORE: <span id="danceScore">0</span> | TIME: <span id="danceTimer">15</span>s
+          <!-- FLIP-PHONE APP -->
+          <div class="phone-app" id="phoneApp" onclick="event.stopPropagation()">
+            <div class="phone-header">
+              <span>📱 2004 FLIP-PHONE</span>
+              <button onclick="closePhone()" style="background:#e8c568;border:none;border-radius:4px;padding:2px 6px;font-weight:bold;cursor:pointer;">CLOSE ✕</button>
             </div>
-            <div class="rhythm-lane" id="rhythmLane">
-              <div class="hit-zone">
-                <span>◀</span><span>▲</span><span>▼</span><span>▶</span>
+            <div class="contact-tabs">
+              <button class="contact-tab active" id="tabAnya" onclick="switchContact('anya')">
+                <img src="anya.png" alt="Anya" /> ANYA
+              </button>
+              <button class="contact-tab" id="tabLisbeth" onclick="switchContact('lisbeth')">
+                <img src="lisbeth.png" alt="Lisbeth" /> LISBETH
+              </button>
+              <button class="contact-tab" id="tabLions" onclick="switchContact('lions')">
+                🦁 LIONS
+              </button>
+            </div>
+            <div class="chat-log" id="chatLog"></div>
+            <div class="chat-controls">
+              <div class="preset-replies" id="presetReplies"></div>
+              <div class="custom-type-row">
+                <input type="text" id="customMsgInput" placeholder="Type a text to send..." onkeydown="if(event.key==='Enter') sendCustomText()" />
+                <button onclick="sendCustomText()" style="background:#8a1526;color:#fff;border:none;border-radius:6px;padding:0 10px;font-weight:bold;cursor:pointer;">SEND</button>
               </div>
             </div>
-            <div class="rhythm-controls">
-              <button onclick="hitLane(0)">◀</button>
-              <button onclick="hitLane(1)">▲</button>
-              <button onclick="hitLane(2)">▼</button>
-              <button onclick="hitLane(3)">▶</button>
-            </div>
           </div>
 
-          <!-- MINI-GAME 2: 2004 Flip-Phone Texting -->
-          <div class="minigame-overlay" id="phoneGame">
-            <div style="font-size: 0.72rem; font-weight: bold; color: #8a1526;">
-              📱 INCOMING TEXT // <span id="phoneTimer">8</span>s LEFT
+          <!-- DANCE RHYTHM MINI-GAME -->
+          <div class="dance-app" id="danceApp" onclick="event.stopPropagation()">
+            <div style="width:100%;display:flex;justify-content:space-between;font-size:0.72rem;font-weight:bold;">
+              <span>LIONS CHOREO // HITS: <span id="danceHits">0</span></span>
+              <button onclick="closeDance()" style="background:#8a1526;color:#fff;border:none;border-radius:4px;padding:2px 6px;cursor:pointer;">EXIT</button>
             </div>
-            <div class="phone-msg" id="phoneMsg">
-              ANYA: "Elise everyone at St. Mark's is freaking out about assembly... are u okay?"
+            <div class="rhythm-lane" id="rhythmLane">
+              <div class="hit-line"><span>◀</span><span>▲</span><span>▼</span><span>▶</span></div>
             </div>
-            <div class="phone-choices" id="phoneChoices"></div>
+            <div style="display:flex;gap:6px;width:100%;">
+              <button class="dock-btn" onclick="hitArrow(0)">◀</button>
+              <button class="dock-btn" onclick="hitArrow(1)">▲</button>
+              <button class="dock-btn" onclick="hitArrow(2)">▼</button>
+              <button class="dock-btn" onclick="hitArrow(3)">▶</button>
+            </div>
           </div>
+        </div>
+
+        <!-- Dialogue & Choice Strip -->
+        <div class="speech-bar">
+          <div id="speechText">St. Mark's Hallway: Tap Anya or Lisbeth to talk, or tap the floor to walk!</div>
+          <div class="quick-reply-row" id="quickChoices"></div>
         </div>
       </div>
     </div>
 
-    <!-- Playable Games & Interactions -->
-    <div class="actions">
-      <button onclick="startDanceGame()">💃 Play: Dance Routine</button>
-      <button onclick="startPhoneGame()">📱 Play: Flip-Phone Text</button>
-      <button onclick="giveSnack()">🥤 Toss Snack to Elise</button>
-      <button onclick="playMusic()">🎧 Blast 2004 Track</button>
-      <button class="secondary" onclick="pokeElise()">👆 Poke / Tease Elise</button>
-      <button class="secondary" onclick="cycleOutfit()">👗 Switch Look</button>
-    </div>
-
-    <div class="tama-hardware-btns">
-      <div>
-        <button class="hw-btn" onclick="startDanceGame()"></button>
-        <div class="hw-label">DANCE</div>
-      </div>
-      <div>
-        <button class="hw-btn" onclick="startPhoneGame()"></button>
-        <div class="hw-label">TEXT</div>
-      </div>
-      <div>
-        <button class="hw-btn" onclick="resetGame()"></button>
-        <div class="hw-label">RESET</div>
-      </div>
+    <!-- Compact Hardware Dock -->
+    <div class="bottom-dock">
+      <button class="dock-btn" onclick="openPhone()">📱 Flip-Phone</button>
+      <button class="dock-btn" onclick="openDance()">💃 Dance Game</button>
+      <button class="dock-btn" onclick="cycleLook()">👗 Outfit</button>
     </div>
   </div>
 
   <script>
-    const OUTFITS = {
-      tracksuit: { file: "elise_tracksuit.png", label: "TRACKSUIT" },
-      annoyed: { file: "elise_annoyed.png", label: "OVER IT" },
-      silly: { file: "elise_silly.png", label: "UNBOTHERED" }
-    };
+    const ELISE_LOOKS = ["elise_tracksuit.png", "elise_annoyed.png", "elise_silly.png"];
+    let lookIdx = 0;
+    let eliseX = 48;
+    let currentRoom = "hallway";
+    let walkTimeout = null;
+    let anyaBond = 75;
+    let dramaLevel = 40;
 
-    let state = {
-      energy: 80,
-      cool: 85,
-      heart: 70,
-      sanity: 75,
-      pokeCount: 0,
-      isPlayingMiniGame: false,
-      currentLook: "tracksuit",
-      posX: 50
-    };
+    const elisePlayer = document.getElementById("elisePlayer");
+    const eliseImg = document.getElementById("eliseImg");
+    const worldEl = document.getElementById("world");
+    const roomContents = document.getElementById("roomContents");
+    const speechText = document.getElementById("speechText");
+    const quickChoices = document.getElementById("quickChoices");
 
-    const spriteEl = document.getElementById("eliseSprite");
-    const actorEl = document.getElementById("eliseActor");
-    const bubbleEl = document.getElementById("thoughtBubble");
-    const activityEl = document.getElementById("activityLabel");
-    const poseBadgeEl = document.getElementById("poseBadge");
-    const stageEl = document.getElementById("stage");
-
-    spriteEl.onerror = () => {
-      actorEl.style.display = "none";
-      document.getElementById("missingNote").style.display = "block";
-    };
-
-    function clamp(v) {
-      return Math.max(0, Math.min(100, v));
+    function updateMeters(bondDelta = 0, dramaDelta = 0) {
+      anyaBond = Math.max(0, Math.min(100, anyaBond + bondDelta));
+      dramaLevel = Math.max(0, Math.min(100, dramaLevel + dramaDelta));
+      document.getElementById("anyaBond").textContent = anyaBond;
+      document.getElementById("dramaLevel").textContent = dramaLevel;
     }
 
-    function setLook(key) {
-      state.currentLook = key;
-      spriteEl.src = OUTFITS[key].file;
-      poseBadgeEl.textContent = OUTFITS[key].label;
+    function spawnEmoji(emoji, xPercent) {
+      const el = document.createElement("div");
+      el.className = "float-emoji";
+      el.textContent = emoji;
+      el.style.left = xPercent + "%";
+      el.style.bottom = "140px";
+      worldEl.appendChild(el);
+      setTimeout(() => el.remove(), 1100);
     }
 
-    function spawnParticles(emoji, count = 4) {
-      for (let i = 0; i < count; i++) {
-        const p = document.createElement("div");
-        p.className = "particle";
-        p.textContent = emoji;
-        p.style.left = (state.posX + (Math.random() * 24 - 12)) + "%";
-        p.style.bottom = (90 + Math.random() * 40) + "px";
-        stageEl.appendChild(p);
-        setTimeout(() => p.remove(), 1100);
+    function setEliseLook(idx) {
+      lookIdx = idx;
+      eliseImg.src = ELISE_LOOKS[lookIdx];
+    }
+
+    function cycleLook() {
+      setEliseLook((lookIdx + 1) % ELISE_LOOKS.length);
+    }
+
+    function walkTo(targetX, callback = null) {
+      targetX = Math.max(12, Math.min(88, targetX));
+      if (targetX < eliseX) elisePlayer.classList.add("flipped");
+      else if (targetX > eliseX) elisePlayer.classList.remove("flipped");
+
+      elisePlayer.classList.add("walking");
+      eliseX = targetX;
+      elisePlayer.style.left = eliseX + "%";
+
+      clearTimeout(walkTimeout);
+      walkTimeout = setTimeout(() => {
+        elisePlayer.classList.remove("walking");
+        if (callback) callback();
+      }, 650);
+    }
+
+    function handleFloorClick(e) {
+      const rect = worldEl.getBoundingClientRect();
+      const clickPercent = ((e.clientX - rect.left) / rect.width) * 100;
+      quickChoices.innerHTML = "";
+      walkTo(clickPercent);
+    }
+
+    window.addEventListener("keydown", (e) => {
+      if (document.activeElement.tagName === "INPUT") return;
+      if (document.getElementById("danceApp").classList.contains("open")) {
+        if (e.key === "ArrowLeft") hitArrow(0);
+        if (e.key === "ArrowUp") hitArrow(1);
+        if (e.key === "ArrowDown") hitArrow(2);
+        if (e.key === "ArrowRight") hitArrow(3);
+        return;
+      }
+      if (e.key === "ArrowLeft" || e.key === "a") walkTo(eliseX - 14);
+      if (e.key === "ArrowRight" || e.key === "d") walkTo(eliseX + 14);
+    });
+
+    // --- ROOMS & FULL MULTI-TURN CHARACTER DIALOGUE ---
+    function changeRoom(room, tabBtn) {
+      currentRoom = room;
+      worldEl.className = "world " + room;
+      document.querySelectorAll(".room-tab").forEach(b => b.classList.remove("active"));
+      if (tabBtn) tabBtn.classList.add("active");
+      quickChoices.innerHTML = "";
+      renderRoom();
+    }
+
+    function renderRoom() {
+      roomContents.innerHTML = "";
+
+      if (currentRoom === "hallway") {
+        speechText.textContent = "St. Mark's Hallway: Tap Anya or Lisbeth to start a conversation!";
+
+        // Anya in Hallway
+        addNPC("ANYA", "anya.png", 80, () => {
+          walkTo(64, () => {
+            setEliseLook(2);
+            speechText.textContent = "ANYA: \"Elise, everyone in class is whispering about the Lions... are we in trouble?\"";
+            showQuickChoices([
+              {
+                label: "Calm her down ❤️",
+                fn: () => {
+                  updateMeters(8, -5);
+                  spawnEmoji("❤️", 80);
+                  setEliseLook(2);
+                  speechText.textContent = "ELISE: \"Look at me—nobody's touching us. Meet me behind the bleachers after bell?\"";
+                  showQuickChoices([
+                    { label: "Go to Bleachers", fn: () => changeRoom("bleachers", document.querySelectorAll(".room-tab")[2]) },
+                    { label: "Text her later", fn: () => openPhone("anya") }
+                  ]);
+                }
+              },
+              {
+                label: "Act unbothered 😜",
+                fn: () => {
+                  updateMeters(3, 5);
+                  setEliseLook(2);
+                  speechText.textContent = "ELISE: \"Let them talk. They're just mad we're the best dancers at St. Mark's.\"";
+                }
+              }
+            ]);
+          });
+        });
+
+        // Lisbeth in Hallway
+        addNPC("LISBETH", "lisbeth.png", 18, () => {
+          walkTo(34, () => {
+            setEliseLook(1);
+            speechText.textContent = "LISBETH: \"Father Thomas is watching the dance squad, Elise. You're going to get us all suspended.\"";
+            showQuickChoices([
+              {
+                label: "Snap back 🙄",
+                fn: () => {
+                  updateMeters(0, 12);
+                  spawnEmoji("💢", 18);
+                  setEliseLook(1);
+                  speechText.textContent = "ELISE: \"Funny how you didn't complain when our routine won regionals, Lisbeth.\"";
+                  showQuickChoices([
+                    {
+                      label: "Walk away",
+                      fn: () => { walkTo(55); speechText.textContent = "Elise turned on her heel and left Lisbeth staring."; }
+                    },
+                    {
+                      label: "Call Lions rehearsal",
+                      fn: () => changeRoom("gym", document.querySelectorAll(".room-tab")[1])
+                    }
+                  ]);
+                }
+              },
+              {
+                label: "Keep peace",
+                fn: () => {
+                  updateMeters(0, -8);
+                  setEliseLook(0);
+                  speechText.textContent = "ELISE: \"Relax. We're keeping the next routine strictly by the book.\"";
+                }
+              }
+            ]);
+          });
+        });
+      }
+
+      if (currentRoom === "gym") {
+        speechText.textContent = "Lions Gym: Lisbeth is waiting by the boombox. Tap her or the boombox!";
+        addProp("📻", "BOOMBOX", 75, () => {
+          walkTo(60, () => {
+            setEliseLook(0);
+            speechText.textContent = "ELISE: \"Headphones off, speakers up. Ready to run the 8-count?\"";
+            showQuickChoices([
+              { label: "Start Dance Game 💃", fn: () => openDance() },
+              { label: "Tracksuit Look", fn: () => { setEliseLook(0); speechText.textContent = "Co-captain mode activated."; } }
+            ]);
+          });
+        });
+
+        addNPC("LISBETH", "lisbeth.png", 20, () => {
+          walkTo(35, () => {
+            setEliseLook(0);
+            speechText.textContent = "LISBETH: \"If we're co-captains, you have to actually listen to my choreography notes.\"";
+            showQuickChoices([
+              {
+                label: "Agree to co-lead",
+                fn: () => {
+                  updateMeters(0, -10);
+                  spawnEmoji("✨", 20);
+                  speechText.textContent = "ELISE: \"Fine. Show me your transition after the chorus.\"";
+                }
+              },
+              {
+                label: "Out-dance her",
+                fn: () => {
+                  updateMeters(0, 8);
+                  openDance();
+                }
+              }
+            ]);
+          });
+        });
+      }
+
+      if (currentRoom === "bleachers") {
+        speechText.textContent = "Behind the Bleachers: Away from the cameras and rumors.";
+        addNPC("ANYA", "anya.png", 72, () => {
+          walkTo(56, () => {
+            setEliseLook(2);
+            speechText.textContent = "ANYA: \"I hate how everyone at school is acting like we're possessed or something...\"";
+            showQuickChoices([
+              {
+                label: "Share headphones 🎧",
+                fn: () => {
+                  updateMeters(15, -10);
+                  spawnEmoji("❤️", 72);
+                  setEliseLook(0);
+                  speechText.textContent = "Elise hands Anya one white earbud. Both of them finally breathe.";
+                }
+              },
+              {
+                label: "Make her laugh 😜",
+                fn: () => {
+                  updateMeters(10, -5);
+                  spawnEmoji("😂", 72);
+                  setEliseLook(2);
+                  speechText.textContent = "Elise imitates Lisbeth's stern face and Anya bursts out laughing.";
+                }
+              }
+            ]);
+          });
+        });
+      }
+
+      if (currentRoom === "assembly") {
+        speechText.textContent = "St. Mark's Assembly: People are panicking in the pews!";
+        addNPC("ANYA", "anya.png", 76, () => {
+          walkTo(60, () => {
+            setEliseLook(1);
+            speechText.textContent = "ANYA: \"Elise, three girls just fainted—everyone's looking at the Lions!\"";
+            showQuickChoices([
+              {
+                label: "Grab Anya & sneak out",
+                fn: () => {
+                  updateMeters(12, 5);
+                  spawnEmoji("💨", 68);
+                  changeRoom("bleachers", document.querySelectorAll(".room-tab")[2]);
+                  speechText.textContent = "Elise grabbed Anya's wrist and slipped out the side doors!";
+                }
+              },
+              {
+                label: "Stand your ground",
+                fn: () => {
+                  updateMeters(5, 15);
+                  setEliseLook(1);
+                  speechText.textContent = "ELISE: \"Let them stare. We didn't cause this.\"";
+                }
+              }
+            ]);
+          });
+        });
+
+        addNPC("LISBETH", "lisbeth.png", 22, () => {
+          walkTo(36, () => {
+            setEliseLook(1);
+            speechText.textContent = "LISBETH: \"This is getting completely out of control, Elise!\"";
+            showQuickChoices([
+              {
+                label: "Tell her to stay calm",
+                fn: () => {
+                  updateMeters(0, -5);
+                  speechText.textContent = "ELISE: \"Keep the squad together and don't say a word to the principal.\"";
+                }
+              }
+            ]);
+          });
+        });
       }
     }
 
-    function say(text, activity = null) {
-      bubbleEl.textContent = text;
-      if (activity) activityEl.textContent = activity;
+    function addNPC(name, imgFile, xPercent, onClick) {
+      const div = document.createElement("div");
+      div.className = "npc";
+      div.style.left = xPercent + "%";
+      div.style.transform = "translateX(-50%)";
+      div.onclick = (e) => { e.stopPropagation(); onClick(); };
+
+      div.innerHTML = `<div class="npc-label">${name}</div><img src="${imgFile}" alt="${name}" />`;
+      roomContents.appendChild(div);
     }
 
-    function updateUI() {
-      const stats = [
-        { id: "Energy", val: state.energy },
-        { id: "Cool", val: state.cool },
-        { id: "Heart", val: state.heart },
-        { id: "Sanity", val: state.sanity }
-      ];
-      stats.forEach(s => {
-        const bar = document.getElementById("bar" + s.id);
-        const val = document.getElementById("val" + s.id);
-        bar.style.width = s.val + "%";
-        val.textContent = s.val + "%";
-        bar.style.backgroundColor = s.val < 30 ? "#c92a2a" : s.val < 60 ? "#d97706" : "#8a1526";
+    function addProp(emoji, label, xPercent, onClick) {
+      const div = document.createElement("div");
+      div.className = "prop";
+      div.style.left = xPercent + "%";
+      div.style.transform = "translateX(-50%)";
+      div.onclick = (e) => { e.stopPropagation(); onClick(); };
+      div.innerHTML = `<div class="prop-icon">${emoji}</div><div class="prop-tag">${label}</div>`;
+      roomContents.appendChild(div);
+    }
+
+    function showQuickChoices(options) {
+      quickChoices.innerHTML = "";
+      options.forEach(opt => {
+        const b = document.createElement("button");
+        b.className = "room-tab active";
+        b.textContent = opt.label;
+        b.onclick = (e) => { e.stopPropagation(); quickChoices.innerHTML = ""; opt.fn(); };
+        quickChoices.appendChild(b);
       });
     }
 
-    // --- AUTONOMOUS AI BEHAVIOR (She moves & reacts on her own!) ---
-    const autonomousThoughts = [
-      { text: "Practicing the 8-count in my head...", look: "tracksuit", act: "DAYDREAMING" },
-      { text: "Why is everyone at St. Mark's acting so weird today?", look: "annoyed", act: "SIDE-EYEING" },
-      { text: "Need to bedazzle the new Lions warmups.", look: "silly", act: "VIBING" },
-      { text: "Wonder if Anya is coming to rehearsal...", look: "tracksuit", act: "WAITING" },
-      { text: "Lisbeth thinks she can out-dance me? Please.", look: "annoyed", act: "JUDGING" }
-    ];
+    // --- INTERACTIVE 2004 FLIP-PHONE MESSENGER ---
+    let activeContact = "anya";
+    const chats = {
+      anya: [
+        { from: "them", text: "are u at practice right now?" },
+        { from: "elise", text: "just finished. meet by the bleachers?" }
+      ],
+      lisbeth: [
+        { from: "them", text: "Father Thomas is asking questions about the dance team." }
+      ],
+      lions: [
+        { from: "them", text: "CHLOE: don't forget red tracksuits tomorrow!!" }
+      ]
+    };
 
-    setInterval(() => {
-      if (state.isPlayingMiniGame) return;
+    const presets = {
+      anya: ["on my way ❤️", "sneak out to bleachers?", "ignore everyone else"],
+      lisbeth: ["mind ur business 🙄", "we're co-captains, chill", "see u at gym"],
+      lions: ["co-captain approves 🔥", "bring the boombox", "5 mins late"]
+    };
 
-      // Move Elise randomly across the stage
-      const newX = 22 + Math.floor(Math.random() * 56);
-      if (newX < state.posX) {
-        spriteEl.classList.add("flipped");
-      } else {
-        spriteEl.classList.remove("flipped");
-      }
-      state.posX = newX;
-      actorEl.style.left = newX + "%";
+    function openPhone(contact = null) {
+      if (contact) activeContact = contact;
+      document.getElementById("phoneApp").classList.add("open");
+      switchContact(activeContact);
+    }
 
-      // Random autonomous action/thought
-      if (Math.random() > 0.45) {
-        const pick = autonomousThoughts[Math.floor(Math.random() * autonomousThoughts.length)];
-        say(pick.text, pick.act);
-        if (state.sanity < 40) {
-          setLook("annoyed");
+    function closePhone() {
+      document.getElementById("phoneApp").classList.remove("open");
+    }
+
+    function switchContact(c) {
+      activeContact = c;
+      document.querySelectorAll(".contact-tab").forEach(t => t.classList.remove("active"));
+      document.getElementById("tab" + c.charAt(0).toUpperCase() + c.slice(1)).classList.add("active");
+      renderChat();
+    }
+
+    function renderChat() {
+      const log = document.getElementById("chatLog");
+      log.innerHTML = "";
+      chats[activeContact].forEach(m => {
+        const div = document.createElement("div");
+        div.className = "msg " + m.from;
+        div.textContent = m.text;
+        log.appendChild(div);
+      });
+      log.scrollTop = log.scrollHeight;
+
+      const presetBox = document.getElementById("presetReplies");
+      presetBox.innerHTML = "";
+      presets[activeContact].forEach(text => {
+        const b = document.createElement("button");
+        b.textContent = text;
+        b.onclick = () => sendMessage(text);
+        presetBox.appendChild(b);
+      });
+    }
+
+    function sendCustomText() {
+      const inp = document.getElementById("customMsgInput");
+      const val = inp.value.trim();
+      if (!val) return;
+      inp.value = "";
+      sendMessage(val);
+    }
+
+    function sendMessage(text) {
+      chats[activeContact].push({ from: "elise", text });
+      renderChat();
+
+      setTimeout(() => {
+        let reply = "seen.";
+        const lower = text.toLowerCase();
+
+        if (activeContact === "anya") {
+          if (lower.includes("love") || lower.includes("❤️") || lower.includes("miss") || lower.includes("cute")) {
+            reply = "stoppp don't text me that during class 😳❤️";
+            updateMeters(8, 0);
+            setEliseLook(2);
+          } else if (lower.includes("bleachers") || lower.includes("meet") || lower.includes("sneak")) {
+            reply = "okay sneaking out now, wait for me by the steps.";
+            updateMeters(5, 2);
+          } else if (lower.includes("lisbeth")) {
+            reply = "ugh Lisbeth is stressing everyone out today tbh";
+            setEliseLook(1);
+          } else {
+            reply = "thank god u replied. St. Mark's is literally losing it today.";
+            updateMeters(4, 0);
+          }
+        } else if (activeContact === "lisbeth") {
+          if (lower.includes("sorry") || lower.includes("chill") || lower.includes("gym") || lower.includes("co-captain")) {
+            reply = "Fine. Just make sure the Lions routine is clean tomorrow.";
+            updateMeters(0, -6);
+            setEliseLook(0);
+          } else {
+            reply = "Keep acting reckless, Elise. Don't drag the rest of us into it.";
+            updateMeters(0, 8);
+            setEliseLook(1);
+          }
         } else {
-          setLook(pick.look);
+          reply = "LIONS: YESS CO-CAPTAIN!! 🔥🦁";
+          setEliseLook(0);
         }
-      }
-    }, 3200);
 
-    // Gradual stat decay
-    setInterval(() => {
-      if (state.isPlayingMiniGame) return;
-      state.energy = clamp(state.energy - 2);
-      state.cool = clamp(state.cool - 1);
-      state.heart = clamp(state.heart - 1);
-      state.sanity = clamp(state.sanity - 2);
-      updateUI();
-    }, 6500);
-
-    // --- DIRECT INTERACTIONS ---
-    function pokeElise() {
-      if (state.isPlayingMiniGame) return;
-      state.pokeCount++;
-      spriteEl.classList.remove("annoyed-shake", "dance-spin");
-      void spriteEl.offsetWidth;
-
-      if (state.pokeCount >= 3) {
-        setLook("annoyed");
-        spriteEl.classList.add("annoyed-shake");
-        state.sanity = clamp(state.sanity - 5);
-        say("\"Stop poking me! I'm literally trying to focus.\"", "ANNOYED");
-        spawnParticles("💢", 3);
-        state.pokeCount = 0;
-      } else {
-        setLook("silly");
-        spriteEl.classList.add("dance-spin");
-        state.sanity = clamp(state.sanity + 4);
-        say("\"What? You obsessed with me or something?\"", "TEASING");
-        spawnParticles("😜", 3);
-      }
-      updateUI();
-    }
-
-    function giveSnack() {
-      if (state.isPlayingMiniGame) return;
-      state.energy = clamp(state.energy + 18);
-      state.sanity = clamp(state.sanity + 6);
-      setLook("silly");
-      spawnParticles("🥤", 4);
-      say("\"Okay, corner-store soda actually saved my life.\"", "SNACKING");
-      updateUI();
-    }
-
-    function playMusic() {
-      if (state.isPlayingMiniGame) return;
-      state.cool = clamp(state.cool + 14);
-      state.sanity = clamp(state.sanity + 10);
-      setLook("tracksuit");
-      spriteEl.classList.add("dance-spin");
-      spawnParticles("🎵", 5);
-      say("\"Headphones in. Nobody talk to me for 3 minutes.\"", "LISTENING");
-      updateUI();
-    }
-
-    function cycleOutfit() {
-      const keys = Object.keys(OUTFITS);
-      const next = keys[(keys.indexOf(state.currentLook) + 1) % keys.length];
-      setLook(next);
-      spawnParticles("✨", 3);
-    }
-
-    // --- MINI-GAME 1: LIONS DANCE ROUTINE (Rhythm Game) ---
-    let danceInterval = null;
-    let noteSpawnInterval = null;
-    let activeNotes = [];
-    let danceScore = 0;
-    const ARROWS = ["◀", "▲", "▼", "▶"];
-    const LANE_POS = [10, 35, 60, 84];
-
-    function startDanceGame() {
-      if (state.isPlayingMiniGame) return;
-      state.isPlayingMiniGame = true;
-      setLook("tracksuit");
-      danceScore = 0;
-      let timeLeft = 15;
-      activeNotes = [];
-
-      const overlay = document.getElementById("danceGame");
-      const lane = document.getElementById("rhythmLane");
-      document.getElementById("danceScore").textContent = "0";
-      document.getElementById("danceTimer").textContent = timeLeft;
-      overlay.classList.add("active");
-      activityEl.textContent = "MINI-GAME: DANCE";
-
-      // Clear old notes
-      lane.querySelectorAll(".falling-note").forEach(n => n.remove());
-
-      noteSpawnInterval = setInterval(() => {
-        const laneIdx = Math.floor(Math.random() * 4);
-        const noteEl = document.createElement("div");
-        noteEl.className = "falling-note";
-        noteEl.textContent = ARROWS[laneIdx];
-        noteEl.style.left = LANE_POS[laneIdx] + "%";
-        lane.appendChild(noteEl);
-        activeNotes.push({ el: noteEl, lane: laneIdx, y: -20 });
+        chats[activeContact].push({ from: "them", text: reply });
+        renderChat();
       }, 650);
+    }
 
-      const moveLoop = setInterval(() => {
-        for (let i = activeNotes.length - 1; i >= 0; i--) {
-          const n = activeNotes[i];
-          n.y += 4;
-          n.el.style.top = n.y + "px";
-          if (n.y > 115) {
-            n.el.remove();
-            activeNotes.splice(i, 1);
+    // --- PLAYABLE RHYTHM DANCE GAME ---
+    let danceLoop = null;
+    let spawnLoop = null;
+    let notes = [];
+    let danceHits = 0;
+    const SYMBOLS = ["◀", "▲", "▼", "▶"];
+    const LANES = [10, 35, 60, 84];
+
+    function openDance() {
+      setEliseLook(0);
+      danceHits = 0;
+      notes = [];
+      document.getElementById("danceHits").textContent = "0";
+      const lane = document.getElementById("rhythmLane");
+      lane.querySelectorAll(".note").forEach(n => n.remove());
+      document.getElementById("danceApp").classList.add("open");
+
+      spawnLoop = setInterval(() => {
+        const idx = Math.floor(Math.random() * 4);
+        const el = document.createElement("div");
+        el.className = "note";
+        el.textContent = SYMBOLS[idx];
+        el.style.left = LANES[idx] + "%";
+        lane.appendChild(el);
+        notes.push({ el, idx, y: -20 });
+      }, 600);
+
+      danceLoop = setInterval(() => {
+        for (let i = notes.length - 1; i >= 0; i--) {
+          notes[i].y += 4;
+          notes[i].el.style.top = notes[i].y + "px";
+          if (notes[i].y > 155) {
+            notes[i].el.remove();
+            notes.splice(i, 1);
           }
         }
       }, 30);
-
-      danceInterval = setInterval(() => {
-        timeLeft--;
-        document.getElementById("danceTimer").textContent = timeLeft;
-        if (timeLeft <= 0) {
-          clearInterval(danceInterval);
-          clearInterval(noteSpawnInterval);
-          clearInterval(moveLoop);
-          overlay.classList.remove("active");
-          state.isPlayingMiniGame = false;
-
-          state.cool = clamp(state.cool + danceScore * 3);
-          state.energy = clamp(state.energy - 10);
-          state.sanity = clamp(state.sanity + 10);
-          spawnParticles("🔥", 5);
-          say(`"Scored ${danceScore} beats! That's why I'm Lions co-captain."`, "CO-CAPTAIN");
-          updateUI();
-        }
-      }, 1000);
     }
 
-    function hitLane(laneIdx) {
-      if (!state.isPlayingMiniGame) return;
-      for (let i = 0; i < activeNotes.length; i++) {
-        const n = activeNotes[i];
-        if (n.lane === laneIdx && n.y >= 62 && n.y <= 108) {
-          danceScore++;
-          document.getElementById("danceScore").textContent = danceScore;
-          n.el.remove();
-          activeNotes.splice(i, 1);
+    function hitArrow(idx) {
+      for (let i = 0; i < notes.length; i++) {
+        if (notes[i].idx === idx && notes[i].y >= 100 && notes[i].y <= 148) {
+          danceHits++;
+          document.getElementById("danceHits").textContent = danceHits;
+          notes[i].el.remove();
+          notes.splice(i, 1);
           return;
         }
       }
     }
 
-    // Keyboard arrow support for rhythm game
-    window.addEventListener("keydown", (e) => {
-      if (e.key === "ArrowLeft") hitLane(0);
-      if (e.key === "ArrowUp") hitLane(1);
-      if (e.key === "ArrowDown") hitLane(2);
-      if (e.key === "ArrowRight") hitLane(3);
-    });
-
-    // --- MINI-GAME 2: 2004 FLIP-PHONE TEXTING ---
-    const TEXT_SCENARIOS = [
-      {
-        msg: "ANYA: \"People are fainting in assembly... meet me by the lockers?\"",
-        choices: [
-          { text: "Omw right now, stay put ❤️", heart: 20, sanity: 8, look: "silly", reply: "Anya: \"Thank god. Hurry.\"" },
-          { text: "Play it cool: \"I'm busy with Lions\"", heart: -12, sanity: -8, look: "annoyed", reply: "Anya didn't reply..." }
-        ]
-      },
-      {
-        msg: "LISBETH: \"Elise, Father Thomas wants to know who started the dance rumor.\"",
-        choices: [
-          { text: "Defend the Lions squad", heart: 5, sanity: 12, look: "tracksuit", reply: "Elise shut Lisbeth down immediately." },
-          { text: "Roll eyes & snap flip-phone shut", heart: 0, sanity: -6, look: "annoyed", reply: "\"Lisbeth needs to mind her own business.\"" }
-        ]
-      },
-      {
-        msg: "LIONS TEAM: \"Extra practice behind the bleachers in 10?\"",
-        choices: [
-          { text: "Bring the boombox! 🎶", heart: 10, sanity: 15, look: "tracksuit", reply: "Best rehearsal of the week!" },
-          { text: "Skip & get corner-store snacks", heart: 5, sanity: 10, look: "silly", reply: "Much-needed break from St. Mark's." }
-        ]
-      }
-    ];
-
-    let phoneTimerInt = null;
-
-    function startPhoneGame() {
-      if (state.isPlayingMiniGame) return;
-      state.isPlayingMiniGame = true;
-
-      const scenario = TEXT_SCENARIOS[Math.floor(Math.random() * TEXT_SCENARIOS.length)];
-      const overlay = document.getElementById("phoneGame");
-      const msgEl = document.getElementById("phoneMsg");
-      const choicesEl = document.getElementById("phoneChoices");
-      let timeLeft = 8;
-
-      msgEl.textContent = scenario.msg;
-      document.getElementById("phoneTimer").textContent = timeLeft;
-      choicesEl.innerHTML = "";
-
-      scenario.choices.forEach(c => {
-        const btn = document.createElement("button");
-        btn.textContent = c.text;
-        btn.onclick = () => finishPhoneGame(c);
-        choicesEl.appendChild(btn);
-      });
-
-      overlay.classList.add("active");
-      activityEl.textContent = "FLIP-PHONE";
-
-      phoneTimerInt = setInterval(() => {
-        timeLeft--;
-        document.getElementById("phoneTimer").textContent = timeLeft;
-        if (timeLeft <= 0) {
-          finishPhoneGame({ heart: -10, sanity: -10, look: "annoyed", reply: "Signal dropped! Left on read." });
-        }
-      }, 1000);
+    function closeDance() {
+      clearInterval(spawnLoop);
+      clearInterval(danceLoop);
+      document.getElementById("danceApp").classList.remove("open");
+      updateMeters(2, -4);
+      speechText.textContent = `ELISE: "Hit ${danceHits} beats! Lions are ready for assembly."`;
     }
 
-    function finishPhoneGame(outcome) {
-      clearInterval(phoneTimerInt);
-      document.getElementById("phoneGame").classList.remove("active");
-      state.isPlayingMiniGame = false;
-      state.heart = clamp(state.heart + outcome.heart);
-      state.sanity = clamp(state.sanity + outcome.sanity);
-      setLook(outcome.look);
-      say(outcome.reply, "TEXTED");
-      spawnParticles(outcome.heart > 0 ? "💌" : "📵", 4);
-      updateUI();
-    }
-
-    function resetGame() {
-      clearInterval(danceInterval);
-      clearInterval(noteSpawnInterval);
-      clearInterval(phoneTimerInt);
-      document.getElementById("danceGame").classList.remove("active");
-      document.getElementById("phoneGame").classList.remove("active");
-      state = { energy: 80, cool: 85, heart: 70, sanity: 75, pokeCount: 0, isPlayingMiniGame: false, currentLook: "tracksuit", posX: 50 };
-      setLook("tracksuit");
-      say("\"Fresh start. Try clicking on me or playing a mini-game!\"", "READY");
-      updateUI();
-    }
-
-    updateUI();
+    renderRoom();
   </script>
 </body>
 </html>
