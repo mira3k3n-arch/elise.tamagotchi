@@ -1807,5 +1807,126 @@
 
   loadGameData();
 </script>
+<script>
+  // =====================================
+  // SQUAD WARDROBE EXPANSION (UNIFORM / REGULAR / COMP)
+  // =====================================
+  let squadMode = "uniform"; // "uniform", "regular", or "comp"
+
+  const SQUAD_OUTFITS = {
+    elise: {
+      uniform: ["elise_tracksuit.png", "elise_annoyed.png", "elise_silly.png"],
+      regular: "elise_regular.png",
+      comp: "elise_comp.png"
+    },
+    anya: {
+      uniform: "anya.png",
+      regular: "anya_regular.png",
+      comp: "anya_comp.png"
+    },
+    lisbeth: {
+      uniform: "lisbeth.png",
+      regular: "lisbeth_regular.png",
+      comp: "lisbeth_comp.png"
+    },
+    katie: {
+      uniform: "katie.png",
+      regular: "bluntbarbie_regular.png",
+      comp: "katie_comp.png"
+    },
+    claire: {
+      uniform: "claire.png",
+      regular: "bluntbarbie_regular.png",
+      comp: "claire_comp.png"
+    }
+  };
+
+  // Add Squad Wardrobe Toggle Button to Sub-HUD
+  const wardrobeBtn = document.createElement("span");
+  wardrobeBtn.id = "wardrobeToggleBtn";
+  wardrobeBtn.textContent = "✨ SQUAD: UNIFORM";
+  wardrobeBtn.style.cssText = "color:#ebd078;cursor:pointer;font-weight:bold;";
+  wardrobeBtn.onclick = () => {
+    beep(740);
+    const modes = ["uniform", "regular", "comp"];
+    squadMode = modes[(modes.indexOf(squadMode) + 1) % modes.length];
+    wardrobeBtn.textContent = "✨ SQUAD: " + squadMode.toUpperCase();
+    applySquadWardrobe();
+    renderWorld();
+  };
+  document.querySelector(".sub-hud").appendChild(wardrobeBtn);
+
+  function applySquadWardrobe() {
+    let targetSrc = SQUAD_OUTFITS.elise.uniform[lookIdx];
+    if (squadMode === "regular") targetSrc = SQUAD_OUTFITS.elise.regular;
+    if (squadMode === "comp") targetSrc = SQUAD_OUTFITS.elise.comp;
+
+    eliseSprite.onerror = () => { eliseSprite.src = SQUAD_OUTFITS.elise.uniform[lookIdx]; };
+    eliseSprite.src = targetSrc;
+    document.getElementById("selfieImg").src = targetSrc;
+  }
+
+  // Override cycleEliseLook to respect Squad Wardrobe
+  const _origCycleLook = cycleEliseLook;
+  cycleEliseLook = function() {
+    if (squadMode !== "uniform") {
+      squadMode = "uniform";
+      wardrobeBtn.textContent = "✨ SQUAD: UNIFORM";
+      renderWorld();
+    }
+    _origCycleLook();
+  };
+
+  // Override spawnNPC so every character uses Uniform / Regular / Comp looks
+  const _origSpawnNPC = spawnNPC;
+  spawnNPC = function(name, src, x, onClick) {
+    const key = name.toLowerCase();
+    let finalSrc = src;
+
+    if (SQUAD_OUTFITS[key]) {
+      if (squadMode === "regular") finalSrc = SQUAD_OUTFITS[key].regular;
+      if (squadMode === "comp") finalSrc = SQUAD_OUTFITS[key].comp;
+    }
+
+    // If Regular mode is active and both Katie & Claire are in the room, render their duo drawing cleanly
+    if (squadMode === "regular" && key === "claire" && (room === "gym" || room === "sleepover")) {
+      return;
+    }
+
+    const div = document.createElement("div");
+    div.className = "npc";
+    div.style.left = x + "%";
+    div.style.transform = "translateX(-50%)";
+    div.onclick = (e) => { e.stopPropagation(); beep(580); onClick(); };
+
+    const tag = document.createElement("div");
+    tag.className = "name-tag";
+    tag.textContent = (squadMode === "regular" && key === "katie") ? "KATIE & CLAIRE 💖" : name;
+
+    const img = document.createElement("img");
+    img.src = finalSrc;
+    img.alt = name;
+    if (squadMode === "regular" && key === "katie") {
+      img.style.height = "162px";
+    }
+    img.onerror = () => { img.src = src; };
+
+    div.appendChild(tag);
+    div.appendChild(img);
+    entities.appendChild(div);
+  };
+
+  // Automatically switch the whole squad into Blue Comp outfits during Regionals!
+  if (typeof window.startRegionalsEvent === "function") {
+    const _origReg = window.startRegionalsEvent;
+    window.startRegionalsEvent = function() {
+      squadMode = "comp";
+      wardrobeBtn.textContent = "✨ SQUAD: COMP";
+      applySquadWardrobe();
+      _origReg();
+    };
+  }
+</script>
 </body>
 </html>
+
