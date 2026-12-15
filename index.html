@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Elise-Gotchi // St. Mark's 2004</title>
+  <title>Elise-Gotchi // Interactive Edition</title>
   <style>
     :root {
       --shell-red: #8a1526;
@@ -31,10 +31,9 @@
       padding: 16px;
     }
 
-    /* Y2K Egg Shell */
     .tamagotchi-shell {
       width: 100%;
-      max-width: 410px;
+      max-width: 430px;
       background: linear-gradient(145deg, var(--shell-red), var(--shell-dark));
       border-radius: 50% 50% 45% 45% / 55% 55% 40% 40%;
       padding: 28px 24px 36px;
@@ -62,7 +61,7 @@
     .brand-header {
       text-align: center;
       color: var(--accent-gold);
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       letter-spacing: 2px;
       text-shadow: 1px 1px 0 #2b040a;
     }
@@ -78,7 +77,6 @@
       opacity: 0.9;
     }
 
-    /* LCD Screen */
     .screen-bezel {
       width: 100%;
       background: #1c1617;
@@ -91,25 +89,24 @@
     .screen {
       background: var(--screen-bg);
       border-radius: 14px;
-      padding: 12px;
+      padding: 10px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
       position: relative;
       overflow: hidden;
       background-image: radial-gradient(#dfd5c7 1px, transparent 1px);
       background-size: 12px 12px;
     }
 
-    /* Top Status Strip */
     .status-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: bold;
       border-bottom: 1px dashed #b8aba0;
-      padding-bottom: 6px;
+      padding-bottom: 5px;
     }
 
     .pose-badge {
@@ -117,22 +114,15 @@
       color: #fff;
       padding: 2px 6px;
       border-radius: 4px;
-      font-size: 0.68rem;
+      font-size: 0.65rem;
     }
 
-    /* Stats Grid */
     .stats-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 6px 10px;
-      font-size: 0.72rem;
+      gap: 5px 10px;
+      font-size: 0.68rem;
       font-weight: bold;
-    }
-
-    .stat-row {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
     }
 
     .stat-label {
@@ -142,7 +132,7 @@
 
     .bar-track {
       width: 100%;
-      height: 8px;
+      height: 7px;
       background: var(--bar-bg);
       border-radius: 4px;
       overflow: hidden;
@@ -156,89 +146,232 @@
       transition: width 0.3s ease, background-color 0.3s ease;
     }
 
-    /* Character Stage */
+    /* Living Interactive Stage */
     .stage {
-      height: 215px;
+      height: 235px;
+      position: relative;
+      background: linear-gradient(180deg, #fffdf9 0%, #efe6da 82%, #d8cbb8 82%, #cbbba4 100%);
+      border-radius: 10px;
+      border: 1.5px solid #b8aba0;
+      overflow: hidden;
+    }
+
+    /* School locker / gym background details */
+    .bg-prop {
+      position: absolute;
+      bottom: 42px;
+      font-size: 1.3rem;
+      opacity: 0.55;
+      pointer-events: none;
+    }
+
+    /* Moving Character Wrapper */
+    .elise-actor {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      cursor: pointer;
+      transition: left 1.1s ease-in-out;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      position: relative;
-      background: rgba(255, 255, 255, 0.65);
-      border-radius: 10px;
-      border: 1px solid #d4c8bc;
+      z-index: 5;
     }
 
     .character-img {
-      max-height: 185px;
-      max-width: 185px;
+      height: 165px;
+      width: auto;
       object-fit: contain;
-      animation: idleFloat 2.4s ease-in-out infinite;
-      transition: transform 0.2s ease;
+      animation: idleWalk 1.6s ease-in-out infinite;
+      transform-origin: bottom center;
     }
 
-    .character-img.bounce {
-      animation: actionBounce 0.45s ease;
+    .character-img.flipped {
+      transform: scaleX(-1);
     }
 
-    @keyframes idleFloat {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-5px); }
+    .character-img.dance-spin {
+      animation: danceSpin 0.5s ease;
     }
 
-    @keyframes actionBounce {
-      0% { transform: scale(1); }
-      40% { transform: scale(1.1) rotate(-3deg); }
-      70% { transform: scale(0.95) rotate(3deg); }
+    .character-img.annoyed-shake {
+      animation: annoyedShake 0.4s ease;
+    }
+
+    @keyframes idleWalk {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      25% { transform: translateY(-4px) rotate(-2deg); }
+      75% { transform: translateY(-4px) rotate(2deg); }
+    }
+
+    @keyframes danceSpin {
+      0% { transform: scale(1) rotate(0deg); }
+      50% { transform: scale(1.12) rotate(8deg); }
       100% { transform: scale(1) rotate(0deg); }
+    }
+
+    @keyframes annoyedShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    /* Floating Thought / Speech Bubble */
+    .thought-bubble {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #fff;
+      border: 1.5px solid var(--ink);
+      border-radius: 12px;
+      padding: 6px 10px;
+      font-size: 0.72rem;
+      font-weight: bold;
+      max-width: 88%;
+      text-align: center;
+      box-shadow: 0 3px 0 rgba(0,0,0,0.15);
+      z-index: 10;
+      transition: opacity 0.25s ease;
+    }
+
+    /* Floating Emoji Particles */
+    .particle {
+      position: absolute;
+      font-size: 1.1rem;
+      pointer-events: none;
+      animation: floatUp 1.1s ease-out forwards;
+      z-index: 20;
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0) scale(0.8); }
+      100% { opacity: 0; transform: translateY(-55px) scale(1.3); }
+    }
+
+    /* Mini-Game Overlays inside Stage */
+    .minigame-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(246, 241, 234, 0.96);
+      z-index: 30;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .minigame-overlay.active {
+      display: flex;
+    }
+
+    .rhythm-lane {
+      width: 100%;
+      height: 115px;
+      border: 1.5px dashed #8a1526;
+      border-radius: 8px;
+      position: relative;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .hit-zone {
+      position: absolute;
+      bottom: 8px;
+      left: 0;
+      right: 0;
+      height: 28px;
+      background: rgba(138, 21, 38, 0.14);
+      border-top: 2px solid #8a1526;
+      border-bottom: 2px solid #8a1526;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      font-size: 0.75rem;
+      font-weight: bold;
+      color: #8a1526;
+    }
+
+    .falling-note {
+      position: absolute;
+      top: -24px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      background: var(--accent-gold);
+      border: 1.5px solid #23181a;
+      border-radius: 6px;
+      padding: 2px 7px;
+    }
+
+    .rhythm-controls {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .rhythm-controls button {
+      flex: 1;
+      padding: 8px 0;
+      font-size: 0.9rem;
+    }
+
+    /* Flip-Phone Texting Mini-game */
+    .phone-msg {
+      background: #fff;
+      border: 1.5px solid #23181a;
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 0.74rem;
+      font-weight: bold;
+      width: 100%;
+    }
+
+    .phone-choices {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .phone-choices button {
+      font-size: 0.7rem;
+      padding: 6px;
     }
 
     .missing-img-note {
       display: none;
       text-align: center;
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       padding: 12px;
       color: var(--shell-red);
       font-weight: bold;
+      margin-top: 50px;
     }
 
-    /* Dialogue / Event Box */
-    .dialogue-box {
-      background: #fff;
-      border: 1.5px solid var(--ink);
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 0.76rem;
-      line-height: 1.35;
-      min-height: 52px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      font-weight: bold;
-    }
-
-    /* Action Buttons */
+    /* Bottom Action Controls */
     .actions {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 8px;
-      margin-top: 14px;
+      margin-top: 12px;
       width: 100%;
     }
 
     button {
       font-family: inherit;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: bold;
-      padding: 9px 6px;
+      padding: 8px 6px;
       border-radius: 10px;
       border: 2px solid #2b040a;
       background: var(--accent-gold);
       color: #23181a;
       cursor: pointer;
       box-shadow: 0 3px 0 #2b040a;
-      transition: transform 0.08s ease, box-shadow 0.08s ease;
+      transition: transform 0.08s ease;
     }
 
     button:active {
@@ -252,11 +385,10 @@
       padding: 6px;
     }
 
-    /* Classic 3 Hardware Buttons at bottom */
     .tama-hardware-btns {
       display: flex;
       gap: 18px;
-      margin-top: 16px;
+      margin-top: 14px;
     }
 
     .hw-btn {
@@ -275,7 +407,6 @@
       color: var(--accent-gold);
       text-align: center;
       margin-top: 4px;
-      opacity: 0.85;
     }
   </style>
 </head>
@@ -291,11 +422,10 @@
     <div class="screen-bezel">
       <div class="screen">
         <div class="status-top">
-          <span>ST. MARK'S CATHOLIC</span>
-          <span class="pose-badge" id="poseBadge">LOOK: REHEARSAL</span>
+          <span id="activityLabel">WALKING AROUND</span>
+          <span class="pose-badge" id="poseBadge">TRACKSUIT</span>
         </div>
 
-        <!-- Character Stats -->
         <div class="stats-grid">
           <div class="stat-row">
             <div class="stat-label"><span>DANCE ENERGY</span><span id="valEnergy">80%</span></div>
@@ -315,66 +445,87 @@
           </div>
         </div>
 
-        <!-- Character Display -->
-        <div class="stage">
-          <img id="eliseSprite" class="character-img" src="elise_tracksuit.png" alt="Elise Zakaria" />
-          <div id="missingNote" class="missing-img-note">
-            Save your 3 drawings in this folder as:<br>
-            1. elise_tracksuit.png<br>
-            2. elise_annoyed.png<br>
-            3. elise_silly.png
-          </div>
-        </div>
+        <!-- Interactive Stage -->
+        <div class="stage" id="stage">
+          <div class="bg-prop" style="left: 14px;">📻</div>
+          <div class="bg-prop" style="right: 16px;">🪩</div>
 
-        <!-- Speech / Event Log -->
-        <div class="dialogue-box" id="dialogueBox">
-          "Co-captain of the Lions doesn't get a day off. Put the track on."
+          <div class="thought-bubble" id="thoughtBubble">
+            "Tap me or start a Lions rehearsal!"
+          </div>
+
+          <div class="elise-actor" id="eliseActor" onclick="pokeElise()">
+            <img id="eliseSprite" class="character-img" src="elise_tracksuit.png" alt="Elise" />
+          </div>
+
+          <div id="missingNote" class="missing-img-note">
+            Put your 3 drawings in this folder named:<br>
+            <b>elise_tracksuit.png</b>, <b>elise_annoyed.png</b>, <b>elise_silly.png</b>
+          </div>
+
+          <!-- MINI-GAME 1: Dance Choreography Rhythm Game -->
+          <div class="minigame-overlay" id="danceGame">
+            <div style="font-size: 0.75rem; font-weight: bold;">
+              LIONS CHOREO // SCORE: <span id="danceScore">0</span> | TIME: <span id="danceTimer">15</span>s
+            </div>
+            <div class="rhythm-lane" id="rhythmLane">
+              <div class="hit-zone">
+                <span>◀</span><span>▲</span><span>▼</span><span>▶</span>
+              </div>
+            </div>
+            <div class="rhythm-controls">
+              <button onclick="hitLane(0)">◀</button>
+              <button onclick="hitLane(1)">▲</button>
+              <button onclick="hitLane(2)">▼</button>
+              <button onclick="hitLane(3)">▶</button>
+            </div>
+          </div>
+
+          <!-- MINI-GAME 2: 2004 Flip-Phone Texting -->
+          <div class="minigame-overlay" id="phoneGame">
+            <div style="font-size: 0.72rem; font-weight: bold; color: #8a1526;">
+              📱 INCOMING TEXT // <span id="phoneTimer">8</span>s LEFT
+            </div>
+            <div class="phone-msg" id="phoneMsg">
+              ANYA: "Elise everyone at St. Mark's is freaking out about assembly... are u okay?"
+            </div>
+            <div class="phone-choices" id="phoneChoices"></div>
+          </div>
         </div>
       </div>
     </div>
 
-    <!-- Character-Themed Actions -->
+    <!-- Playable Games & Interactions -->
     <div class="actions">
-      <button onclick="doAction('rehearse')">💃 Lions Rehearsal</button>
-      <button onclick="doAction('anya')">💌 Text Anya</button>
-      <button onclick="doAction('bedazzle')">✨ Bedazzle Jacket</button>
-      <button onclick="doAction('snack')">🥤 2004 Snack Break</button>
-      <button class="secondary" onclick="doAction('lisbeth')">🙄 Side-Eye Lisbeth</button>
+      <button onclick="startDanceGame()">💃 Play: Dance Routine</button>
+      <button onclick="startPhoneGame()">📱 Play: Flip-Phone Text</button>
+      <button onclick="giveSnack()">🥤 Toss Snack to Elise</button>
+      <button onclick="playMusic()">🎧 Blast 2004 Track</button>
+      <button class="secondary" onclick="pokeElise()">👆 Poke / Tease Elise</button>
       <button class="secondary" onclick="cycleOutfit()">👗 Switch Look</button>
     </div>
 
-    <!-- Decorative / Quick-Action Hardware Buttons -->
     <div class="tama-hardware-btns">
       <div>
-        <button class="hw-btn" title="Rehearse" onclick="doAction('rehearse')"></button>
-        <div class="hw-label">A</div>
+        <button class="hw-btn" onclick="startDanceGame()"></button>
+        <div class="hw-label">DANCE</div>
       </div>
       <div>
-        <button class="hw-btn" title="Switch Look" onclick="cycleOutfit()"></button>
-        <div class="hw-label">B</div>
+        <button class="hw-btn" onclick="startPhoneGame()"></button>
+        <div class="hw-label">TEXT</div>
       </div>
       <div>
-        <button class="hw-btn" title="Reset Stats" onclick="resetGame()"></button>
+        <button class="hw-btn" onclick="resetGame()"></button>
         <div class="hw-label">RESET</div>
       </div>
     </div>
   </div>
 
   <script>
-    // Your 3 Custom Drawings
     const OUTFITS = {
-      tracksuit: {
-        file: "elise_tracksuit.png",
-        label: "LOOK: TRACKSUIT"
-      },
-      annoyed: {
-        file: "elise_annoyed.png",
-        label: "LOOK: OVER IT"
-      },
-      silly: {
-        file: "elise_silly.png",
-        label: "LOOK: UNBOTHERED"
-      }
+      tracksuit: { file: "elise_tracksuit.png", label: "TRACKSUIT" },
+      annoyed: { file: "elise_annoyed.png", label: "OVER IT" },
+      silly: { file: "elise_silly.png", label: "UNBOTHERED" }
     };
 
     let state = {
@@ -382,159 +533,336 @@
       cool: 85,
       heart: 70,
       sanity: 75,
-      manualOverride: null
+      pokeCount: 0,
+      isPlayingMiniGame: false,
+      currentLook: "tracksuit",
+      posX: 50
     };
 
     const spriteEl = document.getElementById("eliseSprite");
-    const missingNoteEl = document.getElementById("missingNote");
-    const dialogueEl = document.getElementById("dialogueBox");
+    const actorEl = document.getElementById("eliseActor");
+    const bubbleEl = document.getElementById("thoughtBubble");
+    const activityEl = document.getElementById("activityLabel");
     const poseBadgeEl = document.getElementById("poseBadge");
+    const stageEl = document.getElementById("stage");
 
-    // Handle missing local image files gracefully
     spriteEl.onerror = () => {
-      spriteEl.style.display = "none";
-      missingNoteEl.style.display = "block";
-    };
-    spriteEl.onload = () => {
-      spriteEl.style.display = "block";
-      missingNoteEl.style.display = "none";
+      actorEl.style.display = "none";
+      document.getElementById("missingNote").style.display = "block";
     };
 
-    function clamp(val) {
-      return Math.max(0, Math.min(100, val));
+    function clamp(v) {
+      return Math.max(0, Math.min(100, v));
     }
 
-    function triggerBounce() {
-      spriteEl.classList.remove("bounce");
-      void spriteEl.offsetWidth; // restart animation
-      spriteEl.classList.add("bounce");
+    function setLook(key) {
+      state.currentLook = key;
+      spriteEl.src = OUTFITS[key].file;
+      poseBadgeEl.textContent = OUTFITS[key].label;
     }
 
-    function determineOutfit() {
-      if (state.manualOverride) return OUTFITS[state.manualOverride];
+    function spawnParticles(emoji, count = 4) {
+      for (let i = 0; i < count; i++) {
+        const p = document.createElement("div");
+        p.className = "particle";
+        p.textContent = emoji;
+        p.style.left = (state.posX + (Math.random() * 24 - 12)) + "%";
+        p.style.bottom = (90 + Math.random() * 40) + "px";
+        stageEl.appendChild(p);
+        setTimeout(() => p.remove(), 1100);
+      }
+    }
 
-      // Automatic mood-based switching using your 3 drawings:
-      // 1. Low sanity or low Anya Drama -> Annoyed uniform look
-      if (state.sanity < 45 || state.heart < 45) {
-        return OUTFITS.annoyed;
-      }
-      // 2. High Cool/Energy -> Tracksuit & headphones co-captain look
-      if (state.cool >= 75 && state.energy >= 65) {
-        return OUTFITS.tracksuit;
-      }
-      // 3. Playful / chaotic high mood -> Tongue-out uniform look
-      return OUTFITS.silly;
+    function say(text, activity = null) {
+      bubbleEl.textContent = text;
+      if (activity) activityEl.textContent = activity;
     }
 
     function updateUI() {
-      const bars = [
+      const stats = [
         { id: "Energy", val: state.energy },
         { id: "Cool", val: state.cool },
         { id: "Heart", val: state.heart },
         { id: "Sanity", val: state.sanity }
       ];
-
-      bars.forEach(b => {
-        const barEl = document.getElementById("bar" + b.id);
-        const valEl = document.getElementById("val" + b.id);
-        barEl.style.width = b.val + "%";
-        valEl.textContent = b.val + "%";
-
-        if (b.val < 30) {
-          barEl.style.backgroundColor = "#c92a2a";
-        } else if (b.val < 60) {
-          barEl.style.backgroundColor = "#d97706";
-        } else {
-          barEl.style.backgroundColor = "#8a1526";
-        }
+      stats.forEach(s => {
+        const bar = document.getElementById("bar" + s.id);
+        const val = document.getElementById("val" + s.id);
+        bar.style.width = s.val + "%";
+        val.textContent = s.val + "%";
+        bar.style.backgroundColor = s.val < 30 ? "#c92a2a" : s.val < 60 ? "#d97706" : "#8a1526";
       });
-
-      const currentLook = determineOutfit();
-      if (!spriteEl.src.endsWith(currentLook.file)) {
-        spriteEl.src = currentLook.file;
-      }
-      poseBadgeEl.textContent = currentLook.label;
     }
 
-    function doAction(type) {
-      state.manualOverride = null; // return to dynamic mood outfit
-      triggerBounce();
+    // --- AUTONOMOUS AI BEHAVIOR (She moves & reacts on her own!) ---
+    const autonomousThoughts = [
+      { text: "Practicing the 8-count in my head...", look: "tracksuit", act: "DAYDREAMING" },
+      { text: "Why is everyone at St. Mark's acting so weird today?", look: "annoyed", act: "SIDE-EYEING" },
+      { text: "Need to bedazzle the new Lions warmups.", look: "silly", act: "VIBING" },
+      { text: "Wonder if Anya is coming to rehearsal...", look: "tracksuit", act: "WAITING" },
+      { text: "Lisbeth thinks she can out-dance me? Please.", look: "annoyed", act: "JUDGING" }
+    ];
 
-      if (type === "rehearse") {
-        state.energy = clamp(state.energy - 12);
-        state.cool = clamp(state.cool + 15);
-        state.sanity = clamp(state.sanity + 6);
-        state.manualOverride = "tracksuit";
-        dialogueEl.textContent = "\"From the top, Lions! Headphones in, shades on, zero excuses.\"";
-      } 
-      else if (type === "anya") {
-        const goodOutcome = Math.random() > 0.35;
-        if (goodOutcome) {
-          state.heart = clamp(state.heart + 18);
-          state.sanity = clamp(state.sanity + 8);
-          state.manualOverride = "silly";
-          dialogueEl.textContent = "Anya actually replied right away! Elise tries to play it cool... fails.";
-        } else {
-          state.heart = clamp(state.heart - 15);
-          state.sanity = clamp(state.sanity - 12);
-          state.manualOverride = "annoyed";
-          dialogueEl.textContent = "Left on read because Anya is spiraling about St. Mark's guilt again.";
-        }
-      } 
-      else if (type === "bedazzle") {
-        state.cool = clamp(state.cool + 12);
-        state.sanity = clamp(state.sanity + 14);
-        state.energy = clamp(state.energy - 5);
-        state.manualOverride = "silly";
-        dialogueEl.textContent = "\"If we're going to survive Catholic school hysteria, the Lions jackets are gonna sparkle.\"";
-      } 
-      else if (type === "snack") {
-        state.energy = clamp(state.energy + 22);
-        state.sanity = clamp(state.sanity + 8);
-        dialogueEl.textContent = "Grabbed a corner-store soda and snacks after practice. Energy restored.";
-      } 
-      else if (type === "lisbeth") {
-        state.sanity = clamp(state.sanity - 14);
-        state.cool = clamp(state.cool + 6);
-        state.manualOverride = "annoyed";
-        dialogueEl.textContent = "\"Whatever Lisbeth is hiding, I'm not buying the innocent act for one second.\"";
+    setInterval(() => {
+      if (state.isPlayingMiniGame) return;
+
+      // Move Elise randomly across the stage
+      const newX = 22 + Math.floor(Math.random() * 56);
+      if (newX < state.posX) {
+        spriteEl.classList.add("flipped");
+      } else {
+        spriteEl.classList.remove("flipped");
       }
+      state.posX = newX;
+      actorEl.style.left = newX + "%";
 
+      // Random autonomous action/thought
+      if (Math.random() > 0.45) {
+        const pick = autonomousThoughts[Math.floor(Math.random() * autonomousThoughts.length)];
+        say(pick.text, pick.act);
+        if (state.sanity < 40) {
+          setLook("annoyed");
+        } else {
+          setLook(pick.look);
+        }
+      }
+    }, 3200);
+
+    // Gradual stat decay
+    setInterval(() => {
+      if (state.isPlayingMiniGame) return;
+      state.energy = clamp(state.energy - 2);
+      state.cool = clamp(state.cool - 1);
+      state.heart = clamp(state.heart - 1);
+      state.sanity = clamp(state.sanity - 2);
+      updateUI();
+    }, 6500);
+
+    // --- DIRECT INTERACTIONS ---
+    function pokeElise() {
+      if (state.isPlayingMiniGame) return;
+      state.pokeCount++;
+      spriteEl.classList.remove("annoyed-shake", "dance-spin");
+      void spriteEl.offsetWidth;
+
+      if (state.pokeCount >= 3) {
+        setLook("annoyed");
+        spriteEl.classList.add("annoyed-shake");
+        state.sanity = clamp(state.sanity - 5);
+        say("\"Stop poking me! I'm literally trying to focus.\"", "ANNOYED");
+        spawnParticles("💢", 3);
+        state.pokeCount = 0;
+      } else {
+        setLook("silly");
+        spriteEl.classList.add("dance-spin");
+        state.sanity = clamp(state.sanity + 4);
+        say("\"What? You obsessed with me or something?\"", "TEASING");
+        spawnParticles("😜", 3);
+      }
+      updateUI();
+    }
+
+    function giveSnack() {
+      if (state.isPlayingMiniGame) return;
+      state.energy = clamp(state.energy + 18);
+      state.sanity = clamp(state.sanity + 6);
+      setLook("silly");
+      spawnParticles("🥤", 4);
+      say("\"Okay, corner-store soda actually saved my life.\"", "SNACKING");
+      updateUI();
+    }
+
+    function playMusic() {
+      if (state.isPlayingMiniGame) return;
+      state.cool = clamp(state.cool + 14);
+      state.sanity = clamp(state.sanity + 10);
+      setLook("tracksuit");
+      spriteEl.classList.add("dance-spin");
+      spawnParticles("🎵", 5);
+      say("\"Headphones in. Nobody talk to me for 3 minutes.\"", "LISTENING");
       updateUI();
     }
 
     function cycleOutfit() {
       const keys = Object.keys(OUTFITS);
-      const currentKey = keys.find(k => spriteEl.src.endsWith(OUTFITS[k].file)) || "tracksuit";
-      const nextKey = keys[(keys.indexOf(currentKey) + 1) % keys.length];
-      state.manualOverride = nextKey;
-      triggerBounce();
-      dialogueEl.textContent = "Switched Elise's outfit manually!";
+      const next = keys[(keys.indexOf(state.currentLook) + 1) % keys.length];
+      setLook(next);
+      spawnParticles("✨", 3);
+    }
+
+    // --- MINI-GAME 1: LIONS DANCE ROUTINE (Rhythm Game) ---
+    let danceInterval = null;
+    let noteSpawnInterval = null;
+    let activeNotes = [];
+    let danceScore = 0;
+    const ARROWS = ["◀", "▲", "▼", "▶"];
+    const LANE_POS = [10, 35, 60, 84];
+
+    function startDanceGame() {
+      if (state.isPlayingMiniGame) return;
+      state.isPlayingMiniGame = true;
+      setLook("tracksuit");
+      danceScore = 0;
+      let timeLeft = 15;
+      activeNotes = [];
+
+      const overlay = document.getElementById("danceGame");
+      const lane = document.getElementById("rhythmLane");
+      document.getElementById("danceScore").textContent = "0";
+      document.getElementById("danceTimer").textContent = timeLeft;
+      overlay.classList.add("active");
+      activityEl.textContent = "MINI-GAME: DANCE";
+
+      // Clear old notes
+      lane.querySelectorAll(".falling-note").forEach(n => n.remove());
+
+      noteSpawnInterval = setInterval(() => {
+        const laneIdx = Math.floor(Math.random() * 4);
+        const noteEl = document.createElement("div");
+        noteEl.className = "falling-note";
+        noteEl.textContent = ARROWS[laneIdx];
+        noteEl.style.left = LANE_POS[laneIdx] + "%";
+        lane.appendChild(noteEl);
+        activeNotes.push({ el: noteEl, lane: laneIdx, y: -20 });
+      }, 650);
+
+      const moveLoop = setInterval(() => {
+        for (let i = activeNotes.length - 1; i >= 0; i--) {
+          const n = activeNotes[i];
+          n.y += 4;
+          n.el.style.top = n.y + "px";
+          if (n.y > 115) {
+            n.el.remove();
+            activeNotes.splice(i, 1);
+          }
+        }
+      }, 30);
+
+      danceInterval = setInterval(() => {
+        timeLeft--;
+        document.getElementById("danceTimer").textContent = timeLeft;
+        if (timeLeft <= 0) {
+          clearInterval(danceInterval);
+          clearInterval(noteSpawnInterval);
+          clearInterval(moveLoop);
+          overlay.classList.remove("active");
+          state.isPlayingMiniGame = false;
+
+          state.cool = clamp(state.cool + danceScore * 3);
+          state.energy = clamp(state.energy - 10);
+          state.sanity = clamp(state.sanity + 10);
+          spawnParticles("🔥", 5);
+          say(`"Scored ${danceScore} beats! That's why I'm Lions co-captain."`, "CO-CAPTAIN");
+          updateUI();
+        }
+      }, 1000);
+    }
+
+    function hitLane(laneIdx) {
+      if (!state.isPlayingMiniGame) return;
+      for (let i = 0; i < activeNotes.length; i++) {
+        const n = activeNotes[i];
+        if (n.lane === laneIdx && n.y >= 62 && n.y <= 108) {
+          danceScore++;
+          document.getElementById("danceScore").textContent = danceScore;
+          n.el.remove();
+          activeNotes.splice(i, 1);
+          return;
+        }
+      }
+    }
+
+    // Keyboard arrow support for rhythm game
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") hitLane(0);
+      if (e.key === "ArrowUp") hitLane(1);
+      if (e.key === "ArrowDown") hitLane(2);
+      if (e.key === "ArrowRight") hitLane(3);
+    });
+
+    // --- MINI-GAME 2: 2004 FLIP-PHONE TEXTING ---
+    const TEXT_SCENARIOS = [
+      {
+        msg: "ANYA: \"People are fainting in assembly... meet me by the lockers?\"",
+        choices: [
+          { text: "Omw right now, stay put ❤️", heart: 20, sanity: 8, look: "silly", reply: "Anya: \"Thank god. Hurry.\"" },
+          { text: "Play it cool: \"I'm busy with Lions\"", heart: -12, sanity: -8, look: "annoyed", reply: "Anya didn't reply..." }
+        ]
+      },
+      {
+        msg: "LISBETH: \"Elise, Father Thomas wants to know who started the dance rumor.\"",
+        choices: [
+          { text: "Defend the Lions squad", heart: 5, sanity: 12, look: "tracksuit", reply: "Elise shut Lisbeth down immediately." },
+          { text: "Roll eyes & snap flip-phone shut", heart: 0, sanity: -6, look: "annoyed", reply: "\"Lisbeth needs to mind her own business.\"" }
+        ]
+      },
+      {
+        msg: "LIONS TEAM: \"Extra practice behind the bleachers in 10?\"",
+        choices: [
+          { text: "Bring the boombox! 🎶", heart: 10, sanity: 15, look: "tracksuit", reply: "Best rehearsal of the week!" },
+          { text: "Skip & get corner-store snacks", heart: 5, sanity: 10, look: "silly", reply: "Much-needed break from St. Mark's." }
+        ]
+      }
+    ];
+
+    let phoneTimerInt = null;
+
+    function startPhoneGame() {
+      if (state.isPlayingMiniGame) return;
+      state.isPlayingMiniGame = true;
+
+      const scenario = TEXT_SCENARIOS[Math.floor(Math.random() * TEXT_SCENARIOS.length)];
+      const overlay = document.getElementById("phoneGame");
+      const msgEl = document.getElementById("phoneMsg");
+      const choicesEl = document.getElementById("phoneChoices");
+      let timeLeft = 8;
+
+      msgEl.textContent = scenario.msg;
+      document.getElementById("phoneTimer").textContent = timeLeft;
+      choicesEl.innerHTML = "";
+
+      scenario.choices.forEach(c => {
+        const btn = document.createElement("button");
+        btn.textContent = c.text;
+        btn.onclick = () => finishPhoneGame(c);
+        choicesEl.appendChild(btn);
+      });
+
+      overlay.classList.add("active");
+      activityEl.textContent = "FLIP-PHONE";
+
+      phoneTimerInt = setInterval(() => {
+        timeLeft--;
+        document.getElementById("phoneTimer").textContent = timeLeft;
+        if (timeLeft <= 0) {
+          finishPhoneGame({ heart: -10, sanity: -10, look: "annoyed", reply: "Signal dropped! Left on read." });
+        }
+      }, 1000);
+    }
+
+    function finishPhoneGame(outcome) {
+      clearInterval(phoneTimerInt);
+      document.getElementById("phoneGame").classList.remove("active");
+      state.isPlayingMiniGame = false;
+      state.heart = clamp(state.heart + outcome.heart);
+      state.sanity = clamp(state.sanity + outcome.sanity);
+      setLook(outcome.look);
+      say(outcome.reply, "TEXTED");
+      spawnParticles(outcome.heart > 0 ? "💌" : "📵", 4);
       updateUI();
     }
 
     function resetGame() {
-      state = { energy: 80, cool: 85, heart: 70, sanity: 75, manualOverride: null };
-      dialogueEl.textContent = "\"Back to 2004. Try not to start a mass hysteria at initiation.\"";
-      triggerBounce();
+      clearInterval(danceInterval);
+      clearInterval(noteSpawnInterval);
+      clearInterval(phoneTimerInt);
+      document.getElementById("danceGame").classList.remove("active");
+      document.getElementById("phoneGame").classList.remove("active");
+      state = { energy: 80, cool: 85, heart: 70, sanity: 75, pokeCount: 0, isPlayingMiniGame: false, currentLook: "tracksuit", posX: 50 };
+      setLook("tracksuit");
+      say("\"Fresh start. Try clicking on me or playing a mini-game!\"", "READY");
       updateUI();
     }
-
-    // Gradual Tamagotchi stat decay over time
-    setInterval(() => {
-      state.energy = clamp(state.energy - 2);
-      state.cool = clamp(state.cool - 1);
-      state.heart = clamp(state.heart - 2);
-      state.sanity = clamp(state.sanity - 2);
-
-      if (state.sanity <= 20) {
-        dialogueEl.textContent = "Elise is completely over St. Mark's drama right now. Cheer her up!";
-      } else if (state.energy <= 20) {
-        dialogueEl.textContent = "Co-captain is exhausted after practice—get her a snack break!";
-      }
-
-      updateUI();
-    }, 6000);
 
     updateUI();
   </script>
