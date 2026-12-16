@@ -1,7 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ELISE OS 2004 // St. Mark's Lions Edition</title>
+  <style>
+    :root {
+      --burgundy: #7a1020;
+      --gold: #ebd078;
+      --cream: #f7f2eb;
+      --ink: #1f1718;
+    }
+
+    * { box-sizing: border-box; user-select: none; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 20% 20%, #59112c 0%, transparent 45%),
+        radial-gradient(circle at 80% 80%, #2a0c38 0%, transparent 45%),
+        linear-gradient(135deg, #16070d 0%, #2b0b18 50%, #0d0408 100%);
+      font-family: "Trebuchet MS", "Verdana", sans-serif;
+      color: var(--ink);
+      padding: 12px;
+    }
+
+    .device {
+      width: 100%;
+      max-width: 530px;
+      background: linear-gradient(145deg, #ffffff 0%, #e4e8f0 32%, #bcc4d4 70%, #8f98ab 100%);
+      border: 4px solid #2b2f38;
+      border-radius: 44px;
+      padding: 16px 16px 20px;
+      box-shadow:
+        0 30px 80px rgba(0,0,0,0.92),
+        0 0 28px rgba(235,208,120,0.22),
+        inset 0 4px 10px #ffffff,
+        inset 0 -6px 14px rgba(45,50,62,0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+
+    .antenna {
+      position: absolute;
+      top: -26px;
+      right: 46px;
+      width: 16px;
+      height: 28px;
+      background: linear-gradient(90deg, #434852, #1d2026);
+      border-radius: 8px 8px 0 0;
+    }
+
+    .top-speaker {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      color: #4a1525;
+      font-size: 0.7rem;
+      font-weight: 900;
+      letter-spacing: 2px;
+      text-shadow: 0 1px 0 #fff;
+    }
+
+    .grill {
+      width: 52px;
+      height: 5px;
+      background: #353a42;
+      border-radius: 4px;
+    }
+
+    .led-dot {
+      color: #2ec4b6;
+      text-shadow: 0 0 6px #2ec4b6;
+      animation: blink 1.6s infinite alternate;
+    }
+    @keyframes blink { from { opacity: 0.35; } to { opacity: 1; } }
+
+    .lcd-bezel {
+      width: 100%;
+      background: linear-gradient(180deg, #2b0711 0%, #120408 100%);
+      padding: 9px;
+      border-radius: 22px;
+      border: 3px solid #d4af37;
+      box-shadow: 0 0 0 2px #5e0b22, inset 0 4px 14px rgba(0,0,0,0.9);
+    }
+
+    .lcd-screen {
+      height: 455px;
+      background: var(--cream);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .status-bar {
+      background: linear-gradient(180deg, #a61c3c 0%, #690c22 100%);
+      color: var(--gold);
+      padding: 5px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.62rem;
+      font-weight: bold;
+      border-bottom: 1px solid var(--gold);
+    }
+
+    .sub-hud {
+      background: linear-gradient(180deg, #361d26 0%, #1c0e13 100%);
+      color: #fff;
+      padding: 5px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.6rem;
+      gap: 4px;
+    }
+
+    .room-pills { display: flex; gap: 4px; }
+    .r-pill {
+      background: #3d2c2f;
+      color: var(--gold);
+      border: 1px solid var(--gold);
+      border-radius: 999px;
+      padding: 2px 7px;
+      font-size: 0.58rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .r-pill.active {
+      background: linear-gradient(180deg, #fff0a8 0%, #d9b24c 100%);
+      color: #2b0711;
+    }
+
+    .chapter-bar {
+      background: #1d3557;
+      color: #fff;
+      padding: 4px 10px;
+      font-size: 0.61rem;
+      font-weight: bold;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1.5px solid var(--gold);
+      cursor: pointer;
+    }
+
+    .stage {
+      flex: 1;
+      position: relative;
+      cursor: pointer;
+      overflow: hidden;
+    }
+    .stage.hallway {
+      background:
+        repeating-linear-gradient(90deg, rgba(122,16,32,0.12) 0px, rgba(122,16,32,0.12) 46px, rgba(60,10,20,0.22) 46px, rgba(60,10,20,0.22) 49px),
+        linear-gradient(180deg, #f3e9df 0%, #e4d4c3 71%, #c7a98c 71%, #9e7f63 100%);
+    }
+    .stage.gym {
+      background:
+        linear-gradient(180deg, #fdf3e7 0%, #f0d9c0 54%, #8f1d32 54%, #6e1223 72%, #d99b52 72%, #b87932 100%);
+    }
+    .stage.bleachers {
+      background:
+        radial-gradient(circle at 82% 18%, rgba(255, 248, 214, 0.9) 0%, rgba(255, 248, 214, 0.2) 14px, transparent 36px),
+        repeating-linear-gradient(180deg, transparent 0px, transparent 16px, rgba(255,255,255,0.08) 16px, rgba(255,255,255,0.08) 18px),
+        linear-gradient(180deg, #1b1530 0%, #3d2c5e 52%, #524b63 52%, #393447 72%, #4a4554 72%, #2e2a36 100%);
+    }
+    .stage.sleepover {
+      background:
+        radial-gradient(circle at 15% 12%, #ffe680 0%, transparent 8px),
+        radial-gradient(circle at 35% 15%, #ff9ebb 0%, transparent 8px),
+        radial-gradient(circle at 55% 11%, #ffe680 0%, transparent 8px),
+        radial-gradient(circle at 75% 15%, #ff9ebb 0%, transparent 8px),
+        radial-gradient(circle at 90% 12%, #ffe680 0%, transparent 8px),
+        linear-gradient(180deg, #592649 0%, #8c4374 72%, #d98cb3 72%, #b5658e 100%);
+    }
+
+    .npc {
+      position: absolute;
+      bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      z-index: 5;
+      min-width: 58px;
+      transition: transform 0.15s ease;
+    }
+    .npc:hover { transform: scale(1.06); }
+    .npc img {
+      height: 142px;
+      width: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 5px 6px rgba(25,10,15,0.35));
+      animation: floatIdle 2.2s ease-in-out infinite;
+    }
+    @keyframes floatIdle { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+
+    .name-tag {
+      background: linear-gradient(180deg, #421220 0%, #1f070e 100%);
+      color: var(--gold);
+      border: 1px solid var(--gold);
+      font-size: 0.56rem;
+      font-weight: bold;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 2px;
+      white-space: nowrap;
+    }
+
+    .quest-pin {
+      background: #ffbe0b;
+      color: #1f1718;
+      border: 1.5px solid #1f1718;
+      border-radius: 50%;
+      width: 18px;
+      height: 18px;
+      font-size: 0.7rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 2px;
+      animation: bouncePin 0.7s infinite alternate;
+    }
+    @keyframes bouncePin { from { transform: translateY(0); } to { transform: translateY(-5px); } }
+
+    .prop-item {
+      position: absolute;
+      bottom: 168px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      z-index: 7;
+      background: rgba(255,255,255,0.85);
+      padding: 3px 7px;
+      border-radius: 10px;
+      border: 1.5px solid var(--ink);
+    }
+    .prop-item:hover { transform: scale(1.08); }
+
+    .elise-avatar {
+      position: absolute;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 6;
+      transition: left 0.5s linear;
+      pointer-events: none;
+    }
+    .elise-avatar img {
+      height: 152px;
+      width: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 5px 6px rgba(25,10,15,0.35));
+      animation: bob 1.2s ease-in-out infinite;
+    }
+    .elise-avatar.walking img { animation: walk 0.28s ease-in-out infinite; }
+    .elise-avatar.flipped img { transform: scaleX(-1); }
+    @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+    @keyframes walk { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-7px) rotate(3deg); } }
+
+    .heart-pop {
+      position: absolute;
+      font-size: 1.3rem;
+      pointer-events: none;
+      animation: floatHeart 1.1s ease-out forwards;
+      z-index: 20;
+    }
+    @keyframes floatHeart {
+      0% { opacity: 1; transform: translateY(0) scale(0.8); }
+      100% { opacity: 0; transform: translateY(-55px) scale(1.3); }
+    }
+
+    .incoming-call {
+      position: absolute;
+      top: 8px;
+      left: 10px;
+      right: 10px;
+      background: #1d3557;
+      color: #fff;
+      border: 2px solid var(--gold);
+      border-radius: 12px;
+      padding: 7px 10px;
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 25;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.45);
+    }
+    .incoming-call.ringing { display: flex; }
+
+    .dialogue-strip {
+      background: linear-gradient(180deg, #ffffff 0%, #fff5f8 100%);
+      border-top: 2px solid var(--burgundy);
+      padding: 8px 10px;
+      font-size: 0.7rem;
+      font-weight: bold;
+      min-height: 78px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+      color: #291319;
+    }
+    .choice-bar { display: flex; gap: 5px; flex-wrap: wrap; }
+
+    .phone-os {
+      position: absolute;
+      inset: 25px 0 0 0;
+      background: #e9eff5;
+      z-index: 30;
+      display: none;
+      flex-direction: column;
+    }
+    .phone-os.open { display: flex; }
+
+    .os-topbar {
+      background: #1d3557;
+      color: #fff;
+      padding: 5px 9px;
+      font-size: 0.66rem;
+      font-weight: bold;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .os-btn-sm {
+      background: var(--gold);
+      color: var(--ink);
+      border: none;
+      border-radius: 6px;
+      padding: 3px 7px;
+      font-size: 0.6rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .app-grid {
+      flex: 1;
+      padding: 12px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+      align-content: center;
+      background: radial-gradient(circle at 50% 0%, #ffffff 0%, #dcebff 55%, #b8d4f5 100%);
+    }
+
+    .app-icon {
+      background: linear-gradient(180deg, #ffffff 0%, #eef5ff 60%, #d4e4fa 100%);
+      border: 2px solid #3a5a8c;
+      border-radius: 16px;
+      padding: 8px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #3a5a8c, inset 0 2px 3px #ffffff;
+      text-align: center;
+    }
+    .app-icon:active { transform: translateY(2px); box-shadow: none; }
+    .app-icon span.em { font-size: 1.45rem; }
+    .app-icon span.lbl { font-size: 0.58rem; font-weight: bold; color: #1d3557; }
+
+    .inner-app {
+      position: absolute;
+      inset: 0;
+      background: #f8fafc;
+      display: none;
+      flex-direction: column;
+      z-index: 35;
+    }
+    .inner-app.open { display: flex; }
+
+    .contact-bar {
+      display: flex;
+      background: #23181a;
+      padding: 4px;
+      gap: 3px;
+      overflow-x: auto;
+    }
+    .c-tab {
+      background: #3d2c2f;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      padding: 4px 6px;
+      font-size: 0.58rem;
+      font-weight: bold;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .c-tab.active { background: var(--gold); color: var(--ink); }
+
+    .chat-box {
+      flex: 1;
+      padding: 8px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.67rem;
+      background: #e6ecf2;
+    }
+    .msg-bubble {
+      max-width: 84%;
+      padding: 6px 9px;
+      border-radius: 12px;
+      font-weight: bold;
+      line-height: 1.3;
+    }
+    .msg-bubble.in { background: #fff; align-self: flex-start; border: 1.5px solid #c2cfe0; }
+    .msg-bubble.out { background: linear-gradient(180deg, #a61c3c 0%, #6e0d24 100%); color: #fff; align-self: flex-end; border: 1px solid var(--gold); }
+
+    .composer {
+      background: #d5dde6;
+      padding: 6px;
+      border-top: 1px solid #aab6c4;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .cat-row, .opt-row { display: flex; gap: 4px; overflow-x: auto; }
+    .cat-row button {
+      background: #23181a;
+      color: var(--gold);
+      border: none;
+      border-radius: 4px;
+      font-size: 0.58rem;
+      padding: 3px 6px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .opt-row button {
+      background: #fff;
+      color: var(--ink);
+      border: 1px solid var(--ink);
+      border-radius: 5px;
+      font-size: 0.6rem;
+      padding: 4px 6px;
+      white-space: nowrap;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .type-row { display: flex; gap: 4px; }
+    .type-row input {
+      flex: 1;
+      padding: 5px 7px;
+      border: 1.5px solid var(--ink);
+      border-radius: 6px;
+      font-size: 0.68rem;
+      user-select: text;
+    }
+    .type-row button {
+      background: var(--burgundy);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 0 10px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .game-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px;
+      background: #fff;
+    }
+
+    .jacket-canvas {
+      width: 245px;
+      height: 235px;
+      background: radial-gradient(circle, #a81c30 0%, #630b18 100%);
+      border: 3px solid var(--ink);
+      border-radius: 26px 26px 14px 14px;
+      position: relative;
+      cursor: crosshair;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(255,255,255,0.22);
+      font-weight: 900;
+      font-size: 1.3rem;
+      letter-spacing: 3px;
+    }
+    .gem-sticker { position: absolute; font-size: 1.3rem; transform: translate(-50%, -50%); pointer-events: none; }
+
+    .hinge {
+      width: 94%;
+      height: 12px;
+      background: linear-gradient(180deg, #8e96a6 0%, #2a2e36 45%, #d5dce8 55%, #5c6370 100%);
+      border-radius: 6px;
+      margin: 9px 0;
+    }
+
+    .hw-controls {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      padding: 0 6px;
+    }
+
+    .hw-key {
+      background: linear-gradient(180deg, #ffffff 0%, #e4e9f2 50%, #c1c9d6 100%);
+      border: 2px solid #484f5c;
+      border-radius: 16px;
+      padding: 7px 4px;
+      font-size: 0.7rem;
+      font-weight: bold;
+      color: #1f242b;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #383e4a, inset 0 1px 2px #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.1;
+    }
+    .hw-key span { font-size: 0.48rem; opacity: 0.7; }
+    .hw-key:active { transform: translateY(2px); box-shadow: none; }
+    .hw-key.phone-open { background: linear-gradient(180deg, #b51c40 0%, #690b21 100%); color: #ffe89e; border-color: #360410; }
+    .hw-key.green { background: linear-gradient(180deg, #38b000 0%, #1f6e00 100%); color: #fff; border-color: #103b00; }
+    .hw-key.red { background: linear-gradient(180deg, #e5383b 0%, #9e1114 100%); color: #fff; border-color: #4f0507; }
+  </style>
+</head>
+<body>
+
+  <div class="device">
+    <div class="antenna"></div>
+    <div class="top-speaker">
+      <span>✦ LIONS</span>
+      <div class="grill"></div>
+      <span>2004 <span class="led-dot">●</span></span>
+    </div>
+
+    <div class="lcd-bezel">
+      <div class="lcd-screen">
+        <div class="status-bar">
+          <span>❤️ ANYA×ELISE: <b id="anyaStat">74</b>%</span>
+          <span>💖 BLUNTBARBIE: <b id="bbStat">76</b>%</span>
+          <span>⚡ <b id="energyStat">85</b>%</span>
+        </div>
+
+        <div class="sub-hud">
+          <div class="room-pills">
+            <button class="r-pill active" onclick="setRoom('hallway', this)">HALL</button>
+            <button class="r-pill" onclick="setRoom('gym', this)">GYM</button>
+            <button class="r-pill" onclick="setRoom('bleachers', this)">BLEACHERS</button>
+            <button class="r-pill" onclick="setRoom('sleepover', this)">SLEEPOVER</button>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <span style="color:var(--gold);cursor:pointer;" onclick="cycleEliseLook()">👗 POSE</span>
+            <span id="wardrobeBtn" style="color:var(--gold);cursor:pointer;" onclick="cycleWardrobe()">✨ UNIFORM</span>
+            <span style="color:var(--gold);cursor:pointer;" onclick="resetAllData()">🔄 RESET</span>
+          </div>
+        </div>
+
+        <div class="chapter-bar" id="chapterBanner" onclick="openDirectApp('chapters')">
+          <span>📖 CH 1: Intercept the Dropped Note</span>
+          <span>👉 HALL -> Tap ANYA</span>
+        </div>
+
+        <div class="stage hallway" id="stage" onclick="walkOnTap(event)">
+          <div class="incoming-call" id="incomingCall" onclick="event.stopPropagation()">
+            <span id="callerLabel" style="font-size:0.68rem;font-weight:bold;">📞 RINGING: ANYA</span>
+            <div style="display:flex;gap:5px;">
+              <button class="os-btn-sm" style="background:#2b9348;color:#fff;" onclick="answerIncomingCall()">ANSWER</button>
+              <button class="os-btn-sm" style="background:#c92a2a;color:#fff;" onclick="ignoreIncomingCall()">IGNORE</button>
+            </div>
+          </div>
+
+          <div id="stageEntities"></div>
+          <div class="elise-avatar" id="eliseAvatar">
+            <img id="eliseSprite" src="elise_tracksuit.png" alt="Elise" />
+          </div>
+        </div>
+
+        <div class="dialogue-strip">
+          <div id="dialogueText">Follow the blue Chapter Bar at the top—characters with a [!] pin have your current story step!</div>
+          <div class="choice-bar" id="choiceBar"></div>
+        </div>
+
+        <div class="phone-os" id="phoneOS">
+          <div class="os-topbar">
+            <span>📱 FLIP-PHONE OS // ST. MARK'S '04</span>
+            <button class="os-btn-sm" onclick="togglePhoneOS(false)">BACK TO WORLD ✕</button>
+          </div>
+
+          <div class="app-grid">
+            <div class="app-icon" onclick="openInnerApp('sms')"><span class="em">💬</span><span class="lbl">TEXTS</span></div>
+            <div class="app-icon" onclick="openInnerApp('chapters')"><span class="em">📖</span><span class="lbl">CHAPTERS</span></div>
+            <div class="app-icon" onclick="openInnerApp('beat')"><span class="em">💃</span><span class="lbl">LIONS BEAT</span></div>
+            <div class="app-icon" onclick="openInnerApp('bedazzle')"><span class="em">✨</span><span class="lbl">BEDAZZLER</span></div>
+            <div class="app-icon" onclick="openInnerApp('gossip')"><span class="em">🔥</span><span class="lbl">RUMOR BOARD</span></div>
+            <div class="app-icon" onclick="openInnerApp('tod')"><span class="em">🍾</span><span class="lbl">TRUTH/DARE</span></div>
+            <div class="app-icon" onclick="openInnerApp('away')"><span class="em">😎</span><span class="lbl">AWAY MSG</span></div>
+            <div class="app-icon" onclick="openInnerApp('cam')"><span class="em">📸</span><span class="lbl">SELFIE CAM</span></div>
+            <div class="app-icon" onclick="triggerRandomCall()"><span class="em">📞</span><span class="lbl">SPEED DIAL</span></div>
+          </div>
+
+          <div class="inner-app" id="inner-sms">
+            <div class="os-topbar" style="background:var(--burgundy);">
+              <span>💬 ST. MARK'S SMS</span>
+              <button class="os-btn-sm" onclick="closeInnerApp()">APPS</button>
+            </div>
+            <div class="contact-bar" id="contactBar"></div>
+            <div class="chat-box" id="chatBox"></div>
+            <div class="composer">
+              <div class="cat-row" id="catRow"></div>
+              <div class="opt-row" id="optRow"></div>
+              <div class="type-row">
+                <input type="text" id="customSms" placeholder="Type any custom text..." onkeydown="if(event.key==='Enter') sendCustomSms()" />
+                <button onclick="sendCustomSms()">SEND</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="inner-app" id="inner-chapters">
+            <div class="os-topbar" style="background:var(--burgundy);">
+              <span>📖 STORY CHAPTERS (1 → 10)</span>
+              <button class="os-btn-sm" onclick="closeInnerApp()">APPS</button>
+            </div>
+            <div class="chat-box" id="chaptersList" style="background:#f7f2eb;gap:7px;"></div>
+          </div>
+
+          <div class="inner-app" id="inner-call">
+            <div class="os-topbar" style="background:#1b4332;">
+              <span id="liveCallTitle">📞 ON CALL</span>
+              <button class="os-btn-sm" style="background:#c92a2a;color:#fff;" onclick="endLiveCall()">HANG UP</button>
+            </div>
+            <div class="game-wrap" style="justify-content:space-between;background:#eef5fc;padding:10px;">
+              <img id="callImg" src="anya.png" style="height:105px;object-fit:contain;border:2px solid #1d3557;border-radius:14px;background:#fff;padding:4px;" />
+              <div id="callBubble" style="width:100%;background:#fff;border:1.5px solid #1d3557;border-radius:10px;padding:8px;font-size:0.68rem;font-weight:bold;min-height:68px;display:flex;align-items:center;justify-content:center;text-align:center;"></div>
+              <div id="callOpts" style="width:100%;display:flex;flex-direction:column;gap:5px;"></div>
+            </div>
+          </div>
+
+          <div class="inner-app" id="inner-beat">
+            <div class="os-topbar" style="background:var(--burgundy);">
+              <span>💃 "CONFIDE IN ME" // HITS: <b id="beatHits">0</b></span>
+              <button class="os-btn-sm" onclick="closeInnerApp()">EXIT</button>
+            </div>
+            <div class="game-wrap">
+              <div id="beatBox" style="width:100%;height:285px;border:2px solid #1d3557;border-radius:8px;position:relative;overflow:hidden;background:#eef5fc;">
+                <div style="position:absolute;bottom:10px;left:0;right:0;height:30px;background:rgba(122,16,32,0.18);border-top:2px solid #7a1020;border-bottom:2px solid #7a1020;display:flex;justify-content:space-around;align-items:center;font-weight:bold;">
+                  <span>◀</span><span>▲</span><span>▼</span><span>▶</span>
+                </div>
+              </div>
+              <div style="display:flex;gap:6px;width:100%;">
+                <button class="hw-key" style="flex:1;" onclick="pressBeat(0)">◀</button>
+                <button class="hw-key" style="flex:1;" onclick="pressBeat(1)">▲</button>
+                <button class="hw-key" style="flex:1;" onclick="pressBeat(2)">▼</button>
+                <button class="hw-key" style="flex:1;" onclick="pressBeat(3)">▶</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="inner-app" id="inner-bedazzle">
+            <div class="os-topbar" style="background:var(--burgundy);">
+              <span>✨ BEDAZZLE LIONS JACKET</span>
+              <button class="os-btn-sm" onclick="closeInnerApp()">APPS</button>
+            </div>
+            <div class="game-wrap" style="justify-content:center;gap:10px;">
+              <div class="jacket-canvas" id="jacketCanvas" onclick="placeGem(event)">LIONS '04</div>
+              <div style="display:flex;gap:5px;">
+                <button class="os-btn-sm" onclick="selectedGem='✨'">✨ Crystal</button>
+                <button class="os-btn-sm" onclick="selectedGem='⭐'">⭐ Star</button>
+                <button class="os-btn-sm" onclick="selectedGem='❤️'">❤️ Heart</button>
+                <button class="os-btn-sm" onclick="selectedGem='🦁'">🦁 Lion</button>
+              </div>
+              <div style="display:flex;gap:6px;width:90%;">
+                <button class="hw-key" style="flex:1;" onclick="clearJacket()">Clear</button>
+                <button class="hw-key phone-open" style="flex:1;" onclick="showOffJacket()">Show Anya</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="inner-app" id="inner-gossip">
+            <div class="os-topbar" style="background:var(--burgundy);">
+              <span>🔥 ST. MARK'S GOSSIP</span>
+              <button class="os-btn-sm" onclick="closeInnerApp()">APPS</button>
+            </div>
+            <div class="chat-box" id="gossipBox"></div>
+            <div class="composer">
+              <div style="display:flex;gap:4px;overflow-x:auto;">
+                <button class="os-btn-sm" onclick="postRumor('bb')">💖 Hype BluntBarbie</button>
+                <button class="os-btn-sm" onclick="postRumor('lisbeth')">🐍 Expose Lisbeth</button>
+                <button class="os-btn-sm" onclick="postRumor('steven')">⚽ Roast Steven</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="inner-app" id="inner-tod">
+            <div class="os-topbar" style="background:var(--burgundy);">
+              <span>🍾 SLEEPOVER TRUTH OR DARE</span>
+              <button class="os-btn-sm" onclick="closeInnerApp()">APPS</button>
+            </div>
+            <div class="game-wrap" style="justify-content:center;gap:10px;text-align:center;">
+              <div style="display:flex;gap:8px;">
+                <button class="os-btn-sm" onclick="spinTod('truth')">❓ TRUTH</button>
+                <button class="os-btn-sm" onclick="spinTod('dare')">🔥 DARE</button>
+              </div>
+              <div id="todResult" style="width:92%;padding:12px;border:2px dashed #c2185b;border-radius:12px;background:#fff0f5;font-size:0.7rem;font-weight:bold;min-height:130px;display:flex;align-items:center;justify-content:center;">
+                Tap TRUTH or DARE to spin the soda bottle!
+              </div>
+            </div>
+          </div>
+
+          <div class="inner-app" id="inner-away">
+            <div class="os-topbar" style="background:var(--burgundy);">
+              <span>😎 2004 AIM AWAY MESSAGE</span>
+              <button class="os-btn-sm" onclick="closeInnerApp()">APPS</button>
+            </div>
+            <div class="game-wrap" style="justify-content:center;gap:8px;text-align:center;">
+              <div style="display:flex;flex-direction:column;gap:5px;width:94%;">
+                <button class="os-btn-sm" style="padding:5px;" onclick="setAway('bleachers')">~*behind the bleachers w/ my favorite person ❤️*~</button>
+                <button class="os-btn-sm" style="padding:5px;" onclick="setAway('bb')">~*BluntBarbie #1 shippers 💖✨*~</button>
+                <button class="os-btn-sm" style="padding:5px;" onclick="setAway('nationals')">~*Lions Nationals Bound 🦁🏆 stay mad*~</button>
+              </div>
+              <div id="awayFeed" style="width:94%;padding:8px;border:1.5px solid #1d3557;border-radius:8px;background:#eef5fc;font-size:0.65rem;font-weight:bold;min-height:95px;display:flex;flex-direction:column;justify-content:center;">
+                Pick an Away Message to see who reacts!
+              </div>
+            </div>
+          </div>
+
+          <div class="inner-app" id="inner-cam">
+            <div class="os-topbar" style="background:var(--burgundy);">
+              <span>📸 0.3MP FLIP CAM</span>
+              <button class="os-btn-sm" onclick="closeInnerApp()">APPS</button>
+            </div>
+            <div class="game-wrap" style="justify-content:center;gap:12px;">
+              <img id="selfieImg" src="elise_silly.png" style="height:225px;object-fit:contain;border:3px solid var(--ink);border-radius:12px;background:#fff;padding:8px;" />
+              <div style="display:flex;gap:8px;width:90%;">
+                <button class="hw-key" style="flex:1;" onclick="cycleEliseLook()">👗 Pose</button>
+                <button class="hw-key phone-open" style="flex:1;" onclick="sendSelfieToAnya()">💌 Send to Anya</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <div class="hinge"></div>
+
+    <div class="hw-controls">
+      <button class="hw-key green" onclick="openDirectSms()">TEXTS<span>ALL CAST</span></button>
+      <button class="hw-key" onclick="dpad('UP')">▲ 2<span>ABC</span></button>
+      <button class="hw-key phone-open" onclick="togglePhoneOS()">📱 PHONE<span>APPS</span></button>
+
+      <button class="hw-key" onclick="dpad('LEFT')">◀ 4<span>GHI</span></button>
+      <button class="hw-key" onclick="dpad('DOWN')">▼ 5<span>JKL</span></button>
+      <button class="hw-key" onclick="dpad('RIGHT')">▶ 6<span>MNO</span></button>
+
+      <button class="hw-key" onclick="openDirectApp('chapters')">7 📖<span>STORY</span></button>
+      <button class="hw-key" onclick="openDirectApp('beat')">8 💃<span>BEAT</span></button>
+      <button class="hw-key red" onclick="togglePhoneOS(false)">EXIT<span>WORLD</span></button>
+    </div>
+  </div>
   <script>
-    // =====================================
-    // AUDIO & CORE STATE
-    // =====================================
     const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     function beep(freq = 540, dur = 0.06) {
       try {
@@ -42,9 +816,6 @@
     const dialogueText = document.getElementById("dialogueText");
     const choiceBar = document.getElementById("choiceBar");
 
-    // =====================================
-    // 10 HIGH-DRAMA SEQUENTIAL CHAPTERS (CLOSETED -> COMING OUT)
-    // =====================================
     const CHAPTERS = [
       {
         title: "CH 1: Intercept the Dropped Note",
@@ -263,9 +1034,6 @@
       }
     }
 
-    // =====================================
-    // WARDROBE & MOVEMENT
-    // =====================================
     function setLook(i) {
       lookIdx = i;
       if (squadMode === "uniform") {
@@ -317,9 +1085,6 @@
       renderWorld();
     }
 
-    // =====================================
-    // WORLD RENDERER WITH STRICT QUEST PINS
-    // =====================================
     function renderWorld() {
       entities.innerHTML = "";
       const active = getActiveStep();
@@ -467,9 +1232,6 @@
       });
     }
 
-    // =====================================
-    // CLOSET-AWARE GREETINGS, DEEP TALKS & CALLS
-    // =====================================
     function getGreeting(key) {
       if (key === "anya") {
         return state.aeOut
@@ -504,16 +1266,8 @@
             ? "ANYA: \"Walking down the hall holding your hand without caring who stares feels like a dream ❤️\""
             : "ANYA: \"Sometimes I hate pretending Steven is my boyfriend while I'm sneaking around with you...\"",
           opts: [
-            {
-              txt: "We'll do this at your pace, captain ❤️",
-              r: "ANYA squeezes your hand softly: \"Thank you for never pressuring me, Elise ❤️\"",
-              aD: 9
-            },
-            {
-              txt: "One day we won't have to hide ❤️",
-              r: "ANYA smiles: \"I can't wait for that day, co-captain ❤️\"",
-              aD: 8
-            }
+            { txt: "We'll do this at your pace, captain ❤️", r: "ANYA squeezes your hand softly: \"Thank you for never pressuring me, Elise ❤️\"", aD: 9 },
+            { txt: "One day we won't have to hide ❤️", r: "ANYA smiles: \"I can't wait for that day, co-captain ❤️\"", aD: 8 }
           ]
         }
       ],
@@ -523,11 +1277,7 @@
             ? "KATIE: \"Claire literally wore my Lions jacket to homeroom today and didn't even try to hide it 💖\""
             : "KATIE: \"Everyone thinks Claire is boy-crazy after Benji... nobody has a clue she only hangs out with me.\"",
           opts: [
-            {
-              txt: "Your secret is 100% safe with me 💖",
-              r: "KATIE nods gratefully: \"You're a real one, Elise.\"",
-              bbD: 9
-            }
+            { txt: "Your secret is 100% safe with me 💖", r: "KATIE nods gratefully: \"You're a real one, Elise.\"", bbD: 9 }
           ]
         }
       ],
@@ -537,11 +1287,7 @@
             ? "CLAIRE: \"Being out to you and Anya makes sleepovers 100x better 💖✨\""
             : "CLAIRE: \"Do you think people can tell when I stare at Katie during stretching?! 😳\"",
           opts: [
-            {
-              txt: "Play it cool, nobody suspects a thing 💖",
-              r: "CLAIRE exhales: \"Okay good... just keep covering for us!\"",
-              bbD: 9
-            }
+            { txt: "Play it cool, nobody suspects a thing 💖", r: "CLAIRE exhales: \"Okay good... just keep covering for us!\"", bbD: 9 }
           ]
         }
       ],
@@ -666,9 +1412,6 @@
 
     function endLiveCall() { closeInnerApp(); togglePhoneOS(false); }
 
-    // =====================================
-    // SMS MESSENGER & INTERACTIVE MINI-GAME HOOKS
-    // =====================================
     let activeContact = "anya", activeCat = 0;
     const CONTACTS = ["anya", "katie", "claire", "twins", "lisbeth", "lions"];
     const THREADS = {
@@ -804,7 +1547,6 @@
       });
     }
 
-    // Closet-aware Gossip, Truth/Dare, Away Msg, Bedazzler & Beat
     const gossipList = [
       "ANON: Anya & Steven are still St. Mark's golden couple... right? 👀",
       "GOSSIP: Katie & Claire are inseparable besties—nothing more, totally 👀",
@@ -917,7 +1659,6 @@
     }
     function stopBeat() { clearInterval(beatInt); clearInterval(beatSpawn); }
 
-    // Navigation & Save
     function togglePhoneOS(force = null) {
       beep(620);
       const os = document.getElementById("phoneOS");
