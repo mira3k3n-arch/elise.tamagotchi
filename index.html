@@ -5840,8 +5840,885 @@
   updateChapterBanner();
   renderWorld();
 </script>
+  <script>
+  // =====================================
+  // PART 12: STRICT CHAPTER ORDER & SPACING / HITBOX FIX
+  // =====================================
+
+  // 1. Widen device & refine hitboxes so characters and props never overlap
+  const layoutFixStyle = document.createElement("style");
+  layoutFixStyle.textContent = `
+    .device { max-width: 520px !important; }
+    .npc { min-width: 54px; padding: 0 3px; z-index: 5; }
+    .npc img { height: 140px !important; }
+    .elise-avatar img { height: 150px !important; }
+    .prop-item { bottom: 162px !important; z-index: 7 !important; background: rgba(255,255,255,0.75); padding: 3px 6px; border-radius: 10px; border: 1.5px solid #1f1718; }
+    .prop-icon { font-size: 1.45rem !important; }
+  `;
+  document.head.appendChild(layoutFixStyle);
+
+  // 2. Ensure all 30 Chapters have exact max step counts & clean sequential order
+  ORDERED_CHAPTERS.length = 0;
+  ORDERED_CHAPTERS.push(
+    { id: "distractSteven", max: 3, title: "CH 1: Distract Steven", stepHint: () => plotProgress.distractSteven === 0 ? "BLEACHERS -> Tap TYLER" : plotProgress.distractSteven === 1 ? "HALL -> Tap STEVEN" : "BLEACHERS -> Tap ANYA" },
+    { id: "twinAlibi", max: 2, title: "CH 2: Twins' Costume Alibi", stepHint: () => plotProgress.twinAlibi === 0 ? "GYM -> Tap TWINS" : "GYM -> Tap COACH" },
+    { id: "lisbethTrap", max: 2, title: "CH 3: Lisbeth's Blackmail", stepHint: () => plotProgress.lisbethTrap === 0 ? "GYM -> Tap KATIE" : "HALL -> Confront LISBETH" },
+    { id: "bluntBarbie", max: 2, title: "CH 4: BluntBarbie Confession", stepHint: () => plotProgress.bluntBarbie === 0 ? "GYM -> Tap KATIE" : "SLEEPOVER -> Tap KATIE or CLAIRE" },
+    { id: "mixtapeHeist", max: 2, title: "CH 5: 'Confide in Me' CD", stepHint: () => plotProgress.mixtapeHeist === 0 ? "BLEACHERS -> Tap TYLER" : "GYM -> Tap TWINS" },
+    { id: "lockerBracelet", max: 2, title: "CH 6: Bracelet Lookout", stepHint: () => plotProgress.lockerBracelet === 0 ? "GYM -> Tap CLAIRE" : "BLEACHERS -> Tap ANYA" },
+    { id: "cancelStevenDate", max: 2, title: "CH 7: Ruin Steven's Date", stepHint: () => plotProgress.cancelStevenDate === 0 ? "HALL -> Tap STEVEN" : "GYM -> Tap TWINS" },
+    { id: "soloShowdown", max: 2, title: "CH 8: Center Solo Battle", stepHint: () => plotProgress.soloShowdown === 0 ? "GYM -> Tap COACH" : "HALL -> Tap LISBETH" },
+    { id: "rehearsalTape", max: 2, title: "CH 9: Sabotage Camcorder", stepHint: () => plotProgress.rehearsalTape === 0 ? "GYM -> Tap KATIE" : "GYM -> Tap COACH" },
+    { id: "midnightDiner", max: 2, title: "CH 10: 2AM Milkshake Run", stepHint: () => plotProgress.midnightDiner === 0 ? "SLEEPOVER -> Tap ANYA" : "BLEACHERS -> Tap TYLER" },
+    { id: "stevenPrank", max: 2, title: "CH 11: Pink Glitter Prank", stepHint: () => plotProgress.stevenPrank === 0 ? "GYM -> Tap TWINS" : "HALL -> Tap STEVEN" },
+    { id: "afterpartyPlans", max: 2, title: "CH 12: Double Date Plans", stepHint: () => plotProgress.afterpartyPlans === 0 ? "SLEEPOVER -> Tap CLAIRE" : "BLEACHERS -> Tap ANYA" },
+    { id: "secretNote", max: 2, title: "CH 13: Locker Love Note", stepHint: () => plotProgress.secretNote === 0 ? "HALL -> Tap ANYA'S LOCKER" : "BLEACHERS -> Tap ANYA" },
+    { id: "choirSabotage", max: 2, title: "CH 14: Lisbeth's CD Swap", stepHint: () => plotProgress.choirSabotage === 0 ? "HALL -> Tap LISBETH" : "GYM -> Tap TWINS" },
+    { id: "mallShopping", max: 2, title: "CH 15: Y2K Mall Spree", stepHint: () => plotProgress.mallShopping === 0 ? "GYM -> Tap CLAIRE" : "SLEEPOVER -> Tap ANYA" },
+    { id: "promposal", max: 2, title: "CH 16: Boombox Surprise", stepHint: () => plotProgress.promposal === 0 ? "BLEACHERS -> Tap TYLER" : "BLEACHERS -> Tap ANYA" },
+    { id: "busSeatSwap", max: 2, title: "CH 17: Bus Back-Row Swap", stepHint: () => plotProgress.busSeatSwap === 0 ? "GYM -> Tap TWINS" : "BLEACHERS -> Tap ANYA" },
+    { id: "fakeTextPrank", max: 2, title: "CH 18: Fake Coach Text", stepHint: () => plotProgress.fakeTextPrank === 0 ? "BLEACHERS -> Tap TYLER" : "HALL -> Tap STEVEN" },
+    { id: "missingCrown", max: 2, title: "CH 19: Stolen Lions Crown", stepHint: () => plotProgress.missingCrown === 0 ? "GYM -> Tap COACH" : "HALL -> Tap LISBETH" },
+    { id: "yearbookRig", max: 2, title: "CH 20: Yearbook Superlatives", stepHint: () => plotProgress.yearbookRig === 0 ? "GYM -> Tap CLAIRE" : "BLEACHERS -> Tap TYLER" },
+    { id: "burnedDiary", max: 2, title: "CH 21: Stolen Burn Book", stepHint: () => plotProgress.burnedDiary === 0 ? "HALL -> Tap LISBETH" : "SLEEPOVER -> Tap ANYA" },
+    { id: "fakeBreakup", max: 2, title: "CH 22: Fake Hallway Fight", stepHint: () => plotProgress.fakeBreakup === 0 ? "BLEACHERS -> Tap ANYA" : "HALL -> Tap STEVEN" },
+    { id: "nurseOfficePanic", max: 2, title: "CH 23: Assembly Fainting Scare", stepHint: () => plotProgress.nurseOfficePanic === 0 ? "GYM -> Tap CLAIRE" : "SLEEPOVER -> Tap KATIE or CLAIRE" },
+    { id: "nationalsInvite", max: 2, title: "CH 24: Nationals Invite", stepHint: () => plotProgress.nationalsInvite === 0 ? "GYM -> Tap COACH" : "BLEACHERS -> Tap ANYA" },
+    { id: "hotelRoomSwap", max: 2, title: "CH 25: Nationals Hotel Swap", stepHint: () => plotProgress.hotelRoomSwap === 0 ? "GYM -> Tap TWINS" : "BLEACHERS -> Tap ANYA" },
+    { id: "lisbethFinal", max: 2, title: "CH 26: Lisbeth's Last Stand", stepHint: () => plotProgress.lisbethFinal === 0 ? "HALL -> Tap LISBETH" : "GYM -> Tap COACH" },
+    { id: "rooftopStargaze", max: 2, title: "CH 27: BluntBarbie Date Setup", stepHint: () => plotProgress.rooftopStargaze === 0 ? "BLEACHERS -> Tap TYLER" : "SLEEPOVER -> Tap KATIE or CLAIRE" },
+    { id: "stevenMovesOn", max: 2, title: "CH 28: Steven Gives Up", stepHint: () => plotProgress.stevenMovesOn === 0 ? "BLEACHERS -> Tap TYLER" : "HALL -> Tap STEVEN" },
+    { id: "matchingPact", max: 2, title: "CH 29: Matching Lions Pact", stepHint: () => plotProgress.matchingPact === 0 ? "SLEEPOVER -> Tap ANYA" : "BLEACHERS -> Tap ANYA" },
+    { id: "seniorLegacy", max: 2, title: "CH 30: Co-Captains Forever", stepHint: () => plotProgress.seniorLegacy === 0 ? "SLEEPOVER -> Tap KATIE or CLAIRE" : "SLEEPOVER -> Tap ANYA ❤️" }
+  );
+
+  function getActiveChapter() {
+    return ORDERED_CHAPTERS.find(c => (plotProgress[c.id] || 0) < c.max) || null;
+  }
+
+  // 3. Clean, Well-Spaced World Renderer with Strict Sequential Chapter Gating
+  renderWorld = function() {
+    entities.innerHTML = "";
+    updateChapterBanner();
+
+    const activeCh = getActiveChapter();
+    const chId = activeCh ? activeCh.id : "DONE";
+    const chStep = activeCh ? (plotProgress[chId] || 0) : 99;
+
+    // Hide separate Elise sprite when anya_elise.png duo art is active in Regular mode
+    if (typeof squadMode !== "undefined" && squadMode === "regular" && (room === "hallway" || room === "bleachers" || room === "sleepover")) {
+      eliseAvatar.style.display = "none";
+    } else {
+      eliseAvatar.style.display = "block";
+    }
+
+    // =====================================
+    // ROOM 1: HALLWAY (Wide Spacing: 12%, 31%, 50%, 69%, 88%)
+    // =====================================
+    if (room === "hallway") {
+      dialogueText.textContent = "St. Mark's Hallway: Tap any character or elevated prop!";
+
+      // Elevated Props (Never blocked by characters!)
+      spawnProp("🥤", "SNACKS", 31, () => walkTo(31, () => {
+        updateStats(0, 0, 15);
+        setLook(2);
+        dialogueText.textContent = "ELISE: \"Grabbed a cold soda & snacks from the hallway machine. (+15 Energy)\"";
+      }));
+
+      spawnProp("🔐", "ANYA'S LOCKER", 69, () => walkTo(69, () => {
+        if (chId === "secretNote" && chStep === 0) {
+          plotProgress.secretNote = 1;
+          updateStats(8, 0, 0);
+          popHearts("💌", 69);
+          saveRpgState();
+          dialogueText.textContent = "✅ CH 13 (1/2): ELISE slipped a folded love note into Anya's locker! Go meet ANYA at the BLEACHERS!";
+        } else {
+          dialogueText.textContent = "Anya's locker—decorated with a Lions sticker and her cheer schedule.";
+        }
+      }));
+
+      // LISBETH (12%)
+      spawnNPC("LISBETH", "lisbeth.png", 12, () => walkTo(24, () => {
+        setLook(1);
+        if (chId === "lisbethTrap" && chStep === 1) {
+          plotProgress.lisbethTrap = 2;
+          modTrust("lisbeth", -10);
+          updateStats(12, 5, 0);
+          saveRpgState();
+          dialogueText.textContent = "✅ CH 3 COMPLETE! Lisbeth freezes when Elise shows Katie's receipts: 'Fine... I'll back off Anya.'";
+        } else if (chId === "soloShowdown" && chStep === 1) {
+          plotProgress.soloShowdown = 2;
+          updateStats(12, 5, 0);
+          popHearts("🏆", 18);
+          saveRpgState();
+          dialogueText.textContent = "✅ CH 8 COMPLETE! ELISE: 'Coach already signed off on my & Anya's duet. Back row, Lisbeth.'";
+        } else if (chId === "choirSabotage" && chStep === 0) {
+          plotProgress.choirSabotage = 1;
+          saveRpgState();
+          dialogueText.textContent = "✅ CH 14 (1/2): Lisbeth brags about her solo audition CD. Go tell BRITNEY & BAILEY in the GYM to swap it!";
+        } else if (chId === "missingCrown" && chStep === 1) {
+          plotProgress.missingCrown = 2;
+          updateStats(10, 10, 5);
+          popHearts("👑", 18);
+          saveRpgState();
+          dialogueText.textContent = "✅ CH 19 COMPLETE! Elise snatched Coach Miller's lucky Lions crown pin right back from Lisbeth!";
+        } else if (chId === "burnedDiary" && chStep === 0) {
+          plotProgress.burnedDiary = 1;
+          modTrust("lisbeth", -12);
+          saveRpgState();
+          dialogueText.textContent = "✅ CH 21 (1/2): Elise snatches her journal back from Lisbeth! Go hide with ANYA in SLEEPOVER!";
+        } else if (chId === "lisbethFinal" && chStep === 0) {
+          plotProgress.lisbethFinal = 1;
+          saveRpgState();
+          dialogueText.textContent = "✅ CH 26 (1/2): Lisbeth threatens to steal Anya's Nationals turn. Go report her to COACH MILLER in GYM!";
+        } else {
+          dialogueText.textContent = `LISBETH (${getAttitude("lisbeth")}): "I'm only doing what's best for the Lions, Elise."`;
+          setChoices([
+            { txt: "💬 Deep Talk / Confront", fn: () => startDeepTalk("lisbeth") },
+            { txt: "📞 Live Call Lisbeth", fn: () => startInteractiveCall("lisbeth") }
+          ]);
+        }
+      }));
+
+      // STEVEN (50%)
+      spawnNPC("STEVEN", "steven.png", 50, () => walkTo(44, () => {
+        setLook(1);
+        if (chId === "distractSteven" && chStep === 1) {
+          plotProgress.distractSteven = 2;
+          updateStats(10, 0, 0);
+          saveRpgState();
+          dialogueText.textContent = "✅ CH 1 (2/3): Steven falls for it and runs to soccer practice! Go meet ANYA at BLEACHERS!";
+        } else if (chId === "cancelStevenDate" && chStep === 0) {
+          plotProgress.cancelStevenDate = 1;
+          saveRpgState();
+          dialogueText.textContent = "✅ CH 7 (1/2): Steven brags about taking Anya out Friday. Go ask TWINS in GYM to trap him!";
+        } else if (chId === "stevenPrank" && chStep === 1) {
+          plotProgress.stevenPrank = 2;
+          setLook(2);
+          updateStats(12, 5, 10);
+          popHearts("✨", 50);
+          saveRpgState();
+          dialogueText.textContent = "✅ CH 11 COMPLETE! 💥 POP! Steven gets covered head-to-toe in pink Lions glitter right before assembly!";
+        } else if (chId === "fakeTextPrank" && chStep === 1) {
+          plotProgress.fakeTextPrank = 2;
+          setLook(2);
+          updateStats(12, 0, 10);
+          popHearts("😂", 50);
+          saveRpgState();
+          dialogueText.textContent = "✅ CH 18 COMPLETE! Steven stares at Tyler's fake text in total confusion and runs off!";
+        } else if (chId === "fakeBreakup" && chStep === 1) {
+          plotProgress.fakeBreakup = 2;
+          updateStats(15, 0, 10);
+          popHearts("🎭", 50);
+          saveRpgState();
+          dialogueText.textContent = "✅ CH 22 COMPLETE! Elise & Anya stage a fake argument in front of Steven—he thinks they're mad at each other!";
+        } else if (chId === "stevenMovesOn" && chStep === 1) {
+          plotProgress.stevenMovesOn = 2;
+          setLook(2);
+          updateStats(16, 0, 10);
+          popHearts("❤️", 50);
+          saveRpgState();
+          dialogueText.textContent = "✅ CH 28 COMPLETE! STEVEN sighs: 'Tyler told me Anya's heart isn't in it... I'm backing off. Treat her right, Elise.'";
+        } else {
+          dialogueText.textContent = `STEVEN (${getAttitude("steven")}): "Hey Elise, have you seen Anya? She's been ignoring my texts."`;
+          setChoices([
+            { txt: "Cover for Anya 🙄", fn: () => { updateStats(6, 0, 0); modTrust("steven", 5); dialogueText.textContent = "ELISE: \"She's busy with captain duties, Steven.\""; } },
+            { txt: "📞 Live Call Steven", fn: () => startInteractiveCall("steven") }
+          ]);
+        }
+      }));
+
+      // ANYA (88%)
+      spawnNPC("ANYA", "anya.png", 88, () => walkTo(74, () => {
+        setLook(2);
+        dialogueText.textContent = `ANYA (${getAttitude("anya")}): "Not right here, Elise—Steven is right down the hall! Meet me behind the bleachers? ❤️"`;
+        setChoices([
+          { txt: "Touch matching bracelets ❤️", fn: () => { updateStats(8, 0, 0); popHearts("❤️", 85); dialogueText.textContent = "Anya squeezes Elise's wrist briefly before slipping away."; } },
+          { txt: "Sneak to Bleachers", fn: () => setRoom("bleachers", document.querySelectorAll(".r-pill")[2]) }
+        ]);
+      }));
+    }
+
+    // =====================================
+    // ROOM 2: GYM (Wide Spacing: 11%, 30%, 50%, 70%, 89%)
+    // =====================================
+    else if (room === "gym") {
+      dialogueText.textContent = "Lions Gym: Tap Lisbeth, Twins, Coach Miller, Katie, or Claire!";
+
+      // LISBETH (11%)
+      spawnNPC("LISBETH", "lisbeth.png", 11, () => walkTo(22, () => {
+        setLook(1);
+        dialogueText.textContent = "LISBETH: \"If I take Grace's spot in the front formation, we'll definitely win Regionals.\"";
+        setChoices([
+          { txt: "💬 Deep Talk / Confront", fn: () => startDeepTalk("lisbeth") },
+          { txt: "Shut her down 🙄", fn: () => { modTrust("lisbeth", -5); dialogueText.textContent = "ELISE: \"Over my dead body, Lisbeth.\""; } }
+        ]);
+      }));
+
+      // TWINS (30%)
+      spawnNPC("TWINS", "twins.png", 30, () => walkTo(38, () => {
+        setLook(2);
+        if (chId === "twinAlibi" && chStep === 0) {
+          plotProgress.twinAlibi = 1;
+          modTrust("twins", 10);
+          saveRpgState();
+          dialogueText.textContent = "✅ CH 2 (1/2): BRITNEY & BAILEY: 'We'll tell Coach you & Anya are fitting costumes! Go talk to COACH MILLER!'";
+        } else if (chId === "mixtapeHeist" && chStep === 1) {
+          plotProgress.mixtapeHeist = 2;
+          updateStats(8, 8, 10);
+          popHearts("💿", 30);
+          saveRpgState();
+          dialogueText.textContent = "✅ CH 5 COMPLETE! TWINS: 'THE BASS ON THIS MIX IS INSANE!! Regionals is a wrap!'";
+        } else if (chId === "cancelStevenDate" && chStep === 1) {
+          plotProgress.cancelStevenDate = 2;
+          updateStats(14, 0, 5);
+          popHearts("😂", 30);
+          saveRpgState();
+          dialogueText.textContent = "✅ CH 7 COMPLETE! Twins tricked Steven into stacking 200 gym mats—his Friday date is CANCELLED!";
+        } else if (chId === "stevenPrank" && chStep === 0) {
+          plotProgress.stevenPrank = 1;
+          saveRpgState();
+          dialogueText.textContent = "✅ CH 11 (1/2): Twins handed you a pink rhinestone glitter bomb! Go prank STEVEN in the HALLWAY!";
+        } else if (chId === "choirSabotage" && chStep === 1) {
+          plotProgress.choirSabotage = 2;
+          updateStats(8, 8, 10);
+          popHearts("😂", 30);
+          saveRpgState();
+          dialogueText.textContent = "✅ CH 14 COMPLETE! Britney & Bailey swapped Lisbeth's audition CD with circus polka music!";
+        } else if (chId === "busSeatSwap" && chStep === 0) {
+          plotProgress.busSeatSwap = 1;
+          saveRpgState();
+          dialogueText.textContent = "✅ CH 17 (1/2): Twins traded their back-row bus seats to you & Anya! Go tell ANYA at BLEACHERS!";
+        } else if (chId === "hotelRoomSwap" && chStep === 0) {
+          plotProgress.hotelRoomSwap = 1;
+          saveRpgState();
+          dialogueText.textContent = "✅ CH 25 (1/2): Twins swapped Nationals hotel keys so Room 204 is all yours! Go tell ANYA at BLEACHERS!";
+        } else {
+          dialogueText.textContent = `BRITNEY & BAILEY (${getAttitude("twins")}): "Co-captain!! Ready to run 'Confide in Me' or gossip?"`;
+          setChoices([
+            { txt: "💬 Deep Talk & Gossip", fn: () => startDeepTalk("twins") },
+            { txt: "📞 Live Call Twins", fn: () => startInteractiveCall("twins") },
+            { txt: "💃 Run Beat Game", fn: () => openDirectApp("beat") }
+          ]);
+        }
+      }));
+
+      // COACH MILLER (50%)
+      spawnNPC("COACH", "coach.png", 50, () => walkTo(44, () => {
+        setLook(0);
+        if (chId === "twinAlibi" && chStep === 1) {
+          plotProgress.twinAlibi = 2;
+          modTrust("coach", 15);
+          updateStats(10, 5, 0);
+          popHearts("👯‍♀️", 50);
+          saveRpgState();
+          dialogueText.textContent = "✅ CH 2 COMPLETE! COACH MILLER: 'Britney & Bailey already told me! Great teamwork, Elise.'";
+        } else if (chId === "soloShowdown" && chStep === 0) {
+          plotProgress.soloShowdown = 1;
+          saveRpgState();
+          dialogueText.textContent = "✅ CH 8 (1/2): COACH MILLER: 'Go shut Lisbeth down in the HALLWAY and the center solo is yours!'";
+        } else if (chId === "rehearsalTape" && chStep === 1) {
+          plotProgress.rehearsalTape = 2;
+          modTrust("coach", 15);
+          updateStats(8, 8, 0);
+          popHearts("📹", 50);
+          saveRpgState();
+          dialogueText.textContent = "✅ CH 9 COMPLETE! Coach watches Katie's tape and benches Lisbeth for two practices!";
+        } else if (chId === "missingCrown" && chStep === 0) {
+          plotProgress.missingCrown = 1;
+          saveRpgState();
+          dialogueText.textContent = "✅ CH 19 (1/2): COACH: 'Someone took our lucky Lions crown pin! Confront LISBETH in the HALLWAY!'";
+        } else if (chId === "nationalsInvite" && chStep === 0) {
+          plotProgress.nationalsInvite = 1;
+          saveRpgState();
+          dialogueText.textContent = "✅ CH 24 (1/2): COACH: 'The Lions just got invited to NATIONALS!' Go celebrate with ANYA at BLEACHERS!";
+        } else if (chId === "lisbethFinal" && chStep === 1) {
+          plotProgress.lisbethFinal = 2;
+          modTrust("coach", 15);
+          updateStats(10, 8, 5);
+          popHearts("🏆", 50);
+          saveRpgState();
+          dialogueText.textContent = "✅ CH 26 COMPLETE! COACH MILLER puts Lisbeth on probation—nobody touches Elise & Anya's duet!";
+        } else {
+          dialogueText.textContent = `COACH MILLER (${getAttitude("coach")}): "Lions! Tight formations, sharp arms—show them why we run Regionals!"`;
+          setChoices([
+            { txt: "📞 Live Call Coach", fn: () => startInteractiveCall("coach") },
+            { txt: "🏆 Start Regionals", fn: () => startRegionalsEvent() }
+          ]);
+        }
+      }));
+
+      // KATIE (70%)
+      spawnNPC("KATIE", "katie.png", 70, () => walkTo(62, () => {
+        setLook(2);
+        if (chId === "lisbethTrap" && chStep === 0) {
+          plotProgress.lisbethTrap = 1;
+          modTrust("katie", 10);
+          saveRpgState();
+          dialogueText.textContent = "✅ CH 3 (1/2): KATIE: 'Lisbeth faked Coach's signature on the lineup sheet! Go confront LISBETH in the HALLWAY!'";
+        } else if (chId === "bluntBarbie" && chStep === 0) {
+          plotProgress.bluntBarbie = 1;
+          updateStats(0, 10, 0);
+          popHearts("💖", 70);
+          saveRpgState();
+          dialogueText.textContent = "✅ CH 4 (1/2): KATIE blushes when you hype her & Claire up! Go to SLEEPOVER and tap Katie or Claire!";
+        } else if (chId === "rehearsalTape" && chStep === 0) {
+          plotProgress.rehearsalTape = 1;
+          saveRpgState();
+          dialogueText.textContent = "✅ CH 9 (1/2): KATIE hands you her camcorder tape of Lisbeth sabotaging rehearsal! Show COACH MILLER right next to you!";
+        } else {
+          dialogueText.textContent = `KATIE (${getAttitude("katie")}): "Hey co-captain! Need to talk BluntBarbie or bedazzle jackets?"`;
+          setChoices([
+            { txt: "💬 Deep Talk & Gossip", fn: () => startDeepTalk("katie") },
+            { txt: "📞 Live Call Katie", fn: () => startInteractiveCall("katie") },
+            { txt: "✨ Bedazzle Jackets", fn: () => openDirectApp("bedazzle") }
+          ]);
+        }
+      }));
+
+      // CLAIRE (89%)
+      spawnNPC("CLAIRE", "claire.png", 89, () => walkTo(78, () => {
+        setLook(2);
+        if (chId === "lockerBracelet" && chStep === 0) {
+          plotProgress.lockerBracelet = 1;
+          modTrust("claire", 10);
+          saveRpgState();
+          dialogueText.textContent = "✅ CH 6 (1/2): CLAIRE: 'I'll stand lookout for you and Anya! Go meet ANYA at BLEACHERS!'";
+        } else if (chId === "mallShopping" && chStep === 0) {
+          plotProgress.mallShopping = 1;
+          saveRpgState();
+          dialogueText.textContent = "✅ CH 15 (1/2): CLAIRE: 'Let's hit the mall after practice! Go invite ANYA in SLEEPOVER!'";
+        } else if (chId === "yearbookRig" && chStep === 0) {
+          plotProgress.yearbookRig = 1;
+          saveRpgState();
+          dialogueText.textContent = "✅ CH 20 (1/2): CLAIRE: 'Take this ballot box to TYLER at BLEACHERS so we tie for Cutest Couple!'";
+        } else if (chId === "nurseOfficePanic" && chStep === 0) {
+          plotProgress.nurseOfficePanic = 1;
+          updateStats(0, 10, 0);
+          saveRpgState();
+          dialogueText.textContent = "✅ CH 23 (1/2): Claire gets dizzy during practice! Go comfort KATIE & CLAIRE in SLEEPOVER!";
+        } else {
+          dialogueText.textContent = `CLAIRE (${getAttitude("claire")}): "OMG Elise! Want to spill tea or talk about Katie? 💖"`;
+          setChoices([
+            { txt: "💬 Deep Talk & Gossip", fn: () => startDeepTalk("claire") },
+            { txt: "📞 Live Call Claire", fn: () => startInteractiveCall("claire") }
+          ]);
+        }
+      }));
+    }
+
+    // =====================================
+    // ROOM 3: BLEACHERS (Wide Spacing: 24% & 78%)
+    // =====================================
+    else if (room === "bleachers") {
+      dialogueText.textContent = "Behind the Bleachers: Away from St. Mark's eyes.";
+
+      // TYLER (24%)
+      spawnNPC("TYLER", "tyler.png", 24, () => walkTo(36, () => {
+        setLook(2);
+        if (chId === "distractSteven" && chStep === 0) {
+          plotProgress.distractSteven = 1;
+          modTrust("tyler", 10);
+          saveRpgState();
+          dialogueText.textContent = "✅ CH 1 (1/3): TYLER: 'Done! Go tell STEVEN in the HALLWAY that Coach needs him on the soccer field!'";
+        } else if (chId === "mixtapeHeist" && chStep === 0) {
+          plotProgress.mixtapeHeist = 1;
+          saveRpgState();
+          dialogueText.textContent = "✅ CH 5 (1/2): Tyler hands you the burned 'Confide in Me' CD! Deliver it to TWINS in GYM!";
+        } else if (chId === "midnightDiner" && chStep === 1) {
+          plotProgress.midnightDiner = 2;
+          updateStats(15, 0, 15);
+          popHearts("🥤", 35);
+          saveRpgState();
+          dialogueText.textContent = "✅ CH 10 COMPLETE! Tyler tosses you his car keys—Elise & Anya sneak off for 2 AM milkshakes! ❤️";
+        } else if (chId === "promposal" && chStep === 0) {
+          plotProgress.promposal = 1;
+          saveRpgState();
+          dialogueText.textContent = "✅ CH 16 (1/2): Tyler sets up the giant stadium boombox! Tap ANYA right next to you!";
+        } else if (chId === "fakeTextPrank" && chStep === 0) {
+          plotProgress.fakeTextPrank = 1;
+          saveRpgState();
+          dialogueText.textContent = "✅ CH 18 (1/2): Tyler sends a fake coach text to Steven! Go watch STEVEN panic in the HALLWAY!";
+        } else if (chId === "yearbookRig" && chStep === 1) {
+          plotProgress.yearbookRig = 2;
+          updateStats(12, 12, 10);
+          popHearts("📸", 35);
+          saveRpgState();
+          dialogueText.textContent = "✅ CH 20 COMPLETE! Tyler stuffs the ballot box—Anya×Elise & BluntBarbie tie for #1 Cutest Couple!";
+        } else if (chId === "rooftopStargaze" && chStep === 0) {
+          plotProgress.rooftopStargaze = 1;
+          saveRpgState();
+          dialogueText.textContent = "✅ CH 27 (1/2): Tyler hands over fairy lights & blankets! Go surprise KATIE & CLAIRE in SLEEPOVER!";
+        } else if (chId === "stevenMovesOn" && chStep === 0) {
+          plotProgress.stevenMovesOn = 1;
+          saveRpgState();
+          dialogueText.textContent = "✅ CH 28 (1/2): TYLER: 'I just texted Steven the truth—go talk to STEVEN in the HALLWAY!'";
+        } else {
+          dialogueText.textContent = `TYLER (${getAttitude("tyler")}): "Yo Elise! Coast is clear back here."`;
+          setChoices([
+            { txt: "💬 Deep Talk & Gossip", fn: () => startDeepTalk("tyler") },
+            { txt: "📞 Live Call Tyler", fn: () => startInteractiveCall("tyler") }
+          ]);
+        }
+      }));
+
+      // ANYA (78%)
+      spawnNPC("ANYA", "anya.png", 78, () => walkTo(64, () => {
+        setLook(2);
+        if (chId === "distractSteven" && chStep === 2) {
+          plotProgress.distractSteven = 3;
+          updateStats(15, 0, 10);
+          popHearts("❤️", 78);
+          saveRpgState();
+          dialogueText.textContent = "✅ CH 1 COMPLETE! ANYA: 'Steven's at soccer practice?! Best co-captain ever ❤️'";
+        } else if (chId === "lockerBracelet" && chStep === 1) {
+          plotProgress.lockerBracelet = 2;
+          updateStats(15, 0, 10);
+          popHearts("❤️", 78);
+          saveRpgState();
+          dialogueText.textContent = "✅ CH 6 COMPLETE! Anya tucks a secret love note inside Elise's matching bracelet strap! ❤️";
+        } else if (chId === "afterpartyPlans" && chStep === 1) {
+          plotProgress.afterpartyPlans = 2;
+          updateStats(12, 12, 10);
+          popHearts("🥂", 78);
+          saveRpgState();
+          dialogueText.textContent = "✅ CH 12 COMPLETE! Anya agrees to the post-Regionals double date with Katie & Claire! ❤️💖";
+        } else if (chId === "secretNote" && chStep === 1) {
+          plotProgress.secretNote = 2;
+          updateStats(14, 0, 10);
+          popHearts("💌", 78);
+          saveRpgState();
+          dialogueText.textContent = "✅ CH 13 COMPLETE! ANYA holds up your folded locker note: 'I read it five times during bio class ❤️'";
+        } else if (chId === "promposal" && chStep === 1) {
+          plotProgress.promposal = 2;
+          updateStats(18, 0, 15);
+          popHearts("📻", 78);
+          saveRpgState();
+          dialogueText.textContent = "✅ CH 16 COMPLETE! 'Confide in Me' blasts across the stadium as Anya slow-dances with Elise under the stars! ❤️";
+        } else if (chId === "busSeatSwap" && chStep === 1) {
+          plotProgress.busSeatSwap = 2;
+          updateStats(14, 4, 10);
+          popHearts("🚌", 78);
+          saveRpgState();
+          dialogueText.textContent = "✅ CH 17 COMPLETE! ANYA: 'Back row of the Regionals bus?! Best road trip ever ❤️'";
+        } else if (chId === "fakeBreakup" && chStep === 0) {
+          plotProgress.fakeBreakup = 1;
+          saveRpgState();
+          dialogueText.textContent = "✅ CH 22 (1/2): ANYA: 'Good idea! Go stage a fake argument in front of STEVEN in the HALLWAY!'";
+        } else if (chId === "nationalsInvite" && chStep === 1) {
+          plotProgress.nationalsInvite = 2;
+          updateStats(18, 12, 15);
+          popHearts("🏆", 78);
+          saveRpgState();
+          dialogueText.textContent = "✅ CH 24 COMPLETE! Anya hugs Elise under the stadium lights: 'Co-captains all the way to Nationals! ❤️'";
+        } else if (chId === "hotelRoomSwap" && chStep === 1) {
+          plotProgress.hotelRoomSwap = 2;
+          updateStats(16, 0, 10);
+          popHearts("🏨", 78);
+          saveRpgState();
+          dialogueText.textContent = "✅ CH 25 COMPLETE! ANYA: 'Room 204 all to ourselves at Nationals?! Best co-captain ever ❤️'";
+        } else if (chId === "matchingPact" && chStep === 1) {
+          plotProgress.matchingPact = 2;
+          updateStats(16, 0, 10);
+          popHearts("❤️", 78);
+          saveRpgState();
+          dialogueText.textContent = "✅ CH 29 COMPLETE! Elise & Anya tie matching crimson & gold Lions bands around each other's wrists! ❤️";
+        } else {
+          dialogueText.textContent = `ANYA (${getAttitude("anya")}): "Nobody's watching behind the bleachers... talk with me? ❤️"`;
+          setChoices([
+            { txt: "💬 Deep Talk & Gossip", fn: () => startDeepTalk("anya") },
+            { txt: "📞 Live Call / Whisper", fn: () => startInteractiveCall("anya") },
+            { txt: "Touch bracelets ❤️", fn: () => { modTrust("anya", 8); updateStats(8, 0, 5); popHearts("❤️", 78); dialogueText.textContent = "Anya smiles softly and leans against Elise."; } }
+          ]);
+        }
+      }));
+    }
+
+    // =====================================
+    // ROOM 4: SLEEPOVER (Wide Spacing: 18%, 42%, 80%)
+    // =====================================
+    else if (room === "sleepover") {
+      dialogueText.textContent = "Lions Sleepover: Off the clock from St. Mark's!";
+
+      // KATIE (18%)
+      spawnNPC("KATIE", "katie.png", 18, () => walkTo(28, () => {
+        setLook(2);
+        if (chId === "bluntBarbie" && chStep === 1) {
+          plotProgress.bluntBarbie = 2;
+          updateStats(8, 18, 10);
+          popHearts("💖", 28);
+          saveRpgState();
+          dialogueText.textContent = "✅ CH 4 COMPLETE! 💖 BLUNTBARBIE CONFESSION UNLOCKED: Claire & Katie hold hands and make it official!";
+        } else if (chId === "nurseOfficePanic" && chStep === 1) {
+          plotProgress.nurseOfficePanic = 2;
+          updateStats(5, 16, 10);
+          popHearts("💖", 28);
+          saveRpgState();
+          dialogueText.textContent = "✅ CH 23 COMPLETE! Katie wraps a blanket around Claire and brings her warm tea: 'I've got you.' 💖";
+        } else if (chId === "rooftopStargaze" && chStep === 1) {
+          plotProgress.rooftopStargaze = 2;
+          updateStats(5, 18, 10);
+          popHearts("✨", 28);
+          saveRpgState();
+          dialogueText.textContent = "✅ CH 27 COMPLETE! Katie & Claire cuddle under Tyler's fairy lights watching the stars! 💖";
+        } else if (chId === "seniorLegacy" && chStep === 0) {
+          plotProgress.seniorLegacy = 1;
+          updateStats(10, 15, 10);
+          popHearts("🥂", 28);
+          saveRpgState();
+          dialogueText.textContent = "✅ CH 30 (1/2): Katie & Claire toast to St. Mark's undefeated co-captains! Tap ANYA right next to you for the finale!";
+        } else {
+          startDeepTalk("katie");
+        }
+      }));
+
+      // CLAIRE (42%)
+      spawnNPC("CLAIRE", "claire.png", 42, () => walkTo(50, () => {
+        setLook(2);
+        if (chId === "bluntBarbie" && chStep === 1) {
+          plotProgress.bluntBarbie = 2;
+          updateStats(8, 18, 10);
+          popHearts("💖", 42);
+          saveRpgState();
+          dialogueText.textContent = "✅ CH 4 COMPLETE! 💖 BLUNTBARBIE CONFESSION UNLOCKED: Claire & Katie hold hands and make it official!";
+        } else if (chId === "afterpartyPlans" && chStep === 0) {
+          plotProgress.afterpartyPlans = 1;
+          saveRpgState();
+          dialogueText.textContent = "✅ CH 12 (1/2): CLAIRE: 'Double date after Regionals?! Go confirm with ANYA at BLEACHERS!'";
+        } else if (chId === "nurseOfficePanic" && chStep === 1) {
+          plotProgress.nurseOfficePanic = 2;
+          updateStats(5, 16, 10);
+          popHearts("💖", 42);
+          saveRpgState();
+          dialogueText.textContent = "✅ CH 23 COMPLETE! Katie wraps a blanket around Claire and brings her warm tea! 💖";
+        } else if (chId === "rooftopStargaze" && chStep === 1) {
+          plotProgress.rooftopStargaze = 2;
+          updateStats(5, 18, 10);
+          popHearts("✨", 42);
+          saveRpgState();
+          dialogueText.textContent = "✅ CH 27 COMPLETE! Katie & Claire cuddle under Tyler's fairy lights watching the stars! 💖";
+        } else if (chId === "seniorLegacy" && chStep === 0) {
+          plotProgress.seniorLegacy = 1;
+          updateStats(10, 15, 10);
+          popHearts("🥂", 42);
+          saveRpgState();
+          dialogueText.textContent = "✅ CH 30 (1/2): Katie & Claire toast to St. Mark's undefeated co-captains! Tap ANYA right next to you for the finale!";
+        } else {
+          startDeepTalk("claire");
+        }
+      }));
+
+      // ANYA (80%)
+      spawnNPC("ANYA", "anya.png", 80, () => walkTo(68, () => {
+        setLook(2);
+        if (chId === "midnightDiner" && chStep === 0) {
+          plotProgress.midnightDiner = 1;
+          saveRpgState();
+          dialogueText.textContent = "✅ CH 10 (1/2): ANYA: 'Go borrow TYLER'S car keys at BLEACHERS for our 2 AM milkshake run!'";
+        } else if (chId === "mallShopping" && chStep === 1) {
+          plotProgress.mallShopping = 2;
+          updateStats(14, 14, 10);
+          popHearts("🛍️", 80);
+          saveRpgState();
+          dialogueText.textContent = "✅ CH 15 COMPLETE! ANYA: 'A double mall trip with Katie & Claire? Count me in ❤️'";
+        } else if (chId === "burnedDiary" && chStep === 1) {
+          plotProgress.burnedDiary = 2;
+          updateStats(16, 0, 10);
+          popHearts("📓", 80);
+          saveRpgState();
+          dialogueText.textContent = "✅ CH 21 COMPLETE! Anya reads the secret page you wrote about her and blushes bright red ❤️";
+        } else if (chId === "matchingPact" && chStep === 0) {
+          plotProgress.matchingPact = 1;
+          saveRpgState();
+          dialogueText.textContent = "✅ CH 29 (1/2): ANYA: 'Meet me at the BLEACHERS to seal our matching Lions pact! ❤️'";
+        } else if (chId === "seniorLegacy" && chStep === 1) {
+          plotProgress.seniorLegacy = 2;
+          updateStats(25, 25, 25);
+          popHearts("👑", 80);
+          saveRpgState();
+          dialogueText.textContent = "👑 GRAND FINALE (CH 30 COMPLETE!): In front of Katie & Claire, Anya pulls Elise close and kisses her—Lions Co-Captains Forever! ❤️💖🏆";
+        } else {
+          dialogueText.textContent = `ANYA (${getAttitude("anya")}): "So glad we're off the clock at the sleepover... ❤️"`;
+          setChoices([
+            { txt: "💬 Deep Talk & Gossip", fn: () => startDeepTalk("anya") },
+            { txt: "Share headphones & cuddle ❤️", fn: () => { updateStats(12, 0, 10); popHearts("❤️", 80); dialogueText.textContent = "Elise and Anya stay up listening to music till 3 AM."; } }
+          ]);
+        }
+      }));
+    }
+  };
+
+  renderWorld();
+</script>
+<script>
+  // =====================================
+  // PART 13: POLLS APP, MAGIC 8-BALL, MEMORY GAME & DAY/NIGHT MODE
+  // =====================================
+
+  // 1. Add Day / Night Mode Styling & Toggle Button
+  const nightStyle = document.createElement("style");
+  nightStyle.textContent = `
+    .stage.night-mode { filter: brightness(0.72) contrast(1.12) saturate(1.2); }
+    .stage.night-mode::after {
+      content: "🌙 AFTER HOURS";
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      background: rgba(29, 53, 87, 0.85);
+      color: #ebd078;
+      font-size: 0.55rem;
+      font-weight: bold;
+      padding: 2px 7px;
+      border-radius: 8px;
+      border: 1px solid #ebd078;
+      pointer-events: none;
+    }
+    .mem-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 52px);
+      gap: 6px;
+      justify-content: center;
+    }
+    .mem-card {
+      width: 52px;
+      height: 52px;
+      background: var(--burgundy);
+      color: var(--gold);
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      font-size: 1.35rem;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .mem-card.flipped { background: #fff; color: var(--ink); }
+  `;
+  document.head.appendChild(nightStyle);
+
+  let isNightMode = false;
+  const nightBtn = document.createElement("span");
+  nightBtn.textContent = "☀️ DAY";
+  nightBtn.style.cssText = "color:#ebd078;cursor:pointer;margin-left:5px;";
+  nightBtn.onclick = () => {
+    beep(620);
+    isNightMode = !isNightMode;
+    nightBtn.textContent = isNightMode ? "🌙 NIGHT" : "☀️ DAY";
+    stage.classList.toggle("night-mode", isNightMode);
+  };
+  const subHud13 = document.querySelector(".sub-hud");
+  if (subHud13) subHud13.appendChild(nightBtn);
+
+  // 2. Add 3 New Apps to Flip-Phone Home Grid (Polls, Magic 8-Ball, Memory Game)
+  const grid13 = document.querySelector(".app-grid");
+  const phone13 = document.getElementById("phoneOS");
+
+  if (grid13 && phone13 && !document.getElementById("inner-polls")) {
+    // App A: St. Mark's Polls
+    const pollTile = document.createElement("div");
+    pollTile.className = "app-icon";
+    pollTile.innerHTML = `<span class="em">🪩</span><span class="lbl">SCHOOL POLLS</span>`;
+    pollTile.onclick = () => { openInnerApp("polls"); renderPolls(); };
+    grid13.appendChild(pollTile);
+
+    const pollDiv = document.createElement("div");
+    pollDiv.className = "inner-app";
+    pollDiv.id = "inner-polls";
+    pollDiv.innerHTML = `
+      <div class="os-topbar" style="background:var(--burgundy);">
+        <span>🪩 ST. MARK'S ANONYMOUS POLLS</span>
+        <button class="os-btn-sm" onclick="closeInnerApp()">APPS</button>
+      </div>
+      <div class="chat-box" id="pollsBox" style="gap:8px;"></div>
+    `;
+    phone13.appendChild(pollDiv);
+
+    // App B: 2004 Magic 8-Ball
+    const ballTile = document.createElement("div");
+    ballTile.className = "app-icon";
+    ballTile.innerHTML = `<span class="em">🎱</span><span class="lbl">MAGIC 8-BALL</span>`;
+    ballTile.onclick = () => openInnerApp("eightball");
+    grid13.appendChild(ballTile);
+
+    const ballDiv = document.createElement("div");
+    ballDiv.className = "inner-app";
+    ballDiv.id = "inner-eightball";
+    ballDiv.innerHTML = `
+      <div class="os-topbar" style="background:var(--burgundy);">
+        <span>🎱 Y2K MAGIC 8-BALL</span>
+        <button class="os-btn-sm" onclick="closeInnerApp()">APPS</button>
+      </div>
+      <div class="game-wrap" style="justify-content:center;gap:12px;text-align:center;">
+        <div id="ballOrb" style="width:130px;height:130px;border-radius:50%;background:radial-gradient(circle at 35% 35%, #444, #090909);border:4px solid #1d3557;display:flex;align-items:center;justify-content:center;color:#ebd078;font-weight:bold;font-size:0.72rem;padding:14px;box-shadow:0 8px 20px rgba(0,0,0,0.4);">
+          ASK A QUESTION & SHAKE
+        </div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:center;">
+          <button class="os-btn-sm" onclick="shakeBall('anya')">Will Anya break her rule? ❤️</button>
+          <button class="os-btn-sm" onclick="shakeBall('bb')">Are Katie & Claire official? 💖</button>
+          <button class="os-btn-sm" onclick="shakeBall('win')">Will Lions win Nationals? 🏆</button>
+          <button class="os-btn-sm" onclick="shakeBall('lisbeth')">Will Lisbeth get caught? 🐍</button>
+        </div>
+      </div>
+    `;
+    phone13.appendChild(ballDiv);
+
+    // App C: Lions Memory Match Mini-Game
+    const memTile = document.createElement("div");
+    memTile.className = "app-icon";
+    memTile.innerHTML = `<span class="em">🃏</span><span class="lbl">LIONS MATCH</span>`;
+    memTile.onclick = () => { openInnerApp("memory"); startMemoryGame(); };
+    grid13.appendChild(memTile);
+
+    const memDiv = document.createElement("div");
+    memDiv.className = "inner-app";
+    memDiv.id = "inner-memory";
+    memDiv.innerHTML = `
+      <div class="os-topbar" style="background:var(--burgundy);">
+        <span>🃏 LIONS CARD MATCH // PAIRS: <b id="memPairs">0</b>/6</span>
+        <button class="os-btn-sm" onclick="closeInnerApp()">APPS</button>
+      </div>
+      <div class="game-wrap" style="justify-content:center;gap:12px;">
+        <div class="mem-grid" id="memGrid"></div>
+        <button class="hw-key phone-open" style="width:80%;padding:7px;" onclick="startMemoryGame()">🔄 Shuffle New Board</button>
+      </div>
+    `;
+    phone13.appendChild(memDiv);
+  }
+
+  // Polls Logic
+  let pollVotes = { couple: null, drama: null, captain: null };
+  window.renderPolls = function() {
+    const box = document.getElementById("pollsBox");
+    box.innerHTML = `
+      <div class="msg-bubble in" style="max-width:100%;">
+        <b>1. CUTEST SECRET COUPLE AT ST. MARK'S:</b><br>
+        <div style="display:flex;gap:5px;margin-top:5px;">
+          <button class="os-btn-sm" onclick="votePoll('couple', 'Anya × Elise ❤️ (54%)')">Anya × Elise ❤️</button>
+          <button class="os-btn-sm" onclick="votePoll('couple', 'BluntBarbie 💖 (46%)')">Katie × Claire 💖</button>
+        </div>
+        ${pollVotes.couple ? `<div style="color:#7a1020;margin-top:4px;">Voted: ${pollVotes.couple}</div>` : ''}
+      </div>
+
+      <div class="msg-bubble in" style="max-width:100%;">
+        <b>2. BIGGEST SNAKE ON THE LIONS SQUAD:</b><br>
+        <div style="display:flex;gap:5px;margin-top:5px;">
+          <button class="os-btn-sm" onclick="votePoll('drama', 'Lisbeth 🐍 (96%)')">Lisbeth 🐍</button>
+          <button class="os-btn-sm" onclick="votePoll('drama', 'Steven\'s Hair Gel 😂 (4%)')">Steven 😂</button>
+        </div>
+        ${pollVotes.drama ? `<div style="color:#7a1020;margin-top:4px;">Voted: ${pollVotes.drama}</div>` : ''}
+      </div>
+
+      <div class="msg-bubble in" style="max-width:100%;">
+        <b>3. BEST CO-CAPTAIN DUO IN 2004:</b><br>
+        <div style="display:flex;gap:5px;margin-top:5px;">
+          <button class="os-btn-sm" onclick="votePoll('captain', 'Elise & Anya 🦁 (89%)')">Elise & Anya 🦁</button>
+          <button class="os-btn-sm" onclick="votePoll('captain', 'Britney & Bailey 👯‍♀️ (11%)')">The Twins 👯‍♀️</button>
+        </div>
+        ${pollVotes.captain ? `<div style="color:#7a1020;margin-top:4px;">Voted: ${pollVotes.captain}</div>` : ''}
+      </div>
+    `;
+  };
+
+  window.votePoll = function(cat, label) {
+    beep(820);
+    pollVotes[cat] = label;
+    updateStats(3, 3, 2);
+    renderPolls();
+  };
+
+  // Magic 8-Ball Logic
+  window.shakeBall = function(topic) {
+    beep(520, 0.06);
+    setTimeout(() => beep(760, 0.08), 90);
+    const orb = document.getElementById("ballOrb");
+    const answers = {
+      anya: ["100% YES ❤️", "BEHIND THE BLEACHERS TONIGHT", "SIGNS POINT TO YES 😳❤️"],
+      bb: ["BLUNTBARBIE IS REAL 💖", "ASK AGAIN AT THE SLEEPOVER", "DEFINITELY ENDGAME ✨"],
+      win: ["TROPHY IS YOURS 🏆", "UNDEFEATED CHAMPIONS 🦁", "WITHOUT A DOUBT 🔥"],
+      lisbeth: ["COACH ALREADY KNOWS 🐍", "KARMA IS COMING FAST", "BACK ROW FOREVER 🙄"]
+    };
+    const pool = answers[topic];
+    orb.textContent = pool[Math.floor(Math.random() * pool.length)];
+  };
+
+  // Lions Memory Match Logic
+  let memFlipped = [], memMatched = 0;
+  window.startMemoryGame = function() {
+    const grid = document.getElementById("memGrid");
+    grid.innerHTML = "";
+    memFlipped = [];
+    memMatched = 0;
+    document.getElementById("memPairs").textContent = "0";
+
+    const icons = ["❤️", "💖", "🦁", "💿", "📱", "✨"];
+    const deck = [...icons, ...icons].sort(() => Math.random() - 0.5);
+
+    deck.forEach(sym => {
+      const card = document.createElement("div");
+      card.className = "mem-card";
+      card.textContent = "?";
+      card.dataset.sym = sym;
+      card.onclick = () => {
+        if (card.classList.contains("flipped") || memFlipped.length >= 2) return;
+        beep(680);
+        card.classList.add("flipped");
+        card.textContent = sym;
+        memFlipped.push(card);
+
+        if (memFlipped.length === 2) {
+          const [c1, c2] = memFlipped;
+          if (c1.dataset.sym === c2.dataset.sym) {
+            beep(920, 0.09);
+            memMatched++;
+            document.getElementById("memPairs").textContent = memMatched;
+            memFlipped = [];
+            if (memMatched === 6) {
+              updateStats(5, 5, 15);
+              setTimeout(() => alert("🏆 LIONS MEMORY CLEARED! (+5% Ships, +15% Energy)"), 200);
+            }
+          } else {
+            setTimeout(() => {
+              c1.classList.remove("flipped");
+              c1.textContent = "?";
+              c2.classList.remove("flipped");
+              c2.textContent = "?";
+              memFlipped = [];
+            }, 650);
+          }
+        }
+      };
+      grid.appendChild(card);
+    });
+  };
+
+  // 3. Random Hallway Surprise Collectibles (Bonus Energy & Ship Notes)
+  const _p12RenderWorld = renderWorld;
+  renderWorld = function() {
+    _p12RenderWorld();
+    if (isNightMode) stage.classList.add("night-mode");
+
+    if (Math.random() > 0.45) {
+      const isNote = Math.random() > 0.5;
+      const rx = 20 + Math.floor(Math.random() * 60);
+      spawnProp(isNote ? "💌" : "🍒", isNote ? "SECRET NOTE" : "CHERRY SODA", rx, () => walkTo(rx, () => {
+        if (isNote) {
+          updateStats(5, 5, 0);
+          popHearts("💌", rx);
+          dialogueText.textContent = "ELISE found a folded note on the floor: 'Anya × Elise & BluntBarbie forever ❤️💖' (+5% Both Ships!)";
+        } else {
+          updateStats(0, 0, 12);
+          dialogueText.textContent = "ELISE found an ice-cold Cherry Soda! (+12% Energy)";
+        }
+      }));
+    }
+  };
+
+  renderWorld();
+</script>
 </body>
 </html>
+
 
 
 
