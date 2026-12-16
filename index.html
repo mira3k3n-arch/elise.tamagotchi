@@ -595,600 +595,795 @@
       <button class="hw-key red" onclick="togglePhoneOS(false)">EXIT<span>WORLD</span></button>
     </div>
   </div>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ELISE OS 2004 // St. Mark's Lions Edition</title>
-  <style>
-    :root {
-      --burgundy: #7a1020;
-      --gold: #ebd078;
-      --cream: #f7f2eb;
-      --ink: #1f1718;
+  <script>
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function beep(freq = 540, dur = 0.06) {
+      try {
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = "square"; o.frequency.value = freq; g.gain.value = 0.035;
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(); o.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
     }
-    * { box-sizing: border-box; user-select: none; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background:
-        radial-gradient(circle at 20% 20%, #59112c 0%, transparent 45%),
-        radial-gradient(circle at 80% 80%, #2a0c38 0%, transparent 45%),
-        linear-gradient(135deg, #16070d 0%, #2b0b18 50%, #0d0408 100%);
-      font-family: "Trebuchet MS", "Verdana", sans-serif;
-      color: var(--ink);
-      padding: 12px;
-    }
-    .device {
-      width: 100%;
-      max-width: 530px;
-      background: linear-gradient(145deg, #ffffff 0%, #e4e8f0 32%, #bcc4d4 70%, #8f98ab 100%);
-      border: 4px solid #2b2f38;
-      border-radius: 44px;
-      padding: 16px 16px 20px;
-      box-shadow: 0 30px 80px rgba(0,0,0,0.92), 0 0 28px rgba(235,208,120,0.22), inset 0 4px 10px #fff, inset 0 -6px 14px rgba(45,50,62,0.45);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      position: relative;
-    }
-    .antenna {
-      position: absolute;
-      top: -26px;
-      right: 46px;
-      width: 16px;
-      height: 28px;
-      background: linear-gradient(90deg, #434852, #1d2026);
-      border-radius: 8px 8px 0 0;
-    }
-    .top-speaker {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 8px;
-      color: #4a1525;
-      font-size: 0.7rem;
-      font-weight: 900;
-      letter-spacing: 2px;
-      text-shadow: 0 1px 0 #fff;
-    }
-    .grill { width: 52px; height: 5px; background: #353a42; border-radius: 4px; }
-    .led-dot { color: #2ec4b6; text-shadow: 0 0 6px #2ec4b6; animation: blink 1.6s infinite alternate; }
-    @keyframes blink { from { opacity: 0.35; } to { opacity: 1; } }
-    .lcd-bezel {
-      width: 100%;
-      background: linear-gradient(180deg, #2b0711 0%, #120408 100%);
-      padding: 9px;
-      border-radius: 22px;
-      border: 3px solid #d4af37;
-      box-shadow: 0 0 0 2px #5e0b22, inset 0 4px 14px rgba(0,0,0,0.9);
-    }
-    .lcd-screen {
-      height: 460px;
-      background: var(--cream);
-      border-radius: 14px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      position: relative;
-    }
-    .status-bar {
-      background: linear-gradient(180deg, #a61c3c 0%, #690c22 100%);
-      color: var(--gold);
-      padding: 5px 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.62rem;
-      font-weight: bold;
-      border-bottom: 1px solid var(--gold);
-    }
-    .sub-hud {
-      background: linear-gradient(180deg, #361d26 0%, #1c0e13 100%);
-      color: #fff;
-      padding: 5px 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.6rem;
-      gap: 4px;
-    }
-    .room-pills { display: flex; gap: 4px; }
-    .r-pill {
-      background: #3d2c2f;
-      color: var(--gold);
-      border: 1px solid var(--gold);
-      border-radius: 999px;
-      padding: 2px 7px;
-      font-size: 0.58rem;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    .r-pill.active { background: linear-gradient(180deg, #fff0a8 0%, #d9b24c 100%); color: #2b0711; }
-    .chapter-bar {
-      background: #1d3557;
-      color: #fff;
-      padding: 4px 10px;
-      font-size: 0.6rem;
-      font-weight: bold;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1.5px solid var(--gold);
-      cursor: pointer;
-    }
-    .stage { flex: 1; position: relative; cursor: pointer; overflow: hidden; }
-    .stage.hallway {
-      background:
-        repeating-linear-gradient(90deg, rgba(122,16,32,0.12) 0px, rgba(122,16,32,0.12) 46px, rgba(60,10,20,0.22) 46px, rgba(60,10,20,0.22) 49px),
-        linear-gradient(180deg, #f3e9df 0%, #e4d4c3 71%, #c7a98c 71%, #9e7f63 100%);
-    }
-    .stage.gym {
-      background: linear-gradient(180deg, #fdf3e7 0%, #f0d9c0 54%, #8f1d32 54%, #6e1223 72%, #d99b52 72%, #b87932 100%);
-    }
-    .stage.bleachers {
-      background:
-        radial-gradient(circle at 82% 18%, rgba(255,248,214,0.9) 0%, rgba(255,248,214,0.2) 14px, transparent 36px),
-        repeating-linear-gradient(180deg, transparent 0px, transparent 16px, rgba(255,255,255,0.08) 16px, rgba(255,255,255,0.08) 18px),
-        linear-gradient(180deg, #1b1530 0%, #3d2c5e 52%, #524b63 52%, #393447 72%, #4a4554 72%, #2e2a36 100%);
-    }
-    .stage.sleepover {
-      background:
-        radial-gradient(circle at 15% 12%, #ffe680 0%, transparent 8px),
-        radial-gradient(circle at 35% 15%, #ff9ebb 0%, transparent 8px),
-        radial-gradient(circle at 55% 11%, #ffe680 0%, transparent 8px),
-        radial-gradient(circle at 75% 15%, #ff9ebb 0%, transparent 8px),
-        radial-gradient(circle at 90% 12%, #ffe680 0%, transparent 8px),
-        linear-gradient(180deg, #592649 0%, #8c4374 72%, #d98cb3 72%, #b5658e 100%);
-    }
-    .npc {
-      position: absolute;
-      bottom: 18px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      cursor: pointer;
-      z-index: 5;
-      min-width: 58px;
-      transition: transform 0.15s ease;
-    }
-    .npc:hover { transform: scale(1.06); }
-    .npc img {
-      height: 142px;
-      width: auto;
-      object-fit: contain;
-      filter: drop-shadow(0 5px 6px rgba(25,10,15,0.35));
-      animation: floatIdle 2.2s ease-in-out infinite;
-    }
-    @keyframes floatIdle { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
-    .name-tag {
-      background: linear-gradient(180deg, #421220 0%, #1f070e 100%);
-      color: var(--gold);
-      border: 1px solid var(--gold);
-      font-size: 0.56rem;
-      font-weight: bold;
-      padding: 2px 8px;
-      border-radius: 999px;
-      margin-bottom: 2px;
-      white-space: nowrap;
-    }
-    .quest-pin {
-      background: #ffbe0b;
-      color: #1f1718;
-      border: 1.5px solid #1f1718;
-      border-radius: 50%;
-      width: 18px;
-      height: 18px;
-      font-size: 0.7rem;
-      font-weight: 900;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 2px;
-      animation: bouncePin 0.7s infinite alternate;
-    }
-    @keyframes bouncePin { from { transform: translateY(0); } to { transform: translateY(-5px); } }
-    .prop-item {
-      position: absolute;
-      bottom: 168px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      cursor: pointer;
-      z-index: 7;
-      background: rgba(255,255,255,0.85);
-      padding: 3px 7px;
-      border-radius: 10px;
-      border: 1.5px solid var(--ink);
-    }
-    .prop-item:hover { transform: scale(1.08); }
-    .elise-avatar {
-      position: absolute;
-      bottom: 16px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 6;
-      transition: left 0.5s linear;
-      pointer-events: none;
-    }
-    .elise-avatar img {
-      height: 152px;
-      width: auto;
-      object-fit: contain;
-      filter: drop-shadow(0 5px 6px rgba(25,10,15,0.35));
-      animation: bob 1.2s ease-in-out infinite;
-    }
-    .elise-avatar.walking img { animation: walk 0.28s ease-in-out infinite; }
-    .elise-avatar.flipped img { transform: scaleX(-1); }
-    @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
-    @keyframes walk { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-7px) rotate(3deg); } }
-    .heart-pop {
-      position: absolute;
-      font-size: 1.3rem;
-      pointer-events: none;
-      animation: floatHeart 1.1s ease-out forwards;
-      z-index: 20;
-    }
-    @keyframes floatHeart { 0% { opacity: 1; transform: translateY(0) scale(0.8); } 100% { opacity: 0; transform: translateY(-55px) scale(1.3); } }
-    .incoming-call {
-      position: absolute;
-      top: 8px;
-      left: 10px;
-      right: 10px;
-      background: #1d3557;
-      color: #fff;
-      border: 2px solid var(--gold);
-      border-radius: 12px;
-      padding: 7px 10px;
-      display: none;
-      justify-content: space-between;
-      align-items: center;
-      z-index: 25;
-      box-shadow: 0 6px 16px rgba(0,0,0,0.45);
-    }
-    .incoming-call.ringing { display: flex; }
-    .dialogue-strip {
-      background: linear-gradient(180deg, #ffffff 0%, #fff5f8 100%);
-      border-top: 2px solid var(--burgundy);
-      padding: 8px 10px;
-      font-size: 0.69rem;
-      font-weight: bold;
-      min-height: 82px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 6px;
-      color: #291319;
-    }
-    .choice-bar { display: flex; gap: 5px; flex-wrap: wrap; }
-    .phone-os {
-      position: absolute;
-      inset: 25px 0 0 0;
-      background: #e9eff5;
-      z-index: 30;
-      display: none;
-      flex-direction: column;
-    }
-    .phone-os.open { display: flex; }
-    .os-topbar {
-      background: #1d3557;
-      color: #fff;
-      padding: 5px 9px;
-      font-size: 0.66rem;
-      font-weight: bold;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .os-btn-sm {
-      background: var(--gold);
-      color: var(--ink);
-      border: none;
-      border-radius: 6px;
-      padding: 3px 7px;
-      font-size: 0.6rem;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    .app-grid {
-      flex: 1;
-      padding: 10px;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      align-content: center;
-      background: radial-gradient(circle at 50% 0%, #ffffff 0%, #dcebff 55%, #b8d4f5 100%);
-    }
-    .app-icon {
-      background: linear-gradient(180deg, #ffffff 0%, #eef5ff 60%, #d4e4fa 100%);
-      border: 2px solid #3a5a8c;
-      border-radius: 16px;
-      padding: 7px 4px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-      cursor: pointer;
-      box-shadow: 0 3px 0 #3a5a8c, inset 0 2px 3px #ffffff;
-      text-align: center;
-    }
-    .app-icon:active { transform: translateY(2px); box-shadow: none; }
-    .app-icon span.em { font-size: 1.4rem; }
-    .app-icon span.lbl { font-size: 0.56rem; font-weight: bold; color: #1d3557; }
-    .inner-app {
-      position: absolute;
-      inset: 0;
-      background: #f8fafc;
-      display: none;
-      flex-direction: column;
-      z-index: 35;
-    }
-    .inner-app.open { display: flex; }
-    .contact-bar { display: flex; background: #23181a; padding: 4px; gap: 3px; overflow-x: auto; }
-    .c-tab { background: #3d2c2f; color: #fff; border: none; border-radius: 4px; padding: 4px 6px; font-size: 0.58rem; font-weight: bold; cursor: pointer; white-space: nowrap; }
-    .c-tab.active { background: var(--gold); color: var(--ink); }
-    .chat-box { flex: 1; padding: 8px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; font-size: 0.67rem; background: #e6ecf2; }
-    .msg-bubble { max-width: 85%; padding: 6px 9px; border-radius: 12px; font-weight: bold; line-height: 1.3; }
-    .msg-bubble.in { background: #fff; align-self: flex-start; border: 1.5px solid #c2cfe0; }
-    .msg-bubble.out { background: linear-gradient(180deg, #a61c3c 0%, #6e0d24 100%); color: #fff; align-self: flex-end; border: 1px solid var(--gold); }
-    .composer { background: #d5dde6; padding: 6px; border-top: 1px solid #aab6c4; display: flex; flex-direction: column; gap: 5px; }
-    .cat-row, .opt-row { display: flex; gap: 4px; overflow-x: auto; }
-    .cat-row button { background: #23181a; color: var(--gold); border: none; border-radius: 4px; font-size: 0.58rem; padding: 3px 6px; white-space: nowrap; cursor: pointer; }
-    .opt-row button { background: #fff; color: var(--ink); border: 1px solid var(--ink); border-radius: 5px; font-size: 0.6rem; padding: 4px 6px; white-space: nowrap; cursor: pointer; font-weight: bold; }
-    .type-row { display: flex; gap: 4px; }
-    .type-row input { flex: 1; padding: 5px 7px; border: 1.5px solid var(--ink); border-radius: 6px; font-size: 0.68rem; user-select: text; }
-    .type-row button { background: var(--burgundy); color: #fff; border: none; border-radius: 6px; padding: 0 10px; font-weight: bold; cursor: pointer; }
-    .game-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 8px; background: #fff; }
-    .jacket-canvas {
-      width: 245px; height: 235px;
-      background: radial-gradient(circle, #a81c30 0%, #630b18 100%);
-      border: 3px solid var(--ink); border-radius: 26px 26px 14px 14px;
-      position: relative; cursor: crosshair; overflow: hidden;
-      display: flex; align-items: center; justify-content: center;
-      color: rgba(255,255,255,0.22); font-weight: 900; font-size: 1.3rem; letter-spacing: 3px;
-    }
-    .gem-sticker { position: absolute; font-size: 1.3rem; transform: translate(-50%, -50%); pointer-events: none; }
-    .hinge {
-      width: 94%; height: 12px;
-      background: linear-gradient(180deg, #8e96a6 0%, #2a2e36 45%, #d5dce8 55%, #5c6370 100%);
-      border-radius: 6px; margin: 9px 0;
-    }
-    .hw-controls { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; padding: 0 6px; }
-    .hw-key {
-      background: linear-gradient(180deg, #ffffff 0%, #e4e9f2 50%, #c1c9d6 100%);
-      border: 2px solid #484f5c; border-radius: 16px; padding: 7px 4px;
-      font-size: 0.7rem; font-weight: bold; color: #1f242b; cursor: pointer;
-      box-shadow: 0 3px 0 #383e4a, inset 0 1px 2px #ffffff;
-      display: flex; flex-direction: column; align-items: center; line-height: 1.1;
-    }
-    .hw-key span { font-size: 0.48rem; opacity: 0.7; }
-    .hw-key:active { transform: translateY(2px); box-shadow: none; }
-    .hw-key.phone-open { background: linear-gradient(180deg, #b51c40 0%, #690b21 100%); color: #ffe89e; border-color: #360410; }
-    .hw-key.green { background: linear-gradient(180deg, #38b000 0%, #1f6e00 100%); color: #fff; border-color: #103b00; }
-    .hw-key.red { background: linear-gradient(180deg, #e5383b 0%, #9e1114 100%); color: #fff; border-color: #4f0507; }
-  </style>
-</head>
-<body>
-  <div class="device">
-    <div class="antenna"></div>
-    <div class="top-speaker">
-      <span>✦ LIONS</span>
-      <div class="grill"></div>
-      <span>2004 <span class="led-dot">●</span></span>
-    </div>
 
-    <div class="lcd-bezel">
-      <div class="lcd-screen">
-        <div class="status-bar">
-          <span>❤️ ANYA×ELISE: <b id="anyaStat">74</b>%</span>
-          <span>💖 BLUNTBARBIE: <b id="bbStat">76</b>%</span>
-          <span>⚡ <b id="energyStat">85</b>%</span>
-        </div>
+    const ELISE_POSES = ["elise_tracksuit.png", "elise_annoyed.png", "elise_silly.png"];
+    const OUTFITS = {
+      elise: { uniform: ELISE_POSES, regular: "elise_regular.png", comp: "elise_comp.png" },
+      anya: { uniform: "anya.png", regular: "anya_elise.png", comp: "anya_comp.png" },
+      lisbeth: { uniform: "lisbeth.png", regular: "lisbeth_regular.png", comp: "lisbeth_comp.png" },
+      katie: { uniform: "katie.png", regular: "bluntbarbie_regular.png", comp: "katie_comp.png" },
+      claire: { uniform: "claire.png", regular: "bluntbarbie_regular.png", comp: "claire_comp.png" },
+      twins: { uniform: "twins.png", regular: "twins_regular.png", comp: "twins_comp.png" },
+      coach: { uniform: "coach.png", regular: "coach.png", comp: "coach.png" },
+      tyler: { uniform: "tyler.png", regular: "tyler.png", comp: "tyler.png" },
+      steven: { uniform: "steven.png", regular: "steven.png", comp: "steven.png" }
+    };
 
-        <div class="sub-hud">
-          <div class="room-pills">
-            <button class="r-pill active" onclick="setRoom('hallway', this)">HALL</button>
-            <button class="r-pill" onclick="setRoom('gym', this)">GYM</button>
-            <button class="r-pill" onclick="setRoom('bleachers', this)">BLEACHERS</button>
-            <button class="r-pill" onclick="setRoom('sleepover', this)">SLEEPOVER</button>
-          </div>
-          <div style="display:flex;gap:6px;">
-            <span style="color:var(--gold);cursor:pointer;" onclick="cycleEliseLook()">👗 POSE</span>
-            <span id="wardrobeBtn" style="color:var(--gold);cursor:pointer;" onclick="cycleWardrobe()">✨ UNIFORM</span>
-            <span style="color:var(--gold);cursor:pointer;" onclick="resetAllData()">🔄 RESET</span>
-          </div>
-        </div>
+    let state = {
+      anya: 74, bb: 76, energy: 85,
+      chIdx: 0, chStep: 0,
+      bbOut: false, aeOut: false,
+      choicesMade: {}, oneTimeUsed: {},
+      trust: { anya: 80, lisbeth: 25, katie: 80, claire: 80, twins: 75, coach: 70, tyler: 60, steven: 45 }
+    };
 
-        <div class="chapter-bar" id="chapterBanner" onclick="openDirectApp('chapters')">
-          <span>📖 CH 1: The Dropped Bracelet Note</span>
-          <span>👉 HALL -> Tap ANYA</span>
-        </div>
+    let lookIdx = 0, squadMode = "uniform", room = "hallway", eliseX = 50, walkTimer = null, activeTurnIdx = 0;
+    const stage = document.getElementById("stage");
+    const entities = document.getElementById("stageEntities");
+    const eliseAvatar = document.getElementById("eliseAvatar");
+    const eliseSprite = document.getElementById("eliseSprite");
+    const dialogueText = document.getElementById("dialogueText");
+    const choiceBar = document.getElementById("choiceBar");
 
-        <div class="stage hallway" id="stage" onclick="walkOnTap(event)">
-          <div class="incoming-call" id="incomingCall" onclick="event.stopPropagation()">
-            <span id="callerLabel" style="font-size:0.68rem;font-weight:bold;">📞 RINGING: ANYA</span>
-            <div style="display:flex;gap:5px;">
-              <button class="os-btn-sm" style="background:#2b9348;color:#fff;" onclick="answerIncomingCall()">ANSWER</button>
-              <button class="os-btn-sm" style="background:#c92a2a;color:#fff;" onclick="ignoreIncomingCall()">IGNORE</button>
-            </div>
-          </div>
-          <div id="stageEntities"></div>
-          <div class="elise-avatar" id="eliseAvatar">
-            <img id="eliseSprite" src="elise_tracksuit.png" alt="Elise" />
-          </div>
-        </div>
+    const CHAPTERS = [
+      {
+        title: "CH 1: The Dropped Bracelet Note",
+        steps: [
+          {
+            room: "hallway", target: "ANYA", hint: "HALL -> Tap ANYA",
+            btn: "Notice Anya panicking near Steven 👀",
+            turns: [{
+              text: "ANYA (Whispering): 'Elise, a folded note fell out of my locker right by Steven's shoe! How do we handle this?!'",
+              options: [
+                { id: "trick_steven", label: "Trick Steven away smoothly 🙄", title: "CH 1: Dropped Note", effect: "Steven trusts Elise, but Lisbeth noticed.", reply: "ELISE: 'Hey Steven, Coach Miller was looking for you by the gym.' STEVEN: 'Thanks!' *Walks off*", tr: ["steven", 10], aD: 5 },
+                { id: "drop_books", label: "Drop books over it loudly 📚", title: "CH 1: Dropped Note", effect: "Steven is suspicious, but Lisbeth missed it.", reply: "ELISE slams her binder over the note! STEVEN: 'Whoa, you okay?' ELISE: 'All good!'", tr: ["steven", -8], aD: 6 }
+              ]
+            }],
+            msg: "Steven is gone—quickly tap ANYA'S LOCKER to pocket the note!", aD: 3
+          },
+          {
+            room: "hallway", target: "LOCKER", hint: "HALL -> Tap ANYA'S LOCKER",
+            btn: "Swipe the folded note off the floor 💌",
+            msg: "Note secured! Meet ANYA behind the BLEACHERS where nobody can eavesdrop.", aD: 5, heart: "💌"
+          },
+          {
+            room: "bleachers", target: "ANYA", hint: "BLEACHERS -> Tap ANYA",
+            btn: "Hand Anya the note & talk ❤️",
+            turns: [{
+              text: () => (state.choicesMade.ch1 && state.choicesMade.ch1.id === "trick_steven")
+                ? "ANYA: 'That was smooth, though I saw Lisbeth watching us from the corner...'"
+                : "ANYA: 'Steven looked weirdly confused, but at least nobody saw the note...'",
+              options: [
+                { id: "promise_careful", label: "Promise to be extra careful ❤️", title: "CH 1: Promise to Anya", effect: "Anya feels safe and trusts Elise.", reply: "ANYA smiles softly: 'Thank you for always protecting us, co-captain ❤️'", aD: 9, tr: ["anya", 8] },
+                { id: "tease_fearless", label: "Tell her St. Mark's can't scare us 🔥", title: "CH 1: Promise to Anya", effect: "Anya admires Elise's boldness.", reply: "ANYA blushes: 'How are you always so fearless, Elise? ❤️'", aD: 10, tr: ["anya", 6] }
+              ]
+            }],
+            msg: "✅ CH 1 COMPLETE! Check 🦋 CHOICES on your phone to see your locked-in decisions!", heart: "❤️"
+          }
+        ]
+      },
+      {
+        title: "CH 2: Rumors After Halloween",
+        steps: [
+          {
+            room: "bleachers", target: "TYLER", hint: "BLEACHERS -> Tap TYLER",
+            btn: "Handle Tyler's Halloween gossip 👀",
+            turns: [{
+              text: "TYLER: 'Yo Elise, everyone's whispering that Katie & Claire hooked up at Grace's Halloween party. What's the real story?'",
+              options: [
+                { id: "bluff_dare", label: "Call it fake & shut him down 🙄", title: "CH 2: Tyler's Gossip", effect: "Tyler drops the rumor completely.", reply: "ELISE: 'People make up garbage when they're bored, Tyler. Drop it.'", tr: ["tyler", 5], bbD: 8 },
+                { id: "redirect_lisbeth", label: "Blame Lisbeth for starting lies 🐍", title: "CH 2: Tyler's Gossip", effect: "Tyler spreads rumors against Lisbeth instead.", reply: "ELISE: 'Sounds like Lisbeth trying to stir drama before Regionals.'", tr: ["lisbeth", -12], bbD: 7 }
+              ]
+            }],
+            msg: "Go to the GYM and check on CLAIRE!"
+          },
+          {
+            room: "gym", target: "CLAIRE", hint: "GYM -> Tap CLAIRE",
+            btn: "Talk to Claire about the rumors 💖",
+            turns: [{
+              text: () => (state.choicesMade.ch2 && state.choicesMade.ch2.id === "redirect_lisbeth")
+                ? "CLAIRE: 'Everyone's talking about Lisbeth being shady instead of me and Katie! Did you do that?! 💖'"
+                : "CLAIRE: 'Tyler stopped asking questions at lunch... thank god 💖'",
+              options: [
+                { id: "keep_secret_tight", label: "Tell her to stay lowkey for now 💖", title: "CH 2: Advice to Claire", effect: "Claire plays it safe privately.", reply: "CLAIRE nods: 'You're right. Just Katie, me, and you knowing is safer 💖'", bbD: 10 },
+                { id: "encourage_bold", label: "Tell her she shouldn't be ashamed 💖", title: "CH 2: Advice to Claire", effect: "Claire gains confidence to come out.", reply: "CLAIRE smiles warmly: 'Hearing you say that makes me feel way braver, Elise 💖'", bbD: 12 }
+              ]
+            }],
+            msg: "✅ CH 2 COMPLETE!", heart: "💖"
+          }
+        ]
+      },
+      {
+        title: "CH 3: Lisbeth's Locker Room Snooping",
+        steps: [
+          {
+            room: "gym", target: "TWINS", hint: "GYM -> Tap TWINS",
+            btn: "Hear what Britney & Bailey spotted 👯‍♀️",
+            msg: "TWINS: 'Co-captain! We caught Lisbeth snooping through Anya's gym bag!' Go confront LISBETH in the HALLWAY!", tr: ["twins", 10]
+          },
+          {
+            room: "hallway", target: "LISBETH", hint: "HALL -> Tap LISBETH",
+            btn: "Confront Lisbeth about snooping 🐍",
+            turns: [{
+              text: "LISBETH (Smirking): 'Funny how protective you are over Anya's bag, Elise. What are you two hiding?'",
+              options: [
+                { id: "threaten_bench", label: "Threaten to bench her for Regionals 🔥", title: "CH 3: Confronting Lisbeth", effect: "Lisbeth backs off out of fear.", reply: "ELISE: 'Touch her stuff again and you're off the mat Friday.' LISBETH glares and steps back.", tr: ["lisbeth", -15], aD: 8 },
+                { id: "outsmart_cold", label: "Laugh it off & make her look crazy 😂", title: "CH 3: Confronting Lisbeth", effect: "Lisbeth looks paranoid in front of everyone.", reply: "ELISE: 'It's a spare scrunchie, Lisbeth. Get a hobby.' Students laugh as Lisbeth turns red.", tr: ["lisbeth", -10], aD: 10 }
+              ]
+            }],
+            msg: "✅ CH 3 COMPLETE!"
+          }
+        ]
+      },
+      {
+        title: "CH 4: The 'Just Best Friends' Study Cover",
+        steps: [
+          {
+            room: "hallway", target: "STEVEN", hint: "HALL -> Tap STEVEN",
+            btn: "Handle Steven's Friday dinner plans 🙄",
+            turns: [{
+              text: () => (state.choicesMade.ch1 && state.choicesMade.ch1.id === "trick_steven")
+                ? "STEVEN: 'Hey Elise! Since you always help me out, tell Anya I booked dinner for us tonight.'"
+                : "STEVEN (Suspicious): 'Why is Anya always too busy for me whenever you're around, Elise?'",
+              options: [
+                { id: "study_alibi", label: "Use Katie & Claire's study group alibi 📚", title: "CH 4: Blocking Steven", effect: "Steven accepts the Lions study excuse.", reply: "ELISE: 'Coach made all four of us review Regionals tapes tonight.' STEVEN sighs: 'Fine.'", aD: 8 },
+                { id: "tell_him_chill", label: "Tell him to give Anya space 🙄", title: "CH 4: Blocking Steven", effect: "Steven gets annoyed, widening the rift with Anya.", reply: "ELISE: 'She's captain, Steven, she's stressed. Back off a little.' STEVEN frowns and leaves.", tr: ["steven", -12], aD: 9 }
+              ]
+            }],
+            msg: "Go to the GYM and confirm the plan with KATIE!"
+          },
+          {
+            room: "gym", target: "KATIE", hint: "GYM -> Tap KATIE",
+            btn: "Lock in the four-way alibi with Katie 💖",
+            msg: "✅ CH 4 COMPLETE! KATIE: 'Anya gets you, and I get Claire—best alibi of 2004 💖'", aD: 8, bbD: 10, heart: "💖"
+          }
+        ]
+      },
+      {
+        title: "CH 5: Sabotaged Regionals Jackets",
+        steps: [
+          {
+            room: "gym", target: "COACH", hint: "GYM -> Tap COACH MILLER",
+            btn: "Inspect the sabotaged Lions warmups 😱",
+            msg: "COACH MILLER: 'Someone ripped the rhinestones off our red Lions warmups! Fix them in ✨ BEDAZZLER on your phone!'", tr: ["coach", 6]
+          },
+          {
+            room: "phone", target: "BEDAZZLER", hint: "PHONE -> ✨ BEDAZZLER (Add 5+ gems & Show Anya)",
+            btn: "Open Bedazzler Studio ✨",
+            msg: "✅ CH 5 COMPLETE! The red Lions warmups shine brighter than ever! ✨", aD: 8, bbD: 8, heart: "✨"
+          }
+        ]
+      },
+      {
+        title: "CH 6: Sleepover Truth-or-Dare Panic",
+        steps: [
+          {
+            room: "sleepover", target: "CLAIRE", hint: "SLEEPOVER -> Tap CLAIRE",
+            btn: "Talk to Claire before Truth or Dare starts 🍾",
+            turns: [{
+              text: "CLAIRE (Whispering): 'Britney & Bailey want to spin the bottle! What if it lands on me or Katie?!'",
+              options: [
+                { id: "shield_bb", label: "Take the heat & shield BluntBarbie 🛡️", title: "CH 6: Truth or Dare", effect: "Claire & Katie stay safely hidden.", reply: "ELISE: 'Leave it to me—I'll hijack the dares.' CLAIRE: 'Thank you so much 💖'", bbD: 10 },
+                { id: "nudge_bb", label: "Tease that she wants it to land on Katie 😜", title: "CH 6: Truth or Dare", effect: "Claire blushes bright red and starts thinking about confessing.", reply: "CLAIRE covers her face: 'ELISE!! Stop being right!! 😳💖'", bbD: 12 }
+              ]
+            }],
+            msg: "Open 📱 PHONE -> 🍾 TRUTH/DARE and spin the bottle!"
+          },
+          {
+            room: "phone", target: "TOD", hint: "PHONE -> 🍾 TRUTH/DARE (Spin the bottle!)",
+            btn: "Play Truth or Dare 🍾",
+            msg: "✅ CH 6 COMPLETE! Sleepover crisis averted! 🍾", bbD: 10, heart: "🍾"
+          }
+        ]
+      },
+      {
+        title: "CH 7: 'Confide in Me' Center Showdown",
+        steps: [
+          {
+            room: "gym", target: "LISBETH", hint: "GYM -> Tap LISBETH",
+            btn: "Accept Lisbeth's choreo challenge 💃",
+            msg: "LISBETH: 'Let's see who actually hits every count of Confide in Me!' Open 📱 PHONE -> 💃 LIONS BEAT (Score 6+ Hits)!"
+          },
+          {
+            room: "phone", target: "BEAT", hint: "PHONE -> 💃 LIONS BEAT (Score 6+ Hits!)",
+            btn: "Play Lions Beat 💃",
+            msg: "✅ CH 7 COMPLETE! Coach Miller locks Elise & Anya in as center leads! 🏆", aD: 10, bbD: 6, heart: "🏆"
+          }
+        ]
+      },
+      {
+        title: "CH 8: BluntBarbie Comes Out to Elise & Anya",
+        steps: [
+          {
+            room: "sleepover", target: "KATIE", hint: "SLEEPOVER -> Tap KATIE",
+            btn: "Notice Katie & Claire holding hands 💖",
+            turns: [{
+              text: () => (state.choicesMade.ch2 && state.choicesMade.ch2.id === "encourage_bold")
+                ? "KATIE: 'Claire told me what you said in the gym... we're done pretending around you and Anya. We're together 💖'"
+                : "KATIE: 'We trust you and Anya more than anyone at St. Mark's... Claire and I are officially together 💖'",
+              options: [
+                { id: "celebrate_bb", label: "Hype them up & welcome them ❤️💖", title: "CH 8: BluntBarbie Comes Out", effect: "Katie & Claire feel completely supported.", reply: "ELISE: 'About time!! You two are made for each other.' Claire beams and hugs Elise & Anya 💖", bbD: 20, aD: 10 }
+              ]
+            }],
+            msg: "💖 COMING OUT #1 COMPLETE! BluntBarbie is out to the inner circle! 💖✨", heart: "💖", unlockBB: true
+          }
+        ]
+      },
+      {
+        title: "CH 9: Anya Ends It with Steven",
+        steps: [
+          {
+            room: "bleachers", target: "ANYA", hint: "BLEACHERS -> Tap ANYA",
+            btn: "Talk to Anya after BluntBarbie's confession ❤️",
+            turns: [{
+              text: () => (state.choicesMade.ch1 && state.choicesMade.ch1.id === "tease_fearless")
+                ? "ANYA: 'You told me St. Mark's couldn't scare us—and seeing Katie & Claire be brave proved you right. I'm breaking up with Steven right now.'"
+                : "ANYA: 'I can't keep lying to Steven anymore, Elise. Come with me to the hallway while I end it.'",
+              options: [
+                { id: "stand_beside_her", label: "Walk into the hallway right beside her ❤️", title: "CH 9: Standing with Anya", effect: "Anya feels unstoppable with Elise beside her.", reply: "ELISE: 'Right behind you, captain. Always.'", aD: 12 }
+              ]
+            }],
+            msg: "Go to the HALLWAY and tap STEVEN!"
+          },
+          {
+            room: "hallway", target: "STEVEN", hint: "HALL -> Tap STEVEN",
+            btn: "Back Anya up while she breaks up with Steven 🔥",
+            msg: "✅ CH 9 COMPLETE! ANYA: 'It's over, Steven. My heart isn't with you.' Steven walks away stunned as the hallway starts whispering!", aD: 15, heart: "🔥"
+          }
+        ]
+      },
+      {
+        title: "CH 10: Out & Proud Finale at St. Mark's",
+        steps: [
+          {
+            room: "hallway", target: "LISBETH", hint: "HALL -> Tap LISBETH",
+            btn: "Face Lisbeth's hallway confrontation 🐍",
+            turns: [{
+              text: "LISBETH: 'Dumping Steven right before Regionals? Everyone knows why you're really obsessed with Elise, Anya.'",
+              options: [
+                { id: "rebel_clapback", label: "Own it publicly: 'Yeah, and?' 🔥", title: "CH 10: Final Clapback", effect: "Unlocks the Fearless Rebel Finale!", reply: "ELISE smirks: 'Say whatever you want, Lisbeth. We're done hiding.' Lisbeth is left speechless.", tr: ["lisbeth", -15] },
+                { id: "captain_dignity", label: "Tell her to worry about her own routine 🦁", title: "CH 10: Final Clapback", effect: "Unlocks the Undefeated Co-Captains Finale!", reply: "ELISE: 'Focus on Friday's counts, Lisbeth. Our personal lives aren't your business.'", tr: ["lisbeth", -10] }
+              ]
+            }],
+            msg: "Now tap ANYA right next to you for your custom ending!"
+          },
+          {
+            room: "hallway", target: "ANYA", hint: "HALL -> Tap ANYA (Grand Finale!)",
+            btn: "Seal your story with Anya ❤️",
+            turns: [{
+              text: () => (state.choicesMade.ch10 && state.choicesMade.ch10.id === "rebel_clapback")
+                ? "👑 FEARLESS REBEL ENDING: Right in the middle of St. Mark's hallway, Anya breaks her 'no kissing on the mouth' rule, kisses Elise in front of everyone, and walks off hand-in-hand! ❤️🔥"
+                : "👑 UNDEFEATED CO-CAPTAINS ENDING: Anya smiles proudly, interlaces her fingers with Elise's in front of the whole Lions squad, and leads the team to Regionals glory! ❤️💖🏆",
+              options: [
+                { id: "finale_done", label: "Celebrate Co-Captains Forever 👑", title: "CH 10: Grand Finale Achieved", effect: "Completed St. Mark's 2004 with permanent choices!", reply: "ALL 10 CHAPTERS COMPLETE! Check 🦋 CHOICES on your flip-phone to review your playthrough!", aD: 25, bbD: 20 }
+              ]
+            }],
+            msg: "👑 ALL 10 CHAPTERS COMPLETE! ❤️💖🏆", heart: "👑", unlockAE: true
+          }
+        ]
+      }
+    ];
 
-        <div class="dialogue-strip">
-          <div id="dialogueText">Follow the blue Chapter Bar at the top—characters with a [!] pin have your current story step!</div>
-          <div class="choice-bar" id="choiceBar"></div>
-        </div>
+    const ONE_TIME_DECISIONS = {
+      anya: { id: "ot_anya_mixtape", btn: "🎁 [1-TIME] Slip Anya a secret burned love CD", title: "Secret Mixtape Gift", picked: "Burned a secret CD with 'Confide in Me'", effect: "Anya keeps it hidden in her CD player (+12% Anya×Elise)", reply: "ANYA blushes and hides the CD inside her jacket: 'I'm listening to this tonight ❤️'", aD: 12, heart: "💿" },
+      katie: { id: "ot_katie_hoodie", btn: "🎁 [1-TIME] Dare Katie to lend Claire her Lions hoodie", title: "Lions Hoodie Dare", picked: "Dared Katie to give Claire her oversized hoodie", effect: "Claire wears Katie's hoodie around school (+12% BluntBarbie)", reply: "KATIE rolls her eyes smiling: 'Fine, she was complaining about being cold anyway 🙄💖'", bbD: 12, heart: "💖" },
+      twins: { id: "ot_twins_pact", btn: "🤝 [1-TIME] Make a permanent Twin Alibi Pact", title: "Twin Alibi Pact", picked: "Swore Britney & Bailey to cover for Elise & Anya", effect: "Twins always distract Coach or Father Franklin (+15% Trust)", reply: "BRITNEY & BAILEY: 'Twin honor!! Nobody gets past us, co-captain 👯‍♀️🦁'", tr: ["twins", 15], aD: 5, heart: "👯‍♀️" },
+      steven: { id: "ot_steven_reality", btn: "⚡ [1-TIME] Tell Steven Anya hates his soccer games", title: "Reality Check for Steven", picked: "Told Steven Anya is bored at his weekend games", effect: "Steven stops inviting Anya (+8% Anya×Elise, -15% Trust)", reply: "STEVEN blinks in shock: 'Wait... she actually said that?!'", tr: ["steven", -15], aD: 8 }
+    };
 
-        <div class="phone-os" id="phoneOS">
-          <div class="os-topbar">
-            <span>📱 FLIP-PHONE OS // ST. MARK'S '04</span>
-            <button class="os-btn-sm" onclick="togglePhoneOS(false)">BACK TO WORLD ✕</button>
-          </div>
+    function getActiveStep() {
+      if (state.chIdx >= CHAPTERS.length) return null;
+      return { ch: CHAPTERS[state.chIdx], step: CHAPTERS[state.chIdx].steps[state.chStep] };
+    }
 
-          <div class="app-grid">
-            <div class="app-icon" onclick="openInnerApp('sms')"><span class="em">💬</span><span class="lbl">TEXTS</span></div>
-            <div class="app-icon" onclick="openInnerApp('chapters')"><span class="em">📖</span><span class="lbl">CHAPTERS</span></div>
-            <div class="app-icon" onclick="openInnerApp('butterfly')"><span class="em">🦋</span><span class="lbl">CHOICES</span></div>
-            <div class="app-icon" onclick="openInnerApp('beat')"><span class="em">💃</span><span class="lbl">LIONS BEAT</span></div>
-            <div class="app-icon" onclick="openInnerApp('bedazzle')"><span class="em">✨</span><span class="lbl">BEDAZZLER</span></div>
-            <div class="app-icon" onclick="openInnerApp('gossip')"><span class="em">🔥</span><span class="lbl">RUMOR BOARD</span></div>
-            <div class="app-icon" onclick="openInnerApp('tod')"><span class="em">🍾</span><span class="lbl">TRUTH/DARE</span></div>
-            <div class="app-icon" onclick="openInnerApp('cam')"><span class="em">📸</span><span class="lbl">SELFIE CAM</span></div>
-            <div class="app-icon" onclick="triggerRandomCall()"><span class="em">📞</span><span class="lbl">SPEED DIAL</span></div>
-          </div>
+    function updateHUD() {
+      document.getElementById("anyaStat").textContent = state.anya;
+      document.getElementById("bbStat").textContent = state.bb;
+      document.getElementById("energyStat").textContent = state.energy;
+      const banner = document.getElementById("chapterBanner");
+      const active = getActiveStep();
+      if (active) {
+        banner.innerHTML = `<span>📖 <b>${active.ch.title}</b> (${state.chStep + 1}/${active.ch.steps.length})</span><span>👉 ${active.step.hint}</span>`;
+      } else {
+        banner.innerHTML = `<span>👑 <b>ALL 10 CHAPTERS COMPLETE!</b></span><span>Out & Proud Lions Co-Captains ❤️💖</span>`;
+      }
+      saveGame();
+    }
 
-          <div class="inner-app" id="inner-sms">
-            <div class="os-topbar" style="background:var(--burgundy);">
-              <span>💬 ST. MARK'S SMS</span>
-              <button class="os-btn-sm" onclick="closeInnerApp()">APPS</button>
-            </div>
-            <div class="contact-bar" id="contactBar"></div>
-            <div class="chat-box" id="chatBox"></div>
-            <div class="composer">
-              <div class="cat-row" id="catRow"></div>
-              <div class="opt-row" id="optRow"></div>
-              <div class="type-row">
-                <input type="text" id="customSms" placeholder="Type any custom text..." onkeydown="if(event.key==='Enter') sendCustomSms()" />
-                <button onclick="sendCustomSms()">SEND</button>
-              </div>
-            </div>
-          </div>
+    function addStats(a = 0, bb = 0, e = 0) {
+      state.anya = Math.max(0, Math.min(100, state.anya + a));
+      state.bb = Math.max(0, Math.min(100, state.bb + bb));
+      state.energy = Math.max(0, Math.min(100, state.energy + e));
+      updateHUD();
+    }
 
-          <div class="inner-app" id="inner-chapters">
-            <div class="os-topbar" style="background:var(--burgundy);">
-              <span>📖 STORY CHAPTERS (1 → 10)</span>
-              <button class="os-btn-sm" onclick="closeInnerApp()">APPS</button>
-            </div>
-            <div class="chat-box" id="chaptersList" style="background:#f7f2eb;gap:7px;"></div>
-          </div>
+    function popHearts(em = "❤️", x = 50) {
+      for (let i = 0; i < 5; i++) {
+        const h = document.createElement("div");
+        h.className = "heart-pop"; h.textContent = em;
+        h.style.left = (x + (Math.random() * 18 - 9)) + "%";
+        h.style.bottom = (100 + Math.random() * 45) + "px";
+        stage.appendChild(h);
+        setTimeout(() => h.remove(), 1100);
+      }
+    }
 
-          <div class="inner-app" id="inner-butterfly">
-            <div class="os-topbar" style="background:var(--burgundy);">
-              <span>🦋 PERMANENT ONE-TIME CHOICES</span>
-              <button class="os-btn-sm" onclick="closeInnerApp()">APPS</button>
-            </div>
-            <div class="chat-box" id="butterflyList" style="background:#f7f2eb;gap:7px;"></div>
-          </div>
+    function setLook(i) {
+      lookIdx = i;
+      if (squadMode === "uniform") {
+        eliseSprite.src = ELISE_POSES[lookIdx];
+        document.getElementById("selfieImg").src = ELISE_POSES[lookIdx];
+      }
+    }
 
-          <div class="inner-app" id="inner-call">
-            <div class="os-topbar" style="background:#1b4332;">
-              <span id="liveCallTitle">📞 ON CALL</span>
-              <button class="os-btn-sm" style="background:#c92a2a;color:#fff;" onclick="endLiveCall()">HANG UP</button>
-            </div>
-            <div class="game-wrap" style="justify-content:space-between;background:#eef5fc;padding:10px;">
-              <img id="callImg" src="anya.png" style="height:105px;object-fit:contain;border:2px solid #1d3557;border-radius:14px;background:#fff;padding:4px;" />
-              <div id="callBubble" style="width:100%;background:#fff;border:1.5px solid #1d3557;border-radius:10px;padding:8px;font-size:0.68rem;font-weight:bold;min-height:68px;display:flex;align-items:center;justify-content:center;text-align:center;"></div>
-              <div id="callOpts" style="width:100%;display:flex;flex-direction:column;gap:5px;"></div>
-            </div>
-          </div>
+    function cycleEliseLook() {
+      beep(660);
+      if (squadMode !== "uniform") { squadMode = "uniform"; document.getElementById("wardrobeBtn").textContent = "✨ UNIFORM"; renderWorld(); }
+      setLook((lookIdx + 1) % ELISE_POSES.length);
+    }
 
-          <div class="inner-app" id="inner-beat">
-            <div class="os-topbar" style="background:var(--burgundy);">
-              <span>💃 "CONFIDE IN ME" // HITS: <b id="beatHits">0</b></span>
-              <button class="os-btn-sm" onclick="closeInnerApp()">EXIT</button>
-            </div>
-            <div class="game-wrap">
-              <div id="beatBox" style="width:100%;height:285px;border:2px solid #1d3557;border-radius:8px;position:relative;overflow:hidden;background:#eef5fc;">
-                <div style="position:absolute;bottom:10px;left:0;right:0;height:30px;background:rgba(122,16,32,0.18);border-top:2px solid #7a1020;border-bottom:2px solid #7a1020;display:flex;justify-content:space-around;align-items:center;font-weight:bold;">
-                  <span>◀</span><span>▲</span><span>▼</span><span>▶</span>
-                </div>
-              </div>
-              <div style="display:flex;gap:6px;width:100%;">
-                <button class="hw-key" style="flex:1;" onclick="pressBeat(0)">◀</button>
-                <button class="hw-key" style="flex:1;" onclick="pressBeat(1)">▲</button>
-                <button class="hw-key" style="flex:1;" onclick="pressBeat(2)">▼</button>
-                <button class="hw-key" style="flex:1;" onclick="pressBeat(3)">▶</button>
-              </div>
-            </div>
-          </div>
+    function cycleWardrobe() {
+      beep(740);
+      const list = ["uniform", "regular", "comp"];
+      squadMode = list[(list.indexOf(squadMode) + 1) % list.length];
+      document.getElementById("wardrobeBtn").textContent = "✨ " + squadMode.toUpperCase();
+      eliseSprite.src = squadMode === "uniform" ? ELISE_POSES[lookIdx] : OUTFITS.elise[squadMode];
+      document.getElementById("selfieImg").src = eliseSprite.src;
+      renderWorld();
+    }
 
-          <div class="inner-app" id="inner-bedazzle">
-            <div class="os-topbar" style="background:var(--burgundy);">
-              <span>✨ BEDAZZLE LIONS JACKET</span>
-              <button class="os-btn-sm" onclick="closeInnerApp()">APPS</button>
-            </div>
-            <div class="game-wrap" style="justify-content:center;gap:10px;">
-              <div class="jacket-canvas" id="jacketCanvas" onclick="placeGem(event)">LIONS '04</div>
-              <div style="display:flex;gap:5px;">
-                <button class="os-btn-sm" onclick="selectedGem='✨'">✨ Crystal</button>
-                <button class="os-btn-sm" onclick="selectedGem='⭐'">⭐ Star</button>
-                <button class="os-btn-sm" onclick="selectedGem='❤️'">❤️ Heart</button>
-                <button class="os-btn-sm" onclick="selectedGem='🦁'">🦁 Lion</button>
-              </div>
-              <div style="display:flex;gap:6px;width:90%;">
-                <button class="hw-key" style="flex:1;" onclick="clearJacket()">Clear</button>
-                <button class="hw-key phone-open" style="flex:1;" onclick="showOffJacket()">Show Anya</button>
-              </div>
-            </div>
-          </div>
+    function walkTo(x, cb = null) {
+      x = Math.max(10, Math.min(90, x));
+      if (x < eliseX) eliseAvatar.classList.add("flipped");
+      else if (x > eliseX) eliseAvatar.classList.remove("flipped");
+      eliseAvatar.classList.add("walking");
+      eliseX = x;
+      eliseAvatar.style.left = eliseX + "%";
+      clearTimeout(walkTimer);
+      walkTimer = setTimeout(() => { eliseAvatar.classList.remove("walking"); if (cb) cb(); }, 500);
+    }
 
-          <div class="inner-app" id="inner-gossip">
-            <div class="os-topbar" style="background:var(--burgundy);">
-              <span>🔥 ST. MARK'S GOSSIP</span>
-              <button class="os-btn-sm" onclick="closeInnerApp()">APPS</button>
-            </div>
-            <div class="chat-box" id="gossipBox"></div>
-            <div class="composer">
-              <div style="display:flex;gap:4px;overflow-x:auto;">
-                <button class="os-btn-sm" onclick="postRumor('bb')">💖 Hype BluntBarbie</button>
-                <button class="os-btn-sm" onclick="postRumor('lisbeth')">🐍 Expose Lisbeth</button>
-                <button class="os-btn-sm" onclick="postRumor('steven')">⚽ Roast Steven</button>
-              </div>
-            </div>
-          </div>
+    function walkOnTap(e) {
+      const r = stage.getBoundingClientRect();
+      choiceBar.innerHTML = "";
+      walkTo(((e.clientX - r.left) / r.width) * 100);
+    }
 
-          <div class="inner-app" id="inner-tod">
-            <div class="os-topbar" style="background:var(--burgundy);">
-              <span>🍾 SLEEPOVER TRUTH OR DARE</span>
-              <button class="os-btn-sm" onclick="closeInnerApp()">APPS</button>
-            </div>
-            <div class="game-wrap" style="justify-content:center;gap:10px;text-align:center;">
-              <div style="display:flex;gap:8px;">
-                <button class="os-btn-sm" onclick="spinTod('truth')">❓ TRUTH</button>
-                <button class="os-btn-sm" onclick="spinTod('dare')">🔥 DARE</button>
-              </div>
-              <div id="todResult" style="width:92%;padding:12px;border:2px dashed #c2185b;border-radius:12px;background:#fff0f5;font-size:0.7rem;font-weight:bold;min-height:130px;display:flex;align-items:center;justify-content:center;">
-                Tap TRUTH or DARE to spin the soda bottle!
-              </div>
-            </div>
-          </div>
+    function setRoom(r, btn) {
+      beep(480);
+      room = r;
+      stage.className = "stage " + r;
+      document.querySelectorAll(".r-pill").forEach(p => p.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      choiceBar.innerHTML = "";
+      renderWorld();
+    }
 
-          <div class="inner-app" id="inner-cam">
-            <div class="os-topbar" style="background:var(--burgundy);">
-              <span>📸 0.3MP FLIP CAM</span>
-              <button class="os-btn-sm" onclick="closeInnerApp()">APPS</button>
-            </div>
-            <div class="game-wrap" style="justify-content:center;gap:12px;">
-              <img id="selfieImg" src="elise_silly.png" style="height:225px;object-fit:contain;border:3px solid var(--ink);border-radius:12px;background:#fff;padding:8px;" />
-              <div style="display:flex;gap:8px;width:90%;">
-                <button class="hw-key" style="flex:1;" onclick="cycleEliseLook()">👗 Pose</button>
-                <button class="hw-key phone-open" style="flex:1;" onclick="sendSelfieToAnya()">💌 Send to Anya</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+    function renderWorld() {
+      entities.innerHTML = "";
+      const active = getActiveStep();
+      const targetRoom = active ? active.step.room : null;
+      const targetName = active ? active.step.target : null;
 
-    <div class="hinge"></div>
+      if (squadMode === "regular" && (room === "hallway" || room === "bleachers" || room === "sleepover")) {
+        eliseAvatar.style.display = "none";
+      } else {
+        eliseAvatar.style.display = "block";
+      }
 
-    <div class="hw-controls">
-      <button class="hw-key green" onclick="openDirectSms()">TEXTS<span>ALL CAST</span></button>
-      <button class="hw-key" onclick="dpad('UP')">▲ 2<span>ABC</span></button>
-      <button class="hw-key phone-open" onclick="togglePhoneOS()">📱 PHONE<span>APPS</span></button>
-      <button class="hw-key" onclick="dpad('LEFT')">◀ 4<span>GHI</span></button>
-      <button class="hw-key" onclick="dpad('DOWN')">▼ 5<span>JKL</span></button>
-      <button class="hw-key" onclick="dpad('RIGHT')">▶ 6<span>MNO</span></button>
-      <button class="hw-key" onclick="openDirectApp('chapters')">7 📖<span>STORY</span></button>
-      <button class="hw-key" onclick="openDirectApp('butterfly')">8 🦋<span>CHOICES</span></button>
-      <button class="hw-key red" onclick="togglePhoneOS(false)">EXIT<span>WORLD</span></button>
-    </div>
-  </div>
+      if (room === "hallway") {
+        spawnProp("🥤", "SNACKS", 31, false, () => {
+          addStats(0, 0, 15); setLook(2);
+          dialogueText.textContent = "ELISE: \"Grabbed a cold soda & snacks from the hallway machine. (+15% Energy)\"";
+        });
+        const lockPin = (targetRoom === "hallway" && targetName === "LOCKER");
+        spawnProp("🔐", "ANYA'S LOCKER", 69, lockPin, () => {
+          if (lockPin) advanceChapterStep(69);
+          else dialogueText.textContent = state.aeOut ? "Anya's locker—now with a photo of her and Elise taped inside ❤️" : "Anya's locker—locked tight with a Lions sticker.";
+        });
+        spawnCharacter("LISBETH", "lisbeth", 12, targetRoom === "hallway" && targetName === "LISBETH");
+        spawnCharacter("STEVEN", "steven", 50, targetRoom === "hallway" && targetName === "STEVEN");
+        spawnCharacter("ANYA", "anya", 88, targetRoom === "hallway" && targetName === "ANYA");
+      } else if (room === "gym") {
+        spawnCharacter("LISBETH", "lisbeth", 11, targetRoom === "gym" && targetName === "LISBETH");
+        spawnCharacter("TWINS", "twins", 30, targetRoom === "gym" && targetName === "TWINS");
+        spawnCharacter("COACH", "coach", 50, targetRoom === "gym" && targetName === "COACH");
+        spawnCharacter("KATIE", "katie", 70, targetRoom === "gym" && targetName === "KATIE");
+        spawnCharacter("CLAIRE", "claire", 89, targetRoom === "gym" && targetName === "CLAIRE");
+      } else if (room === "bleachers") {
+        spawnCharacter("TYLER", "tyler", 24, targetRoom === "bleachers" && targetName === "TYLER");
+        spawnCharacter("ANYA", "anya", 78, targetRoom === "bleachers" && targetName === "ANYA");
+      } else if (room === "sleepover") {
+        spawnCharacter("KATIE", "katie", 18, targetRoom === "sleepover" && targetName === "KATIE");
+        spawnCharacter("CLAIRE", "claire", 42, targetRoom === "sleepover" && targetName === "CLAIRE");
+        spawnCharacter("ANYA", "anya", 80, targetRoom === "sleepover" && targetName === "ANYA");
+      }
+    }
+
+    function spawnProp(icon, label, x, hasPin, onClick) {
+      const div = document.createElement("div");
+      div.className = "prop-item";
+      div.style.left = x + "%"; div.style.transform = "translateX(-50%)";
+      div.onclick = (e) => { e.stopPropagation(); beep(600); walkTo(x, onClick); };
+      div.innerHTML = `${hasPin ? '<div class="quest-pin">!</div>' : ''}<div style="font-size:1.4rem;">${icon}</div><div class="name-tag">${label}</div>`;
+      entities.appendChild(div);
+    }
+
+    function spawnCharacter(label, key, x, hasPin) {
+      if (squadMode === "regular" && key === "claire" && (room === "gym" || room === "sleepover")) return;
+      const div = document.createElement("div");
+      div.className = "npc";
+      div.style.left = x + "%"; div.style.transform = "translateX(-50%)";
+      let src = OUTFITS[key][squadMode] || OUTFITS[key].uniform;
+      let displayTag = label;
+      if (squadMode === "regular" && key === "katie") displayTag = "KATIE & CLAIRE 💖";
+      if (squadMode === "regular" && key === "anya") displayTag = "ANYA & ELISE ❤️";
+      div.innerHTML = `${hasPin ? '<div class="quest-pin">!</div>' : ''}<div class="name-tag">${displayTag}</div><img src="${src}" alt="${label}" onerror="this.src='${OUTFITS[key].uniform}'" />`;
+      div.onclick = (e) => {
+        e.stopPropagation(); beep(580);
+        walkTo(x > 50 ? x - 12 : x + 12, () => handleCharacterTap(label, key, x, hasPin));
+      };
+      entities.appendChild(div);
+    }
+
+    function advanceChapterStep(x = 50) {
+      const active = getActiveStep();
+      if (!active) return;
+      const st = active.step;
+      if (st.tr) state.trust[st.tr[0]] = Math.max(0, Math.min(100, (state.trust[st.tr[0]] || 50) + st.tr[1]));
+      if (st.unlockBB) state.bbOut = true;
+      if (st.unlockAE) state.aeOut = true;
+      if (st.heart) popHearts(st.heart, x);
+      addStats(st.aD || 0, st.bbD || 0, 5);
+      dialogueText.textContent = st.msg;
+      setLook(2);
+      state.chStep++;
+      if (state.chStep >= active.ch.steps.length) { state.chIdx++; state.chStep = 0; }
+      updateHUD();
+      renderWorld();
+    }
+
+    function handleCharacterTap(label, key, x, hasPin) {
+      const active = getActiveStep();
+      if (hasPin && active && active.step.turns) {
+        activeTurnIdx = 0;
+        playBranchingTurn(active.ch, active.step, x);
+        return;
+      }
+      const choices = [];
+      if (hasPin && active) choices.push({ txt: "❗ " + active.step.btn, fn: () => advanceChapterStep(x) });
+
+      const ot = ONE_TIME_DECISIONS[key];
+      if (ot && !state.oneTimeUsed[ot.id]) {
+        choices.push({
+          txt: ot.btn,
+          fn: () => {
+            state.oneTimeUsed[ot.id] = true;
+            state.choicesMade[ot.id] = { title: ot.title, picked: ot.picked, effect: ot.effect };
+            if (ot.tr) state.trust[ot.tr[0]] = Math.max(0, Math.min(100, (state.trust[ot.tr[0]] || 50) + ot.tr[1]));
+            if (ot.heart) popHearts(ot.heart, x);
+            addStats(ot.aD || 0, ot.bbD || 0, 2);
+            dialogueText.textContent = ot.reply;
+          }
+        });
+      }
+      if (DEEP_TALKS[key]) choices.push({ txt: "💬 Deep Talk", fn: () => startDeepTalk(key) });
+      if (CALL_TREES[key]) choices.push({ txt: "📞 Live Call", fn: () => startLiveCall(key) });
+      if (key === "anya") {
+        choices.push({
+          txt: state.aeOut ? "❤️ Hold hands openly" : "❤️ Secret bracelet touch",
+          fn: () => {
+            addStats(6, 0, 4); popHearts("❤️", x); setLook(2);
+            dialogueText.textContent = state.aeOut ? "Anya smiles proudly and holds Elise's hand right in front of everyone ❤️" : "Anya glances around the hall and quickly squeezes Elise's wrist ❤️";
+          }
+        });
+      }
+      const tr = state.trust[key] || 60;
+      const mood = tr >= 75 ? "LOYAL" : tr >= 45 ? "FRIENDLY" : "COLD";
+      dialogueText.textContent = `${label} (${mood} ${tr}%): ${getGreeting(key)}`;
+      setChoices(choices);
+    }
+
+    function playBranchingTurn(ch, step, x) {
+      const turn = step.turns[activeTurnIdx];
+      dialogueText.textContent = typeof turn.text === "function" ? turn.text() : turn.text;
+      const chKey = "ch" + (state.chIdx + 1);
+      setChoices(turn.options.map(opt => ({
+        txt: opt.label,
+        fn: () => {
+          state.choicesMade[chKey] = { id: opt.id, title: opt.title, picked: opt.label, effect: opt.effect };
+          if (opt.tr) state.trust[opt.tr[0]] = Math.max(0, Math.min(100, (state.trust[opt.tr[0]] || 50) + opt.tr[1]));
+          addStats(opt.aD || 0, opt.bbD || 0, 0);
+          dialogueText.textContent = opt.reply;
+          setChoices([{
+            txt: "Continue ▶",
+            fn: () => {
+              activeTurnIdx++;
+              if (activeTurnIdx < step.turns.length) playBranchingTurn(ch, step, x);
+              else advanceChapterStep(x);
+            }
+          }]);
+        }
+      })));
+    }
+
+    function setChoices(arr) {
+      choiceBar.innerHTML = "";
+      arr.forEach(c => {
+        const b = document.createElement("button");
+        b.className = "r-pill active"; b.textContent = c.txt;
+        b.onclick = (e) => { e.stopPropagation(); beep(640); choiceBar.innerHTML = ""; c.fn(); };
+        choiceBar.appendChild(b);
+      });
+    }
+
+    function getGreeting(key) {
+      if (key === "anya") return state.aeOut ? "\"No more hiding behind the bleachers, co-captain ❤️\"" : "\"Careful who's watching in the hall, Elise... Steven is right there.\"";
+      if (key === "katie") return state.bbOut ? "\"Claire and I feel so much lighter now that we told you guys 💖\"" : "\"Hey Elise! Keep it down about Claire, okay? We're just best friends.\"";
+      if (key === "claire") return state.bbOut ? "\"Thank you for helping me and Katie come out to the squad 💖✨\"" : "\"OMG Elise!! Did you hear the rumors going around assembly?\"";
+      if (key === "twins") return "\"Co-captain!! Britney & Bailey reporting for Lions practice 👯‍♀️\"";
+      if (key === "coach") return "\"Tight formations, sharp arms—show them why St. Mark's runs Regionals!\"";
+      if (key === "tyler") return "\"Yo Elise! What's up with all the drama in the Lions lately?\"";
+      if (key === "steven") return state.aeOut ? "\"...I still can't believe Anya dumped me, Elise.\"" : "\"Hey Elise, have you seen Anya? She's been super distant lately.\"";
+      return "\"I'm only doing what's best for the Lions routine, Elise.\"";
+    }
+
+    const DEEP_TALKS = {
+      anya: [{ q: () => state.aeOut ? "ANYA: \"Walking down the hall holding your hand without caring who stares feels like a dream ❤️\"" : "ANYA: \"Sometimes I hate pretending Steven is my boyfriend while sneaking around with you...\"", opts: [{ txt: "We'll do this at your pace, captain ❤️", r: "ANYA squeezes your hand softly: \"Thank you for never pressuring me, Elise ❤️\"", aD: 9 }, { txt: "One day we won't have to hide ❤️", r: "ANYA smiles: \"I can't wait for that day, co-captain ❤️\"", aD: 8 }] }],
+      katie: [{ q: () => state.bbOut ? "KATIE: \"Claire literally wore my Lions jacket to homeroom today 💖\"" : "KATIE: \"Everyone thinks Claire is boy-crazy after Benji... nobody knows she only hangs out with me.\"", opts: [{ txt: "Your secret is 100% safe with me 💖", r: "KATIE nods gratefully: \"You're a real one, Elise.\"", bbD: 9 }] }],
+      claire: [{ q: () => state.bbOut ? "CLAIRE: \"Being out to you and Anya makes sleepovers 100x better 💖✨\"" : "CLAIRE: \"Do you think people can tell when I stare at Katie during stretching?! 😳\"", opts: [{ txt: "Play it cool, nobody suspects a thing 💖", r: "CLAIRE exhales: \"Okay good... just keep covering for us!\"", bbD: 9 }] }],
+      twins: [{ q: "BRITNEY & BAILEY: \"Co-captain!! Did you see Lisbeth trying to copy Anya's center turn again?!\"", opts: [{ txt: "Keep her in the back row 👯‍♀️", r: "TWINS: \"Say less co-captain, we got your back 🦁\"", tr: ["twins", 6] }] }],
+      lisbeth: [{ q: "LISBETH: \"Everyone at St. Mark's acts so saintly, Elise, yet everyone is hiding something.\"", opts: [{ txt: "Mind your own business, Lisbeth 🐍", r: "LISBETH smirks coldly and walks away.", tr: ["lisbeth", -6] }] }],
+      tyler: [{ q: "TYLER: \"Yo Elise, why is everyone on the dance team acting so secretive since Halloween?\"", opts: [{ txt: "Just Regionals stress, drop it 🙄", r: "TYLER shrugs: \"Alright, whatever you say captain.\"", tr: ["tyler", 4] }] }]
+    };
+
+    function startDeepTalk(key) {
+      const pool = DEEP_TALKS[key];
+      const item = pool[Math.floor(Math.random() * pool.length)];
+      dialogueText.textContent = typeof item.q === "function" ? item.q() : item.q;
+      setChoices(item.opts.map(o => ({
+        txt: o.txt,
+        fn: () => { addStats(o.aD || 0, o.bbD || 0, 2); if (o.tr) state.trust[o.tr[0]] += o.tr[1]; popHearts(o.bbD ? "💖" : "❤️", 50); dialogueText.textContent = o.r; }
+      })));
+    }
+
+    const CALL_TREES = {
+      anya: { img: "anya.png", start: () => state.aeOut ? "ANYA: \"Meet me at our locker before 1st period? I don't care who sees us anymore ❤️\"" : "ANYA (Whispering): \"Steven just went to soccer practice. Meet behind the bleachers for 5 mins? ❤️\"", opts: [{ txt: "On my way right now ❤️", reply: "ANYA: \"Hurry before the bell! ❤️\"", aD: 8 }] },
+      katie: { img: "katie.png", start: () => state.bbOut ? "KATIE & CLAIRE: \"Elise!! We're grabbing smoothies before the sleepover—come hang! 💖\"" : "KATIE (Low voice): \"Hey Elise, make sure nobody brings up Halloween around Claire today, okay?\"", opts: [{ txt: "I've got your backs 💖", reply: "KATIE: \"Thanks co-captain, you're the best.\"", bbD: 8 }] },
+      twins: { img: "twins.png", start: () => "BRITNEY & BAILEY: \"Co-captain! Coach Miller wants to check our 'Confide in Me' formation at 3!\"", opts: [{ txt: "We'll be ready 🦁", reply: "TWINS: \"Lions on top!! 👯‍♀️🔥\"" }] },
+      lisbeth: { img: "lisbeth.png", start: () => "LISBETH: \"Just reminding you that Father Franklin is still asking questions about Halloween.\"", opts: [{ txt: "Stop threatening my team 🐍", reply: "LISBETH: *Click*" }] }
+    };
+
+    let incomingCaller = "anya";
+    function triggerRandomCall() {
+      const keys = Object.keys(CALL_TREES);
+      incomingCaller = keys[Math.floor(Math.random() * keys.length)];
+      document.getElementById("callerLabel").textContent = "📞 RINGING: " + incomingCaller.toUpperCase();
+      document.getElementById("incomingCall").classList.add("ringing");
+      beep(880, 0.1); setTimeout(() => beep(980, 0.12), 160);
+    }
+    function answerIncomingCall() { document.getElementById("incomingCall").classList.remove("ringing"); startLiveCall(incomingCaller); }
+    function ignoreIncomingCall() { document.getElementById("incomingCall").classList.remove("ringing"); dialogueText.textContent = "Sent call to voicemail."; }
+
+    function startLiveCall(who) {
+      const tree = CALL_TREES[who] || CALL_TREES.anya;
+      togglePhoneOS(true); openInnerApp("call");
+      document.getElementById("liveCallTitle").textContent = "📞 ON CALL: " + who.toUpperCase();
+      document.getElementById("callImg").src = tree.img;
+      document.getElementById("callBubble").textContent = typeof tree.start === "function" ? tree.start() : tree.start;
+      const box = document.getElementById("callOpts"); box.innerHTML = "";
+      tree.opts.forEach(o => {
+        const b = document.createElement("button"); b.className = "hw-key phone-open"; b.style.cssText = "width:100%;padding:7px;font-size:0.66rem;"; b.textContent = o.txt;
+        b.onclick = () => { beep(840); addStats(o.aD || 0, o.bbD || 0, 0); document.getElementById("callBubble").textContent = o.reply; box.innerHTML = `<button class="hw-key red" style="width:100%;padding:6px;" onclick="endLiveCall()">END CALL</button>`; };
+        box.appendChild(b);
+      });
+    }
+    function endLiveCall() { closeInnerApp(); togglePhoneOS(false); }
+
+    let activeContact = "anya", activeCat = 0;
+    const CONTACTS = ["anya", "katie", "claire", "twins", "lisbeth", "lions"];
+    const THREADS = {
+      anya: [{ dir: "in", txt: "delete this after reading... meet behind the bleachers? no kissing on the mouth ❤️" }],
+      katie: [{ dir: "in", txt: "KATIE: hey keep it lowkey about Claire around the twins today ok?" }],
+      claire: [{ dir: "in", txt: "CLAIRE: OMG Elise I'm so nervous everyone is staring at us at lunch 😳" }],
+      twins: [{ dir: "in", txt: "BRITNEY & BAILEY: co-captain!! twin sync is ready for Regionals 👯‍♀️" }],
+      lisbeth: [{ dir: "in", txt: "LISBETH: Coach Miller asked about our formation changes." }],
+      lions: [{ dir: "in", txt: "BRITNEY & BAILEY: Lions Regionals group chat is live!! 🦁🔥" }]
+    };
+
+    const SMS_DB = {
+      anya: [{ cat: "Secret ❤️", opts: [{ q: "wear our matching bracelet under your sleeve ❤️", a: "already wearing it ❤️", aD: 8 }, { q: "slip away from Steven & meet me at bleachers", a: "walking out the side door right now ❤️", aD: 10 }] }],
+      katie: [{ cat: "Lowkey 💖", opts: [{ q: "nobody knows anything, relax 💖", a: "thanks Elise, Claire was stressing all morning", bbD: 8 }, { q: "sit next to Claire at the sleepover tonight 💖", a: "already planned on it ✨", bbD: 9 }] }],
+      claire: [{ cat: "Secrets 💖", opts: [{ q: "act normal around Tyler & Steven, you're good 💖", a: "okay breathing!! thank u Elise 💖", bbD: 9 }, { q: "Katie totally likes u too, Barbie 💖", a: "OMG stoppp keep your voice down!! 😳💖", bbD: 10 }] }],
+      twins: [{ cat: "Lions 👯‍♀️", opts: [{ q: "keep Lisbeth away from the front row", a: "BRITNEY & BAILEY: say less co-captain 👯‍♀️🔥" }] }],
+      lisbeth: [{ cat: "Rivalry 🐍", opts: [{ q: "back off Anya and stay in your lane", a: "Careful who you threaten, co-captain." }] }],
+      lions: [{ cat: "Lions GC 🦁", opts: [{ q: "LIONS ON TOP 🔥 practice at 3 sharp!", a: "BRITNEY, BAILEY & KATIE: YESSS CO-CAPTAIN!! 👯‍♀️🦁" }] }]
+    };
+
+    function initContacts() {
+      const bar = document.getElementById("contactBar"); bar.innerHTML = "";
+      CONTACTS.forEach(c => {
+        const b = document.createElement("button"); b.className = "c-tab" + (c === activeContact ? " active" : ""); b.textContent = c.toUpperCase();
+        b.onclick = () => { activeContact = c; activeCat = 0; initContacts(); renderSms(); };
+        bar.appendChild(b);
+      });
+    }
+
+    function renderSms() {
+      const box = document.getElementById("chatBox"); box.innerHTML = "";
+      THREADS[activeContact].forEach(m => { const d = document.createElement("div"); d.className = "msg-bubble " + m.dir; d.textContent = m.txt; box.appendChild(d); });
+      box.scrollTop = box.scrollHeight;
+      const catRow = document.getElementById("catRow"); catRow.innerHTML = "";
+      SMS_DB[activeContact].forEach((c, i) => {
+        const b = document.createElement("button"); b.textContent = c.cat; if (i === activeCat) b.style.background = "#7a1020";
+        b.onclick = () => { activeCat = i; renderSms(); }; catRow.appendChild(b);
+      });
+      const optRow = document.getElementById("optRow"); optRow.innerHTML = "";
+      SMS_DB[activeContact][activeCat].opts.forEach(o => {
+        const b = document.createElement("button"); b.textContent = o.q;
+        b.onclick = () => pushSms(o.q, o.a, o.aD || 0, o.bbD || 0); optRow.appendChild(b);
+      });
+    }
+
+    function pushSms(q, a, aD = 0, bbD = 0) {
+      beep(780); THREADS[activeContact].push({ dir: "out", txt: q }); renderSms();
+      setTimeout(() => { beep(880); THREADS[activeContact].push({ dir: "in", txt: a }); addStats(aD, bbD, 0); renderSms(); }, 380);
+    }
+
+    function sendCustomSms() {
+      const inp = document.getElementById("customSms"), v = inp.value.trim();
+      if (!v) return; inp.value = "";
+      const replies = { anya: state.aeOut ? "love you co-captain ❤️" : "delete this after reading ❤️", katie: "KATIE: see u at practice!", claire: "CLAIRE: OMG thanks Elise 💖", twins: "BRITNEY & BAILEY: Lions on top!! 👯‍♀️🔥", lisbeth: "LISBETH: See you at rehearsal.", lions: "BRITNEY, BAILEY & KATIE: LIONS ON TOP!! 🦁✨" };
+      pushSms(v, replies[activeContact], activeContact === "anya" ? 5 : 0, (activeContact === "katie" || activeContact === "claire") ? 5 : 0);
+    }
+
+    function renderChaptersApp() {
+      const box = document.getElementById("chaptersList"); box.innerHTML = "";
+      CHAPTERS.forEach((c, i) => {
+        const done = i < state.chIdx, cur = i === state.chIdx;
+        const d = document.createElement("div"); d.className = "msg-bubble in";
+        d.style.cssText = `max-width:100%;border-left:4px solid ${done ? '#2b9348' : cur ? '#ffbe0b' : '#999'};opacity:${done || cur ? '1' : '0.55'};`;
+        d.innerHTML = `<b>${c.title} ${done ? '✅' : cur ? '🔥 ACTIVE' : '🔒 LOCKED'}</b><br><span style="font-size:0.62rem;">${done ? 'Completed!' : cur ? c.steps[state.chStep].hint : 'Finish previous chapter first'}</span>`;
+        box.appendChild(d);
+      });
+    }
+
+    function renderButterflyApp() {
+      const box = document.getElementById("butterflyList");
+      const keys = Object.keys(state.choicesMade);
+      if (keys.length === 0) {
+        box.innerHTML = `<div class="msg-bubble in" style="max-width:100%;">No permanent choices locked in yet! Play through the chapters or talk to characters to make one-time decisions.</div>`;
+        return;
+      }
+      let html = `<div style="font-weight:bold;color:#7a1020;font-size:0.7rem;">🔒 LOCKED-IN DECISIONS:</div>`;
+      keys.forEach(k => {
+        const entry = state.choicesMade[k];
+        html += `<div class="msg-bubble in" style="max-width:100%;border-left:4px solid #7a1020;"><b>${entry.title}</b><br><span style="color:#1d3557;">Chose: "${entry.picked}"</span><br><span style="font-size:0.61rem;opacity:0.85;">Effect: ${entry.effect}</span></div>`;
+      });
+      box.innerHTML = html;
+    }
+
+    const gossipList = [
+      "ANON: Anya & Steven are still St. Mark's golden couple... right? 👀",
+      "GOSSIP: Katie & Claire are inseparable besties—nothing more, totally 👀",
+      "TWINS: Britney & Bailey's sync is carrying Regionals 👯‍♀️🔥"
+    ];
+    function renderGossip() { const box = document.getElementById("gossipBox"); box.innerHTML = ""; gossipList.forEach(g => { const d = document.createElement("div"); d.className = "msg-bubble in"; d.textContent = g; box.appendChild(d); }); }
+    function postRumor(t) {
+      beep(760);
+      const map = { bb: state.bbOut ? "ANON: BluntBarbie is officially out and cutest couple on the squad 💖" : "ANON: Katie & Claire are literally best friend goals ✨", lisbeth: "GOSSIP: Lisbeth got caught practicing her fake sweet voice in the bathroom 💀🐍", steven: "ANON: Steven has zero clue Anya is ditching his study dates 😂" };
+      gossipList.unshift(map[t]); addStats(t === "steven" ? 6 : 0, t === "bb" ? 7 : 0, 0); renderGossip();
+    }
+
+    function spinTod(type) {
+      beep(800);
+      const active = getActiveStep();
+      if (active && active.step.target === "TOD") { togglePhoneOS(false); advanceChapterStep(50); return; }
+      const res = type === "truth" ? "TRUTH (CLAIRE): 'Okay fine... maybe I do have a crush on someone on the team 😳💖' (+8% BluntBarbie)" : "DARE (ANYA): '7 minutes in the closet—Anya whispers she's crazy about Elise ❤️' (+10% Anya×Elise)";
+      addStats(type === "dare" ? 10 : 0, type === "truth" ? 8 : 0, 5);
+      document.getElementById("todResult").textContent = res;
+    }
+
+    let selectedGem = "✨";
+    function placeGem(e) {
+      beep(860); const c = document.getElementById("jacketCanvas"), r = c.getBoundingClientRect(), s = document.createElement("div");
+      s.className = "gem-sticker"; s.textContent = selectedGem; s.style.left = (e.clientX - r.left) + "px"; s.style.top = (e.clientY - r.top) + "px"; c.appendChild(s);
+    }
+    function clearJacket() { document.getElementById("jacketCanvas").querySelectorAll(".gem-sticker").forEach(s => s.remove()); }
+    function showOffJacket() {
+      const gemsCount = document.getElementById("jacketCanvas").querySelectorAll(".gem-sticker").length;
+      const active = getActiveStep();
+      if (active && active.step.target === "BEDAZZLER") {
+        if (gemsCount < 5) { alert("Place at least 5 rhinestones/stars on the jacket first! (Current: " + gemsCount + "/5)"); return; }
+        togglePhoneOS(false); advanceChapterStep(50); return;
+      }
+      addStats(8, 6, 0);
+      THREADS.anya.push({ dir: "out", txt: "✨ [Sent Bedazzled Lions Jacket]" }, { dir: "in", txt: "ANYA: nobody bedazzles jackets like you, co-captain ❤️✨" });
+      openDirectSms();
+    }
+    function sendSelfieToAnya() {
+      addStats(10, 0, 0);
+      THREADS.anya.push({ dir: "out", txt: "📸 [Sent Flip-Cam Selfie]" }, { dir: "in", txt: "ANYA: OMG cutest photo ever!! hiding this in my private folder ❤️" });
+      openDirectSms();
+    }
+
+    let beatInt = null, beatSpawn = null, notes = [], beatHits = 0;
+    function startBeat() {
+      stopBeat(); beatHits = 0; notes = []; document.getElementById("beatHits").textContent = "0";
+      const box = document.getElementById("beatBox"); box.querySelectorAll(".b-arrow").forEach(n => n.remove());
+      const syms = ["◀", "▲", "▼", "▶"], xs = [10, 34, 58, 82];
+      beatSpawn = setInterval(() => {
+        const idx = Math.floor(Math.random() * 4), el = document.createElement("div");
+        el.className = "b-arrow"; el.textContent = syms[idx];
+        el.style.cssText = `position:absolute;top:-22px;left:${xs[idx]}%;background:#ebd078;border:1.5px solid #1f1718;border-radius:5px;padding:2px 7px;font-weight:bold;`;
+        box.appendChild(el); notes.push({ el, idx, y: -22 });
+      }, 620);
+      beatInt = setInterval(() => {
+        for (let i = notes.length - 1; i >= 0; i--) {
+          notes[i].y += 5; notes[i].el.style.top = notes[i].y + "px";
+          if (notes[i].y > 285) { notes[i].el.remove(); notes.splice(i, 1); }
+        }
+      }, 30);
+    }
+    function pressBeat(idx) {
+      for (let i = 0; i < notes.length; i++) {
+        if (notes[i].idx === idx && notes[i].y >= 215 && notes[i].y <= 275) {
+          beep(840); beatHits++; document.getElementById("beatHits").textContent = beatHits;
+          notes[i].el.remove(); notes.splice(i, 1);
+          const active = getActiveStep();
+          if (active && active.step.target === "BEAT" && beatHits >= 6) { stopBeat(); togglePhoneOS(false); advanceChapterStep(50); }
+          return;
+        }
+      }
+    }
+    function stopBeat() { clearInterval(beatInt); clearInterval(beatSpawn); }
+
+    function togglePhoneOS(force = null) {
+      beep(620); const os = document.getElementById("phoneOS");
+      const open = force !== null ? force : !os.classList.contains("open");
+      if (open) os.classList.add("open"); else { closeInnerApp(); os.classList.remove("open"); }
+    }
+    function openInnerApp(app) {
+      beep(700); closeInnerApp(); document.getElementById("inner-" + app).classList.add("open");
+      if (app === "sms") { initContacts(); renderSms(); }
+      if (app === "chapters") renderChaptersApp();
+      if (app === "butterfly") renderButterflyApp();
+      if (app === "beat") startBeat();
+      if (app === "gossip") renderGossip();
+    }
+    function closeInnerApp() { stopBeat(); document.querySelectorAll(".inner-app").forEach(a => a.classList.remove("open")); }
+    function openDirectSms() { togglePhoneOS(true); openInnerApp("sms"); }
+    function openDirectApp(a) { togglePhoneOS(true); openInnerApp(a); }
+    function dpad(d) {
+      if (document.getElementById("inner-beat").classList.contains("open")) {
+        if (d === "LEFT") pressBeat(0); if (d === "UP") pressBeat(1); if (d === "DOWN") pressBeat(2); if (d === "RIGHT") pressBeat(3);
+      } else { if (d === "LEFT") walkTo(eliseX - 15); if (d === "RIGHT") walkTo(eliseX + 15); }
+    }
+
+    const SAVE_KEY = "elise_os_butterfly_v3";
+    function saveGame() { try { localStorage.setItem(SAVE_KEY, JSON.stringify({ state, THREADS })); } catch (e) {} }
+    function loadGame() {
+      try {
+        const s = JSON.parse(localStorage.getItem(SAVE_KEY) || "null");
+        if (s && s.state) { Object.assign(state, s.state); Object.assign(THREADS, s.THREADS || {}); }
+      } catch (e) {}
+    }
+    function resetAllData() { localStorage.removeItem(SAVE_KEY); location.reload(); }
+
+    loadGame();
+    updateHUD();
+    renderWorld();
+  </script>
+</body>
+</html>
