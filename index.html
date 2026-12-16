@@ -2811,6 +2811,314 @@
   updateHUD();
   renderWorld();
 </script>
+<script>
+  // =====================================
+  // LOCATION FAILSAFE FIX & GOSSIP PLOT EXTENSIONS (CH 41–45)
+  // =====================================
+
+  // 1. Complete Room Roster + Automatic Quest Target Failsafe
+  renderWorld = function() {
+    entities.innerHTML = "";
+    const active = getActiveStep();
+    const targetRoom = active ? active.step.room : null;
+    const targetName = active ? active.step.target : null;
+
+    if (squadMode === "regular" && (room === "hallway" || room === "bleachers" || room === "sleepover" || room === "gym")) {
+      eliseAvatar.style.display = "none";
+    } else {
+      eliseAvatar.style.display = "block";
+    }
+
+    const spawnedKeys = new Set();
+    function placeChar(label, key, x) {
+      spawnedKeys.add(label);
+      const isTarget = (targetRoom === room && targetName === label);
+      // If Claire is the active quest target while in Regular duo outfit, give Katie's duo card the pin too
+      const duoPin = (label === "KATIE" && squadMode === "regular" && targetRoom === room && targetName === "CLAIRE");
+      spawnCharacter(label, key, x, isTarget || duoPin);
+    }
+
+    if (room === "hallway") {
+      spawnProp("🥤", "SNACKS", 22, false, () => {
+        addStats(0, 0, 15); setLook(2);
+        dialogueText.textContent = "ELISE: \"Grabbed a cold soda & snacks from the hallway machine. (+15% Energy)\"";
+      });
+      const lockPin = (targetRoom === "hallway" && targetName === "LOCKER");
+      spawnProp("🔐", "ANYA'S LOCKER", 78, lockPin, () => {
+        if (lockPin) advanceChapterStep(78);
+        else dialogueText.textContent = state.aeOut ? "Anya's locker—decorated with photos of her and Elise ❤️" : "Anya's locker—locked tight with a Lions sticker.";
+      });
+
+      placeChar("LISBETH", "lisbeth", 10);
+      placeChar("STEVEN", "steven", 31);
+      placeChar("KATIE", "katie", 50);
+      placeChar("CLAIRE", "claire", 68);
+      placeChar("ANYA", "anya", 89);
+    }
+    else if (room === "gym") {
+      placeChar("LISBETH", "lisbeth", 9);
+      placeChar("TWINS", "twins", 25);
+      placeChar("COACH", "coach", 42);
+      placeChar("ANYA", "anya", 59);
+      placeChar("KATIE", "katie", 75);
+      placeChar("CLAIRE", "claire", 91);
+    }
+    else if (room === "bleachers") {
+      placeChar("TYLER", "tyler", 16);
+      placeChar("KATIE", "katie", 40);
+      placeChar("CLAIRE", "claire", 62);
+      placeChar("ANYA", "anya", 85);
+    }
+    else if (room === "sleepover") {
+      placeChar("TWINS", "twins", 14);
+      placeChar("KATIE", "katie", 38);
+      placeChar("CLAIRE", "claire", 60);
+      placeChar("ANYA", "anya", 84);
+    }
+
+    // Failsafe: if a chapter targets a character not normally in this room, spawn them automatically!
+    const keyMap = { ANYA: "anya", LISBETH: "lisbeth", KATIE: "katie", CLAIRE: "claire", TWINS: "twins", COACH: "coach", TYLER: "tyler", STEVEN: "steven" };
+    if (targetRoom === room && targetName && keyMap[targetName] && !spawnedKeys.has(targetName)) {
+      spawnCharacter(targetName, keyMap[targetName], 50, true);
+    }
+  };
+
+  // Fix duo tap in Regular outfit mode when Claire is the active quest target
+  const _prevHandleTap = handleCharacterTap;
+  handleCharacterTap = function(label, key, x, hasPin) {
+    const active = getActiveStep();
+    if (key === "katie" && squadMode === "regular" && active && active.step.room === room && active.step.target === "CLAIRE") {
+      _prevHandleTap("CLAIRE", "claire", x, true);
+      return;
+    }
+    _prevHandleTap(label, key, x, hasPin);
+  };
+
+  // 2. Interactive Gossip Plot System on the Rumor Board
+  const GOSSIP_THREADS = [
+    {
+      id: "g_burn_page",
+      tag: "🚨 BREAKING RUMOR",
+      text: "ANON_LION04: 'Somebody tell BluntBarbie and the Co-Captains that their little secrets from Halloween are about to drop 👀📸'",
+      actions: [
+        { label: "🛡️ Squash Rumor & Protect Squad", reply: "ELISE posted: 'Nice try hiding behind a burner account—nobody's scared of fake tea.' (+10% Both Ships)", aD: 10, bbD: 10, storyKey: "GOSSIP_DEFEND" },
+        { label: "🐍 Call Out Burner Account Publicly", reply: "ELISE posted: 'Drop the anonymous handle and say it to our faces in the gym.' (+12% Anya×Elise)", aD: 12, bbD: 6, storyKey: "GOSSIP_DEFEND" }
+      ]
+    },
+    {
+      id: "g_steven_cope",
+      tag: "⚽ LOCKER ROOM TEA",
+      text: "ANON: 'Steven told everyone he's totally over Anya, yet he keeps listening to sad 2004 breakup songs in his car 😂'",
+      actions: [
+        { label: "😂 Like & Add Fuel to the Tea", reply: "TYLER replied: 'LMAOOO exposed 💀' (+6% Anya×Elise)", aD: 6, bbD: 0 }
+      ]
+    },
+    {
+      id: "g_bb_fashion",
+      tag: "💖 SQUAD SPOTTED",
+      text: "GOSSIP: 'Katie & Claire showed up matching in burgundy and pink again—literally cutest duo at St. Mark's 💖'",
+      actions: [
+        { label: "💖 Hype BluntBarbie in Comments", reply: "CLAIRE texted you: 'OMG Elise stop making us trend on the board!! 😳💖' (+10% BluntBarbie)", aD: 0, bbD: 10 }
+      ]
+    }
+  ];
+
+  window.renderGossip = function() {
+    const box = document.getElementById("gossipBox");
+    box.innerHTML = "";
+    GOSSIP_THREADS.forEach((item, idx) => {
+      const card = document.createElement("div");
+      card.className = "msg-bubble in";
+      card.style.cssText = "max-width:100%;border-left:4px solid #7a1020;display:flex;flex-direction:column;gap:5px;";
+      card.innerHTML = `<div style="font-size:0.58rem;color:#7a1020;"><b>${item.tag}</b></div><div>${item.text}</div>`;
+
+      if (item.resolved) {
+        const res = document.createElement("div");
+        res.style.cssText = "font-size:0.61rem;color:#1b4332;background:#e8f5e9;padding:4px 6px;border-radius:6px;";
+        res.textContent = item.resolved;
+        card.appendChild(res);
+      } else {
+        const btnRow = document.createElement("div");
+        btnRow.style.cssText = "display:flex;gap:4px;flex-wrap:wrap;";
+        item.actions.forEach(act => {
+          const b = document.createElement("button");
+          b.className = "os-btn-sm";
+          b.style.cssText = "background:#7a1020;color:#fff;font-size:0.58rem;";
+          b.textContent = act.label;
+          b.onclick = () => {
+            beep(820);
+            item.resolved = act.reply;
+            addStats(act.aD || 0, act.bbD || 0, 0);
+            renderGossip();
+            const active = getActiveStep();
+            if (active && active.step.target === "GOSSIP" && act.storyKey === "GOSSIP_DEFEND") {
+              setTimeout(() => {
+                togglePhoneOS(false);
+                advanceChapterStep(50);
+              }, 850);
+            }
+          };
+          btnRow.appendChild(b);
+        });
+        card.appendChild(btnRow);
+      }
+      box.appendChild(card);
+    });
+  };
+
+  // 3. Add Chapters 41–45: The St. Mark's Burn Page Gossip Scandal
+  if (typeof CHAPTERS !== "undefined") {
+    const ch40 = CHAPTERS.find(c => c.title.startsWith("CH 40"));
+    if (ch40 && ch40.steps[0]) {
+      ch40.title = "CH 40: Senior Sunset Behind the Bleachers";
+      ch40.steps[0].msg = "✅ CH 40 COMPLETE! Just when things seemed quiet, a gossip leak hits St. Mark's in Chapter 41! 🚨";
+      const lastOpt40 = ch40.steps[0].turns[3].options[0];
+      lastOpt40.label = "Check your buzzing flip-phone 🚨📱";
+      lastOpt40.reply = "Your flip-phone buzzes nonstop—an anonymous St. Mark's gossip page just went viral! (Chapter 41 Unlocked)";
+    }
+
+    CHAPTERS.push(
+      {
+        title: "CH 41: The St. Mark's Burn Page Leak",
+        steps: [
+          {
+            room: "hallway", target: "CLAIRE", hint: "HALL -> Tap CLAIRE (Gossip Crisis!)",
+            btn: "Check why Claire & Katie are surrounded in the hall 🚨",
+            turns: [
+              {
+                text: "CLAIRE (Holding printed screenshots from the school rumor board): 'Elise! Someone made an anonymous burner account called ANON_LION04 and posted blurred photos from Halloween!'",
+                options: [
+                  { id: "ch41_1", label: "Stay calm & inspect the post with Katie 💖", title: "CH 41: The Gossip Leak", effect: "Kept Claire & Katie calm during the rumor leak.", reply: "KATIE: 'Whoever runs that account is trying to embarrass us and Anya before the alumni showcase.'", bbD: 8 }
+                ]
+              },
+              {
+                text: "ANYA walks up beside Elise and links fingers with her right in front of the crowd: 'Good thing we're already out—nobody can blackmail us with old photos anymore ❤️'",
+                options: [
+                  { id: "ch41_2", label: "Open 🔥 RUMOR BOARD on your phone & shut them down 🔥", title: "CH 41: Countering the Leak", effect: "Took action directly on the Rumor Board.", reply: "Open 📱 PHONE -> 🔥 RUMOR BOARD and respond to the 🚨 BREAKING RUMOR thread!", aD: 8 }
+                ]
+              }
+            ],
+            msg: "Open 📱 PHONE -> 🔥 RUMOR BOARD and respond to the 🚨 BREAKING RUMOR thread!"
+          },
+          {
+            room: "phone", target: "GOSSIP", hint: "PHONE -> 🔥 RUMOR BOARD (Respond to 🚨 BREAKING RUMOR)",
+            btn: "Post Response on Rumor Board 🔥",
+            msg: "✅ CH 41 COMPLETE! The whole school backed your clapback—now trace who runs the burner in Chapter 42! 🔍",
+            aD: 8, bbD: 8, heart: "🔥"
+          }
+        ]
+      },
+      {
+        title: "CH 42: Tracing the Burner Account",
+        steps: [
+          {
+            room: "bleachers", target: "TYLER", hint: "BLEACHERS -> Tap TYLER (Investigation)",
+            btn: "Ask Tyler who was in the computer lab 🔍",
+            turns: [
+              {
+                text: "TYLER: 'Yo Elise, I saw someone uploading photos from the library computer right before 2nd period—and they dropped a pink rhinestone hairclip!'",
+                options: [
+                  { id: "ch42_1", label: "'Wait... Lisbeth already made peace with us. Who else wears those?' 🤔", title: "CH 42: Following the Clues", effect: "Realized Lisbeth wasn't the culprit this time.", reply: "TYLER: 'It was one of the sophomores trying to steal varsity spots from Britney & Bailey!'" }
+                ]
+              },
+              {
+                text: "BRITNEY & BAILEY jog up to the bleachers: 'Co-captain!! A sophomore named Madison has been trying to get us kicked off varsity all week! 👯‍♀️'",
+                options: [
+                  { id: "ch42_2", label: "Team up with the Twins to trap the burner account 🦁", title: "CH 42: Squad Investigation", effect: "Teamed up with Britney & Bailey to catch the leaker.", reply: "BAILEY: 'Meet us in the GYM—we're setting a decoy rumor right now!'" }
+                ]
+              }
+            ],
+            msg: "✅ CH 42 COMPLETE! Head to the GYM and tap TWINS in Chapter 43!",
+            heart: "🔍"
+          }
+        ]
+      },
+      {
+        title: "CH 43: The Decoy Rumor Trap",
+        steps: [
+          {
+            room: "gym", target: "TWINS", hint: "GYM -> Tap TWINS (Long Scene)",
+            btn: "Spring the decoy gossip trap with Britney & Bailey 👯‍♀️",
+            turns: [
+              {
+                text: "BRITNEY grins: 'We told Madison a fake rumor that Coach Miller hid the Nationals routine in the choir room—and two minutes later, ANON_LION04 posted it!'",
+                options: [
+                  { id: "ch43_1", label: "High-five the Twins: 'Genius detective work 👯‍♀️🔥'", title: "CH 43: Caught Red-Handed", effect: "Proved who was behind the anonymous gossip page.", reply: "COACH MILLER walks over holding the printed post: 'Madison already confessed and deleted the account.'" }
+                ]
+              },
+              {
+                text: "COACH MILLER looks at Elise & Anya: 'I'm letting the captains decide—how do you want to handle the apology to the squad?'",
+                options: [
+                  { id: "ch43_make_apologize", label: "Make her apologize to Katie, Claire & the squad publicly 🦁", title: "CH 43: Gossip Scandal Resolution", effect: "Madison apologized publicly and deleted the burner page.", reply: "ELISE: 'She owes Katie, Claire, and the Twins a real apology in front of everyone.'", bbD: 12, aD: 8 },
+                  { id: "ch43_forgive_grace", label: "Take the high road & let her clean the gym mats 😂", title: "CH 43: Gossip Scandal Resolution", effect: "Turned the leaker into squad mat-duty for a month.", reply: "ELISE smirks: '100 gym mats after practice for a month sounds fair to me.'", aD: 10, bbD: 10 }
+                ]
+              }
+            ],
+            msg: "✅ CH 43 COMPLETE! The gossip page is deleted forever—celebrate with BluntBarbie in Chapter 44! 💖",
+            heart: "👯‍♀️"
+          }
+        ]
+      },
+      {
+        title: "CH 44: BluntBarbie's Anniversary Toast",
+        steps: [
+          {
+            room: "sleepover", target: "KATIE", hint: "SLEEPOVER -> Tap KATIE (Long Scene)",
+            btn: "Celebrate with Katie & Claire after shutting down the rumors 💖",
+            turns: [
+              {
+                text: "KATIE raises a cherry soda bottle as CLAIRE leans on her shoulder: 'To Elise and Anya—who survived blackmail, fake boyfriends, AND a burn page without ever flinching 💖'",
+                options: [
+                  { id: "ch44_1", label: "'And to BluntBarbie—from secret Halloween kisses to power couple 💖✨'", title: "CH 44: BluntBarbie Tribute", effect: "Celebrated Katie & Claire's complete journey.", reply: "CLAIRE hugs Elise tightly: 'We never would've been brave enough to come out without you, Elise 💖'", bbD: 15 }
+                ]
+              },
+              {
+                text: "ANYA smiles softly from across the room and holds out her hand to Elise: 'Come sit with me for a minute, co-captain ❤️'",
+                options: [
+                  { id: "ch44_2", label: "Join Anya for the Chapter 45 True Series Finale ❤️👑", title: "CH 44: Final Chapter Awaits", effect: "Unlocked Chapter 45 True Finale.", reply: "You sit right beside Anya as the fairy lights glow softly around the room.", aD: 12 }
+                ]
+              }
+            ],
+            msg: "✅ CH 44 COMPLETE! Tap ANYA right next to you for the Chapter 45 True Series Finale! 👑",
+            heart: "💖"
+          }
+        ]
+      },
+      {
+        title: "CH 45: Undefeated & Unforgettable — True Finale",
+        steps: [
+          {
+            room: "sleepover", target: "ANYA", hint: "SLEEPOVER -> Tap ANYA (Grand 45-Chapter Finale!)",
+            btn: "Seal all 45 Chapters with Anya ❤️👑",
+            turns: [
+              {
+                text: "ANYA rests her head on Elise's shoulder, twisting the tiny gold lion charm on her matching bracelet: 'Forty-five chapters of drama, secrets, rumors, trophies, and late-night talks—and I wouldn't trade a single second.'",
+                options: [
+                  { id: "ch45_1", label: "'Same here, captain. You're my favorite story ❤️'", title: "CH 45: Heartfelt Reflection", effect: "Shared a quiet final moment with Anya.", reply: "ANYA smiles and kisses Elise softly: 'Co-captains for life, Elise ❤️'", aD: 15 }
+                ]
+              },
+              {
+                text: "KATIE, CLAIRE, BRITNEY, and BAILEY pile onto the rug with Polaroids, snacks, and your gold Nationals trophy—laughing together just like the old days, only completely free.",
+                options: [
+                  { id: "ch45_complete", label: "100% Complete ELISE OS 2004 (45/45 Chapters) 👑❤️💖", title: "CH 45: True Series Legend Achieved", effect: "Completed all 45 Chapters & Gossip Extensions of ELISE OS 2004!", reply: "👑 CONGRATULATIONS!! You completed all 45 Chapters of ELISE OS 2004! Open 🦋 CHOICES anytime to view every permanent decision you made! ❤️💖👯‍♀️🏆", aD: 25, bbD: 25 }
+                ]
+              }
+            ],
+            msg: "👑 ALL 45 CHAPTERS COMPLETE!! Anya × Elise & BluntBarbie — Forever Legends! ❤️💖🏆",
+            heart: "👑", unlockAE: true, unlockBB: true
+          }
+        ]
+      }
+    );
+
+    const chTop = document.querySelector("#inner-chapters .os-topbar span");
+    if (chTop) chTop.textContent = "📖 STORY CHAPTERS (1 → 45)";
+  }
+
+  updateHUD();
+  renderWorld();
+</script>
 </body>
 </html>
+
 
