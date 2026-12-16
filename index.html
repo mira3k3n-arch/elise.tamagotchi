@@ -1385,5 +1385,449 @@
     updateHUD();
     renderWorld();
   </script>
+<script>
+  // =====================================
+  // 15-CHAPTER EXPANSION, SMS MISSIONS & INTERACTIVE TRUTH OR DARE
+  // =====================================
+
+  // 1. Interactive Truth or Dare Engine (Plays out choices before advancing!)
+  const TOD_SCENARIOS = {
+    truth: [
+      {
+        prompt: "🍾 BOTTLE LANDS ON CLAIRE! Britney asks: 'Truth—who was the best kisser at Grace's Halloween party?!'",
+        options: [
+          {
+            label: "Jump in: 'She drank soda all night, spin again!' 🛡️",
+            reply: "CLAIRE exhales in huge relief and mouths 'Thank you!' across the room 💖 (+10% BluntBarbie)",
+            bbD: 10, aD: 0
+          },
+          {
+            label: "Wink at Claire: 'Someone with dark hair on the Lions...' 😜",
+            reply: "CLAIRE turns bright red as Katie kicks Elise's foot under the blanket! 😳💖 (+12% BluntBarbie)",
+            bbD: 12, aD: 0
+          }
+        ]
+      },
+      {
+        prompt: "🍾 BOTTLE LANDS ON ANYA! Bailey asks: 'Truth—if you weren't dating Steven, who at St. Mark's would you date?'",
+        options: [
+          {
+            label: "Tease Anya: 'Obviously her co-captain, duh!' 😜",
+            reply: "EVERYONE laughs thinking it's a joke, while Anya holds Elise's gaze for a beat too long ❤️ (+12% Anya×Elise)",
+            aD: 12, bbD: 0
+          },
+          {
+            label: "Change the subject to Regionals choreo 🦁",
+            reply: "ANYA smiles gratefully at Elise for keeping her cover intact ❤️ (+8% Anya×Elise)",
+            aD: 8, bbD: 0
+          }
+        ]
+      }
+    ],
+    dare: [
+      {
+        prompt: "🍾 BOTTLE LANDS ON KATIE! Twins dare: 'Let Claire put strawberry lip gloss on you blindfolded!'",
+        options: [
+          {
+            label: "Cheer them on & take a Polaroid 📸💖",
+            reply: "Claire's hands shake as she puts gloss on Katie—neither of them breathes the whole time! 💖 (+14% BluntBarbie)",
+            bbD: 14, aD: 0
+          }
+        ]
+      },
+      {
+        prompt: "🍾 BOTTLE LANDS ON ELISE & ANYA! Katie dares: '7 minutes in the hallway closet—no phones!'",
+        options: [
+          {
+            label: "Step inside & pull the door shut ❤️",
+            reply: "In the dark closet, Anya whispers: 'I hate pretending we're just friends' and kisses Elise's cheek ❤️ (+14% Anya×Elise)",
+            aD: 14, bbD: 0
+          }
+        ]
+      }
+    ]
+  };
+
+  window.spinTod = function(type) {
+    beep(800);
+    const pool = TOD_SCENARIOS[type];
+    const scene = pool[Math.floor(Math.random() * pool.length)];
+    const box = document.getElementById("todResult");
+
+    box.innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:8px;width:100%;">
+        <div style="color:#7a1020;">${scene.prompt}</div>
+        <div id="todChoices" style="display:flex;flex-direction:column;gap:5px;"></div>
+      </div>
+    `;
+
+    const cBox = document.getElementById("todChoices");
+    scene.options.forEach(opt => {
+      const btn = document.createElement("button");
+      btn.className = "os-btn-sm";
+      btn.style.cssText = "padding:6px;font-size:0.63rem;background:#7a1020;color:#fff;";
+      btn.textContent = opt.label;
+      btn.onclick = () => {
+        beep(900);
+        addStats(opt.aD || 0, opt.bbD || 0, 5);
+        const active = getActiveStep();
+        if (active && active.step.target === "TOD") {
+          box.innerHTML = `<div>${opt.reply}<br><br><button class="os-btn-sm" style="background:#2b9348;color:#fff;padding:6px 12px;" onclick="finishTodChapter()">CONTINUE STORY ▶</button></div>`;
+        } else {
+          box.innerHTML = `<div>${opt.reply}</div>`;
+        }
+      };
+      cBox.appendChild(btn);
+    });
+  };
+
+  window.finishTodChapter = function() {
+    togglePhoneOS(false);
+    advanceChapterStep(50);
+  };
+
+  // 2. Story-Driven SMS Hook (Allows Chapters to Require Real Text Conversations!)
+  const _origPushSms = pushSms;
+  pushSms = function(q, a, aD = 0, bbD = 0) {
+    _origPushSms(q, a, aD, bbD);
+    const active = getActiveStep();
+    if (active && active.step.target === "SMS" && active.step.contact === activeContact) {
+      setTimeout(() => {
+        togglePhoneOS(false);
+        advanceChapterStep(50);
+      }, 950);
+    }
+  };
+
+  // Inject urgent story texts into SMS_DB so texting feels vital to the plot
+  SMS_DB.anya.unshift({
+    cat: "🚨 Story Alert",
+    opts: [
+      { q: "stay calm, I'll stall Father Franklin before 3rd period ❤️", a: "you're a lifesaver co-captain, meet me at bleachers after ❤️", aD: 10 },
+      { q: "delete our old messages just in case Lisbeth snoops!", a: "already cleared my inbox ❤️", aD: 8 }
+    ]
+  });
+  SMS_DB.claire.unshift({
+    cat: "🚨 Story Alert",
+    opts: [
+      { q: "I got the Polaroid back from Lisbeth—you & Katie are safe 💖", a: "OMG ELISE I OWE YOU MY LIFE 💖😭", bbD: 12 }
+    ]
+  });
+  SMS_DB.twins.unshift({
+    cat: "🚨 Story Alert",
+    opts: [
+      { q: "swap our Nationals hotel keys so Anya & I get Room 204 🏨", a: "BRITNEY & BAILEY: DONE!! Room 204 is yours co-captain 👯‍♀️🔑", aD: 10 }
+    ]
+  });
+
+  // 3. Expanded 15-Chapter Story Arc (Longer Pacing + Text Missions + Coming Out)
+  CHAPTERS.length = 0;
+  CHAPTERS.push(
+    {
+      title: "CH 1: The Dropped Bracelet Note",
+      steps: [
+        {
+          room: "hallway", target: "ANYA", hint: "HALL -> Tap ANYA",
+          btn: "Notice Anya panicking near Steven 👀",
+          turns: [{
+            text: "ANYA (Whispering fast): 'Elise, a folded note fell out of my locker right by Steven's shoe! How do we handle this?!'",
+            options: [
+              { id: "trick_steven", label: "Trick Steven away smoothly 🙄", title: "CH 1: Dropped Note", effect: "Steven trusts Elise, but Lisbeth noticed.", reply: "ELISE: 'Hey Steven, Coach Miller was looking for you by the gym.' STEVEN: 'Thanks Elise!' *Walks off*", tr: ["steven", 10], aD: 5 },
+              { id: "drop_books", label: "Drop books over it loudly 📚", title: "CH 1: Dropped Note", effect: "Steven is suspicious, but Lisbeth missed it.", reply: "ELISE slams her binder over the note! STEVEN: 'Whoa, you okay?' ELISE: 'All good!'", tr: ["steven", -8], aD: 6 }
+            ]
+          }],
+          msg: "Steven is gone—quickly tap ANYA'S LOCKER to pocket the note!", aD: 3
+        },
+        {
+          room: "hallway", target: "LOCKER", hint: "HALL -> Tap ANYA'S LOCKER",
+          btn: "Swipe the folded note off the floor 💌",
+          msg: "Note secured! Meet ANYA behind the BLEACHERS where nobody can eavesdrop.", aD: 5, heart: "💌"
+        },
+        {
+          room: "bleachers", target: "ANYA", hint: "BLEACHERS -> Tap ANYA",
+          btn: "Hand Anya the note & talk ❤️",
+          turns: [{
+            text: () => (state.choicesMade.ch1 && state.choicesMade.ch1.id === "trick_steven")
+              ? "ANYA: 'That was smooth, though I saw Lisbeth watching us from the corner...'"
+              : "ANYA: 'Steven looked weirdly confused, but at least nobody saw the note...'",
+            options: [
+              { id: "promise_careful", label: "Promise to be extra careful ❤️", title: "CH 1: Promise to Anya", effect: "Anya feels safe and trusts Elise.", reply: "ANYA smiles softly: 'Thank you for always protecting us, co-captain ❤️'", aD: 9, tr: ["anya", 8] },
+              { id: "tease_fearless", label: "Tell her St. Mark's can't scare us 🔥", title: "CH 1: Promise to Anya", effect: "Anya admires Elise's boldness.", reply: "ANYA blushes: 'How are you always so fearless, Elise? ❤️'", aD: 10, tr: ["anya", 6] }
+            ]
+          }],
+          msg: "✅ CH 1 COMPLETE!", heart: "❤️"
+        }
+      ]
+    },
+    {
+      title: "CH 2: Rumors After Halloween",
+      steps: [
+        {
+          room: "bleachers", target: "TYLER", hint: "BLEACHERS -> Tap TYLER",
+          btn: "Handle Tyler's Halloween gossip 👀",
+          turns: [{
+            text: "TYLER: 'Yo Elise, everyone's whispering that Katie & Claire hooked up at Grace's Halloween party. What's the real story?'",
+            options: [
+              { id: "bluff_dare", label: "Call it fake & shut him down 🙄", title: "CH 2: Tyler's Gossip", effect: "Tyler drops the rumor completely.", reply: "ELISE: 'People make up garbage when they're bored, Tyler. Drop it.'", tr: ["tyler", 5], bbD: 8 },
+              { id: "redirect_lisbeth", label: "Blame Lisbeth for starting lies 🐍", title: "CH 2: Tyler's Gossip", effect: "Tyler spreads rumors against Lisbeth instead.", reply: "ELISE: 'Sounds like Lisbeth trying to stir drama before Regionals.'", tr: ["lisbeth", -12], bbD: 7 }
+            ]
+          }],
+          msg: "Go to the GYM and check on CLAIRE!"
+        },
+        {
+          room: "gym", target: "CLAIRE", hint: "GYM -> Tap CLAIRE",
+          btn: "Talk to Claire about the rumors 💖",
+          turns: [{
+            text: () => (state.choicesMade.ch2 && state.choicesMade.ch2.id === "redirect_lisbeth")
+              ? "CLAIRE: 'Everyone's talking about Lisbeth being shady instead of me and Katie! Did you do that?! 💖'"
+              : "CLAIRE: 'Tyler stopped asking questions at lunch... thank god 💖'",
+            options: [
+              { id: "keep_secret_tight", label: "Tell her to stay lowkey for now 💖", title: "CH 2: Advice to Claire", effect: "Claire plays it safe privately.", reply: "CLAIRE nods: 'You're right. Just Katie, me, and you knowing is safer 💖'", bbD: 10 },
+              { id: "encourage_bold", label: "Tell her she shouldn't be ashamed 💖", title: "CH 2: Advice to Claire", effect: "Claire gains confidence to come out.", reply: "CLAIRE smiles warmly: 'Hearing you say that makes me feel way braver, Elise 💖'", bbD: 12 }
+            ]
+          }],
+          msg: "✅ CH 2 COMPLETE!", heart: "💖"
+        }
+      ]
+    },
+    {
+      title: "CH 3: Lisbeth's Locker Room Snooping",
+      steps: [
+        {
+          room: "gym", target: "TWINS", hint: "GYM -> Tap TWINS",
+          btn: "Hear what Britney & Bailey spotted 👯‍♀️",
+          msg: "TWINS: 'Co-captain! We caught Lisbeth snooping through Anya's gym bag!' Go confront LISBETH in the HALLWAY!", tr: ["twins", 10]
+        },
+        {
+          room: "hallway", target: "LISBETH", hint: "HALL -> Tap LISBETH",
+          btn: "Confront Lisbeth about snooping 🐍",
+          turns: [{
+            text: "LISBETH (Smirking): 'Funny how protective you are over Anya's bag, Elise. What are you two hiding?'",
+            options: [
+              { id: "threaten_bench", label: "Threaten to bench her for Regionals 🔥", title: "CH 3: Confronting Lisbeth", effect: "Lisbeth backs off out of fear.", reply: "ELISE: 'Touch her stuff again and you're off the mat Friday.' LISBETH glares and steps back.", tr: ["lisbeth", -15], aD: 8 },
+              { id: "outsmart_cold", label: "Laugh it off & make her look crazy 😂", title: "CH 3: Confronting Lisbeth", effect: "Lisbeth looks paranoid in front of everyone.", reply: "ELISE: 'It's a spare scrunchie, Lisbeth. Get a hobby.' Students laugh as Lisbeth turns red.", tr: ["lisbeth", -10], aD: 10 }
+            ]
+          }],
+          msg: "✅ CH 3 COMPLETE!"
+        }
+      ]
+    },
+    {
+      title: "CH 4: Emergency Text from Anya",
+      steps: [
+        {
+          room: "bleachers", target: "ANYA", hint: "BLEACHERS -> Tap ANYA",
+          btn: "Check why Anya looks stressed 📱",
+          msg: "ANYA: 'Father Franklin wants to talk to me about the Halloween rumors! Text me on your phone right now so we get our story straight!'",
+          aD: 4
+        },
+        {
+          room: "phone", target: "SMS", contact: "anya", hint: "PHONE -> 💬 TEXTS -> ANYA (Send 🚨 Story Alert)",
+          btn: "Open Texts to Anya 💬",
+          msg: "✅ CH 4 COMPLETE! Anya gets your text in time and breezes right past Father Franklin's questions! ❤️",
+          aD: 10, heart: "📱"
+        }
+      ]
+    },
+    {
+      title: "CH 5: The 'Just Best Friends' Study Cover",
+      steps: [
+        {
+          room: "hallway", target: "STEVEN", hint: "HALL -> Tap STEVEN",
+          btn: "Handle Steven's Friday dinner plans 🙄",
+          turns: [{
+            text: "STEVEN: 'Hey Elise! Tell Anya I booked dinner for us tonight—no excuses.'",
+            options: [
+              { id: "study_alibi", label: "Use Katie & Claire's study group alibi 📚", title: "CH 5: Blocking Steven", effect: "Steven accepts the Lions study excuse.", reply: "ELISE: 'Coach made all four of us review Regionals tapes tonight.' STEVEN sighs: 'Fine.'", aD: 8 },
+              { id: "tell_him_chill", label: "Tell him to give Anya space 🙄", title: "CH 5: Blocking Steven", effect: "Steven gets annoyed, widening the rift with Anya.", reply: "ELISE: 'She's captain, Steven, she's stressed. Back off a little.' STEVEN frowns and leaves.", tr: ["steven", -12], aD: 9 }
+            ]
+          }],
+          msg: "Go to the GYM and confirm the plan with KATIE!"
+        },
+        {
+          room: "gym", target: "KATIE", hint: "GYM -> Tap KATIE",
+          btn: "Lock in the four-way alibi with Katie 💖",
+          msg: "✅ CH 5 COMPLETE! KATIE: 'Anya gets you, and I get Claire—best alibi of 2004 💖'", aD: 8, bbD: 10, heart: "💖"
+        }
+      ]
+    },
+    {
+      title: "CH 6: Sabotaged Regionals Jackets",
+      steps: [
+        {
+          room: "gym", target: "COACH", hint: "GYM -> Tap COACH MILLER",
+          btn: "Inspect the sabotaged Lions warmups 😱",
+          msg: "COACH MILLER: 'Someone ripped the rhinestones off our red Lions warmups! Fix them in ✨ BEDAZZLER on your phone!'", tr: ["coach", 6]
+        },
+        {
+          room: "phone", target: "BEDAZZLER", hint: "PHONE -> ✨ BEDAZZLER (Add 5+ gems & Show Anya)",
+          btn: "Open Bedazzler Studio ✨",
+          msg: "✅ CH 6 COMPLETE! The red Lions warmups shine brighter than ever! ✨", aD: 8, bbD: 8, heart: "✨"
+        }
+      ]
+    },
+    {
+      title: "CH 7: Sleepover Truth-or-Dare Panic",
+      steps: [
+        {
+          room: "sleepover", target: "CLAIRE", hint: "SLEEPOVER -> Tap CLAIRE",
+          btn: "Talk to Claire before Truth or Dare starts 🍾",
+          msg: "CLAIRE (Whispering): 'Britney & Bailey are spinning the bottle! Open 🍾 TRUTH/DARE on your phone and play it out without exposing us!'"
+        },
+        {
+          room: "phone", target: "TOD", hint: "PHONE -> 🍾 TRUTH/DARE (Spin & pick a choice!)",
+          btn: "Play Truth or Dare 🍾",
+          msg: "✅ CH 7 COMPLETE! You survived the sleepover bottle spin without anyone's cover blowing! 🍾", bbD: 10, heart: "🍾"
+        }
+      ]
+    },
+    {
+      title: "CH 8: The Stolen Sleepover Polaroid",
+      steps: [
+        {
+          room: "hallway", target: "LISBETH", hint: "HALL -> Tap LISBETH",
+          btn: "Catch Lisbeth holding a sleepover Polaroid 😱",
+          turns: [{
+            text: "LISBETH (Holding up a photo of Katie & Claire): 'Look what fell out of Claire's notebook... wonder what Father Franklin would say?'",
+            options: [
+              { id: "snatch_photo", label: "Snatch the Polaroid & rip it up 🔥", title: "CH 8: Stolen Polaroid", effect: "Destroyed Lisbeth's evidence completely.", reply: "ELISE snatches the photo right out of Lisbeth's hand and tears it in half! 'Try again, Lisbeth.'", tr: ["lisbeth", -15], bbD: 10 }
+            ]
+          }],
+          msg: "Evidence destroyed! Open 💬 TEXTS -> CLAIRE and let her know she's safe!"
+        },
+        {
+          room: "phone", target: "SMS", contact: "claire", hint: "PHONE -> 💬 TEXTS -> CLAIRE (Send 🚨 Story Alert)",
+          btn: "Text Claire the good news 💬",
+          msg: "✅ CH 8 COMPLETE! Claire can finally breathe again! 💖", bbD: 12, heart: "💖"
+        }
+      ]
+    },
+    {
+      title: "CH 9: 'Confide in Me' Center Showdown",
+      steps: [
+        {
+          room: "gym", target: "LISBETH", hint: "GYM -> Tap LISBETH",
+          btn: "Accept Lisbeth's choreo challenge 💃",
+          msg: "LISBETH: 'Let's see who actually hits every count of Confide in Me!' Open 📱 PHONE -> 💃 LIONS BEAT (Score 6+ Hits)!"
+        },
+        {
+          room: "phone", target: "BEAT", hint: "PHONE -> 💃 LIONS BEAT (Score 6+ Hits!)",
+          btn: "Play Lions Beat 💃",
+          msg: "✅ CH 9 COMPLETE! Coach Miller locks Elise & Anya in as center leads! 🏆", aD: 10, bbD: 6, heart: "🏆"
+        }
+      ]
+    },
+    {
+      title: "CH 10: BluntBarbie Comes Out to Elise & Anya",
+      steps: [
+        {
+          room: "sleepover", target: "KATIE", hint: "SLEEPOVER -> Tap KATIE",
+          btn: "Notice Katie & Claire holding hands 💖",
+          turns: [{
+            text: "KATIE: 'After you saved us with that Polaroid, we're done pretending around you and Anya. Claire and I are officially together 💖'",
+            options: [
+              { id: "celebrate_bb", label: "Hype them up & welcome them ❤️💖", title: "CH 10: BluntBarbie Comes Out", effect: "Katie & Claire feel completely supported.", reply: "ELISE: 'About time!! You two are made for each other.' Claire beams and hugs Elise & Anya 💖", bbD: 20, aD: 10 }
+            ]
+          }],
+          msg: "💖 COMING OUT #1 COMPLETE! BluntBarbie is out to the inner circle! 💖✨", heart: "💖", unlockBB: true
+        }
+      ]
+    },
+    {
+      title: "CH 11: Nationals Hotel Room 204 Swap",
+      steps: [
+        {
+          room: "bleachers", target: "ANYA", hint: "BLEACHERS -> Tap ANYA",
+          btn: "Plan Nationals rooming with Anya 🏨",
+          msg: "ANYA: 'Coach paired me with Lisbeth for the Nationals hotel! Text TWINS right now to swap keys for Room 204! ❤️'"
+        },
+        {
+          room: "phone", target: "SMS", contact: "twins", hint: "PHONE -> 💬 TEXTS -> TWINS (Send 🚨 Story Alert)",
+          btn: "Text Britney & Bailey 💬",
+          msg: "✅ CH 11 COMPLETE! Britney & Bailey swapped the keys—Room 204 belongs to Elise & Anya! 🏨❤️", aD: 12, heart: "🏨"
+        }
+      ]
+    },
+    {
+      title: "CH 12: Lisbeth's Audio CD Sabotage",
+      steps: [
+        {
+          room: "gym", target: "TWINS", hint: "GYM -> Tap TWINS",
+          btn: "Catch Lisbeth's CD switcheroo 💿",
+          msg: "BRITNEY & BAILEY: 'Co-captain! Lisbeth scratched our Confide in Me CD right before Regionals!' Go confront LISBETH in the HALLWAY!"
+        },
+        {
+          room: "hallway", target: "LISBETH", hint: "HALL -> Tap LISBETH",
+          btn: "Pull out Tyler's backup master CD 💿",
+          msg: "✅ CH 12 COMPLETE! ELISE holds up the backup master CD—Lisbeth's sabotage fails in front of Coach Miller! 🏆", aD: 10, bbD: 8, heart: "💿"
+        }
+      ]
+    },
+    {
+      title: "CH 13: Anya Ends It with Steven",
+      steps: [
+        {
+          room: "bleachers", target: "ANYA", hint: "BLEACHERS -> Tap ANYA",
+          btn: "Stand by Anya as she decides to end things ❤️",
+          turns: [{
+            text: "ANYA: 'Seeing Katie & Claire finally be honest made me realize I can't keep lying to Steven. Come with me to the hallway while I break up with him.'",
+            options: [
+              { id: "stand_beside_her", label: "Walk into the hallway right beside her ❤️", title: "CH 13: Standing with Anya", effect: "Anya feels unstoppable with Elise beside her.", reply: "ELISE: 'Right behind you, captain. Always.'", aD: 12 }
+            ]
+          }],
+          msg: "Go to the HALLWAY and tap STEVEN!"
+        },
+        {
+          room: "hallway", target: "STEVEN", hint: "HALL -> Tap STEVEN",
+          btn: "Back Anya up while she breaks up with Steven 🔥",
+          msg: "✅ CH 13 COMPLETE! ANYA: 'It's over, Steven. My heart isn't with you.' Steven walks away stunned as the hallway starts whispering!", aD: 15, heart: "🔥"
+        }
+      ]
+    },
+    {
+      title: "CH 14: Shutting Down St. Mark's Gossip",
+      steps: [
+        {
+          room: "hallway", target: "LISBETH", hint: "HALL -> Tap LISBETH",
+          btn: "Face Lisbeth's hallway confrontation 🐍",
+          turns: [{
+            text: "LISBETH: 'Dumping Steven right before Regionals? Everyone knows why you're really obsessed with Elise, Anya.'",
+            options: [
+              { id: "rebel_clapback", label: "Own it publicly: 'Yeah, and?' 🔥", title: "CH 14: Final Clapback", effect: "Unlocks the Fearless Rebel Finale!", reply: "ELISE smirks: 'Say whatever you want, Lisbeth. We're done hiding.' Lisbeth is left speechless.", tr: ["lisbeth", -15] },
+              { id: "captain_dignity", label: "Tell her to worry about her own routine 🦁", title: "CH 14: Final Clapback", effect: "Unlocks the Undefeated Co-Captains Finale!", reply: "ELISE: 'Focus on Friday's counts, Lisbeth. Our personal lives aren't your business.'", tr: ["lisbeth", -10] }
+            ]
+          }],
+          msg: "Lisbeth is silenced—now tap ANYA right next to you for Chapter 15!"
+        }
+      ]
+    },
+    {
+      title: "CH 15: Out & Proud Co-Captains Finale",
+      steps: [
+        {
+          room: "hallway", target: "ANYA", hint: "HALL -> Tap ANYA (Grand Finale!)",
+          btn: "Seal your story with Anya ❤️",
+          turns: [{
+            text: () => (state.choicesMade.ch14 && state.choicesMade.ch14.id === "rebel_clapback")
+              ? "👑 FEARLESS REBEL ENDING: Right in the middle of St. Mark's hallway, Anya breaks her 'no kissing on the mouth' rule, kisses Elise in front of everyone, and walks off hand-in-hand! ❤️🔥"
+              : "👑 UNDEFEATED CO-CAPTAINS ENDING: Anya smiles proudly, interlaces her fingers with Elise's in front of the whole Lions squad, and leads the team to Regionals glory! ❤️💖🏆",
+            options: [
+              { id: "finale_done", label: "Celebrate Co-Captains Forever 👑", title: "CH 15: Grand Finale Achieved", effect: "Completed all 15 chapters of St. Mark's 2004!", reply: "ALL 15 CHAPTERS COMPLETE! Check 🦋 CHOICES on your flip-phone to review your playthrough!", aD: 25, bbD: 20 }
+            ]
+          }],
+          msg: "👑 ALL 15 CHAPTERS COMPLETE! ❤️💖🏆", heart: "👑", unlockAE: true
+        }
+      ]
+    }
+  );
+
+  // Update Chapters App header to show 1 -> 15
+  const chTop = document.querySelector("#inner-chapters .os-topbar span");
+  if (chTop) chTop.textContent = "📖 STORY CHAPTERS (1 → 15)";
+
+  updateHUD();
+  renderWorld();
+</script>
 </body>
 </html>
+
