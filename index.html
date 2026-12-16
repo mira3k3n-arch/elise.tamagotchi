@@ -1828,6 +1828,603 @@
   updateHUD();
   renderWorld();
 </script>
+<script>
+  // =====================================
+  // CUSTOM ICON (icon2.png) & 18-CHAPTER GRAND EXPANSION
+  // =====================================
+
+  // 1. Set icon2.png as Browser Favicon, Mobile Home Screen Icon & Phone Top-Bar Badge
+  const iconLinks = [
+    { rel: "icon", type: "image/png", href: "icon2.png" },
+    { rel: "apple-touch-icon", href: "icon2.png" }
+  ];
+  iconLinks.forEach(cfg => {
+    const link = document.createElement("link");
+    Object.assign(link, cfg);
+    document.head.appendChild(link);
+  });
+
+  const topSpeaker = document.querySelector(".top-speaker");
+  if (topSpeaker && !document.getElementById("appIconBadge")) {
+    const badge = document.createElement("img");
+    badge.id = "appIconBadge";
+    badge.src = "icon2.png";
+    badge.alt = "App Icon";
+    badge.onerror = function() { this.style.display = "none"; };
+    badge.style.cssText = "width:22px;height:22px;border-radius:6px;border:1.5px solid #d4af37;object-fit:cover;box-shadow:0 2px 5px rgba(0,0,0,0.4);";
+    topSpeaker.prepend(badge);
+  }
+
+  // 2. Add More Truth or Dare Scenarios (Twins & Elise)
+  if (typeof TOD_SCENARIOS !== "undefined") {
+    TOD_SCENARIOS.truth.push({
+      prompt: "🍾 BOTTLE LANDS ON ELISE! Katie smirks: 'Truth—when did you first realize you liked Anya as more than a co-captain?'",
+      options: [
+        {
+          label: "Glance at Anya: 'First day we got our matching bracelets ❤️'",
+          reply: "ANYA blushes bright red and hides her face behind her pillow while Katie & Claire squeal! ❤️ (+14% Anya×Elise)",
+          aD: 14, bbD: 4
+        },
+        {
+          label: "Play it smooth: 'Let's just say Regionals practices got distracting 😜'",
+          reply: "THE SQUAD bursts out laughing while Anya smiles softly at Elise ❤️ (+11% Anya×Elise)",
+          aD: 11, bbD: 2
+        }
+      ]
+    });
+
+    TOD_SCENARIOS.dare.push({
+      prompt: "🍾 BOTTLE LANDS ON BRITNEY & BAILEY! Anya dares: 'Do our entire Confide in Me chorus blindfolded right now!'",
+      options: [
+        {
+          label: "Clap the beat & hype the Twins up 👯‍♀️🔥",
+          reply: "BRITNEY & BAILEY nail every single count blindfolded without missing a step! 👯‍♀️🏆 (+6% Both Ships)",
+          aD: 6, bbD: 6
+        }
+      ]
+    });
+  }
+
+  // 3. Add Final Victory SMS Alerts
+  if (typeof SMS_DB !== "undefined" && SMS_DB.lions) {
+    SMS_DB.lions.unshift({
+      cat: "🏆 Regionals",
+      opts: [
+        {
+          q: "WE DID IT LIONS!! REGIONALS CHAMPIONS 2004 🏆🦁❤️💖",
+          a: "BRITNEY, BAILEY, KATIE & CLAIRE: UNDEFEATED CO-CAPTAINS FOREVER!! 🎉🏆✨",
+          aD: 10, bbD: 10
+        }
+      ]
+    });
+  }
+
+  // 4. Extend Story to 18 Full Chapters (Post-Coming Out + Regionals Championship + Victory Sleepover)
+  if (typeof CHAPTERS !== "undefined") {
+    // Update Chapter 15 transition so it leads naturally into Chapters 16, 17 & 18
+    const ch15 = CHAPTERS.find(c => c.title.startsWith("CH 15"));
+    if (ch15 && ch15.steps[0]) {
+      ch15.title = "CH 15: Out & Proud in the Hallway";
+      ch15.steps[0].msg = "✅ CH 15 COMPLETE! You and Anya are officially out—now face the first morning at St. Mark's in Chapter 16! ❤️💖";
+      ch15.steps[0].turns[0].options[0].reply = "Anya holds Elise's hand right in front of St. Mark's! Next up: Chapter 16 — The Morning After!";
+    }
+
+    // Add Chapters 16, 17, and 18
+    CHAPTERS.push(
+      {
+        title: "CH 16: First Out & Proud Morning",
+        steps: [
+          {
+            room: "hallway", target: "STEVEN", hint: "HALL -> Walk past STEVEN with Anya",
+            btn: "Walk past Steven holding Anya's hand ❤️",
+            turns: [{
+              text: "STEVEN stares at Elise & Anya's laced fingers in total disbelief: 'So... it was Elise this whole time?!'",
+              options: [
+                {
+                  id: "ch16_unbothered",
+                  label: "Smile calmly: 'Take care of yourself, Steven.' ❤️",
+                  title: "CH 16: Facing Steven After Coming Out",
+                  effect: "Left Steven speechless with zero drama.",
+                  reply: "ELISE & ANYA walk right past him unbothered while Katie & Claire give you a thumbs-up from the lockers! ❤️💖",
+                  aD: 12, bbD: 6
+                }
+              ]
+            }],
+            msg: "Steven is officially in the rearview mirror—head to the GYM for Regionals warmups!",
+            aD: 5, heart: "❤️"
+          },
+          {
+            room: "gym", target: "COACH", hint: "GYM -> Tap COACH MILLER",
+            btn: "Report to Coach Miller before Regionals 🦁",
+            turns: [{
+              text: "COACH MILLER: 'Ignore the hallway whispers today, captains. Focus on the mat—take us to Nationals!'",
+              options: [
+                {
+                  id: "ch16_ready",
+                  label: "Promise Coach a flawless Regionals routine 🏆",
+                  title: "CH 16: Coach Miller's Pep Talk",
+                  effect: "Squad morale hits 100% heading into Regionals.",
+                  reply: "ELISE: 'Nobody's touching the Lions today, Coach.'",
+                  tr: ["coach", 15], aD: 6
+                }
+              ]
+            }],
+            msg: "✅ CH 16 COMPLETE! Time for the Regionals Championship routine in Chapter 17!",
+            heart: "🦁"
+          }
+        ]
+      },
+      {
+        title: "CH 17: Regionals Championship Mat",
+        steps: [
+          {
+            room: "gym", target: "ANYA", hint: "GYM -> Tap ANYA on the Mat",
+            btn: "Lock eyes with Anya before the music starts ❤️",
+            turns: [{
+              text: "ANYA squeezes Elise's hand right before taking center stage: 'No more secrets, co-captain. Let's win this.'",
+              options: [
+                {
+                  id: "ch17_dance",
+                  label: "Hit the floor for 'Confide in Me' 💃🔥",
+                  title: "CH 17: Regionals Championship Performance",
+                  effect: "Stepped onto the Regionals floor as out & proud co-captains.",
+                  reply: "The crowd roars as 'Confide in Me' starts—open 💃 LIONS BEAT and score 6+ hits to win the trophy!",
+                  aD: 10
+                }
+              ]
+            }],
+            msg: "Open 📱 PHONE -> 💃 LIONS BEAT and hit 6+ notes to win Regionals!"
+          },
+          {
+            room: "phone", target: "BEAT", hint: "PHONE -> 💃 LIONS BEAT (Score 6+ Hits!)",
+            btn: "Perform Championship Routine 💃",
+            msg: "🏆 REGIONALS CHAMPIONS!! First place trophy belongs to St. Mark's Lions! Send the victory text in 💬 TEXTS -> LIONS!",
+            aD: 15, bbD: 15, heart: "🏆"
+          },
+          {
+            room: "phone", target: "SMS", contact: "lions", hint: "PHONE -> 💬 TEXTS -> LIONS (Send 🏆 Regionals Alert)",
+            btn: "Celebrate in the Lions Group Chat 💬",
+            msg: "✅ CH 17 COMPLETE! Head to the SLEEPOVER for the Chapter 18 Victory Party!",
+            aD: 8, bbD: 8, heart: "🎉"
+          }
+        ]
+      },
+      {
+        title: "CH 18: Victory Sleepover & Legacy",
+        steps: [
+          {
+            room: "sleepover", target: "CLAIRE", hint: "SLEEPOVER -> Tap CLAIRE",
+            btn: "Toast with Katie & Claire 💖",
+            turns: [{
+              text: "CLAIRE leans against Katie holding the Regionals trophy: 'Best senior year ever—thank you for helping us stop hiding, Elise 💖'",
+              options: [
+                {
+                  id: "ch18_bb_toast",
+                  label: "Toast to BluntBarbie & undefeated Lions 🥂💖",
+                  title: "CH 18: Victory Sleepover Toast",
+                  effect: "BluntBarbie & Anya×Elise are St. Mark's iconic power couples.",
+                  reply: "KATIE, CLAIRE, BRITNEY & BAILEY raise their cherry sodas: 'TO CO-CAPTAINS FOREVER!!' 💖✨",
+                  bbD: 15
+                }
+              ]
+            }],
+            msg: "Now tap ANYA right next to you for the true series finale!"
+          },
+          {
+            room: "sleepover", target: "ANYA", hint: "SLEEPOVER -> Tap ANYA (True Finale!)",
+            btn: "Celebrate with Anya under the fairy lights ❤️",
+            turns: [{
+              text: "ANYA smiles under the pink sleepover fairy lights, holding the Regionals trophy in one hand and Elise's hand in the other: 'We won the trophy, kept our squad together, and didn't have to hide who we love. Ready for Nationals, co-captain? ❤️'",
+              options: [
+                {
+                  id: "ch18_true_end",
+                  label: "Kiss Anya & lock in your St. Mark's Legacy 👑❤️",
+                  title: "CH 18: True Series Finale Achieved",
+                  effect: "100% Completed all 18 Chapters of ELISE OS 2004!",
+                  reply: "👑 CONGRATULATIONS! You completed all 18 Chapters of ELISE OS 2004! Check 🦋 CHOICES to see your complete story legacy! ❤️💖🏆",
+                  aD: 25, bbD: 25
+                }
+              ]
+            }],
+            msg: "👑 ALL 18 CHAPTERS COMPLETE! St. Mark's Lions Legends Forever! ❤️💖🏆",
+            heart: "👑", unlockAE: true, unlockBB: true
+          }
+        ]
+      }
+    );
+
+    const chTop = document.querySelector("#inner-chapters .os-topbar span");
+    if (chTop) chTop.textContent = "📖 STORY CHAPTERS (1 → 18)";
+  }
+
+  updateHUD();
+  renderWorld();
+</script>
+<script>
+  // =====================================
+  // CHAPTERS 19 TO 30: NATIONALS & SENIOR LEGACY (LONG DIALOGUE SCENES)
+  // =====================================
+
+  if (typeof CHAPTERS !== "undefined") {
+    // Update Chapter 18's ending message so it flows smoothly into Chapter 19
+    const ch18 = CHAPTERS.find(c => c.title.startsWith("CH 18"));
+    if (ch18 && ch18.steps[1]) {
+      ch18.title = "CH 18: Regionals Victory Sleepover";
+      ch18.steps[1].msg = "✅ CH 18 COMPLETE! Regionals is won—now the road to Nationals begins in Chapter 19! 🏆";
+      ch18.steps[1].turns[0].options[0].reply = "Anya smiles softly under the fairy lights: 'Nationals is next, co-captain... and we're going completely out and proud ❤️'";
+    }
+
+    // Push Chapters 19 through 30 (Dialogue-Rich, Multi-Turn Scenes)
+    CHAPTERS.push(
+      {
+        title: "CH 19: Father Franklin's Warning",
+        steps: [
+          {
+            room: "hallway", target: "ANYA", hint: "HALL -> Tap ANYA (Long Scene)",
+            btn: "Stand beside Anya outside the office ❤️",
+            turns: [
+              {
+                text: "ANYA (Taking a deep breath outside the main office): 'Father Franklin just called me in. He said someone complained about \"inappropriate displays\" in the hallway.'",
+                options: [
+                  { id: "ch19_1a", label: "Hold her hand tighter: 'We didn't break a single rule.' ❤️", title: "CH 19: Facing Administration", effect: "Elise stood firm against unfair double standards.", reply: "ELISE: 'Straight couples make out by the lockers every day, Anya. Holding my girlfriend's hand isn't a crime.'", aD: 8 },
+                  { id: "ch19_1b", label: "Stay calm: 'Let me come in with you.' ❤️", title: "CH 19: Facing Administration", effect: "Elise backed Anya up directly.", reply: "ELISE: 'If he wants to lecture the Lions' captain, he can talk to both co-captains.'", aD: 8 }
+                ]
+              },
+              {
+                text: "ANYA smiles, all her nervousness melting away: 'You know, six months ago I would've panicked and hidden behind the bleachers again.'",
+                options: [
+                  { id: "ch19_2", label: "'We're done hiding, captain.' ❤️", title: "CH 19: Growth Together", effect: "Anya & Elise are completely unshakeable.", reply: "ANYA: 'We walked in, told him our grades and Regionals trophy speak for themselves, and walked right out.'", aD: 8 }
+                ]
+              },
+              {
+                text: "ELISE: 'Wait—you already went in?! What did he say?!' ANYA grins: 'He realized Coach Miller would riot if he benched both captains before Nationals.'",
+                options: [
+                  { id: "ch19_3", label: "Laugh & pull Anya into a side hug 😂❤️", title: "CH 19: Victory at St. Mark's", effect: "St. Mark's backed down completely.", reply: "ANYA laughs: 'Nobody's taking our spots, co-captain ❤️'", aD: 10 }
+                ]
+              }
+            ],
+            msg: "✅ CH 19 COMPLETE! Administration backed down—now see what Lisbeth tries in Chapter 20!",
+            aD: 6, heart: "❤️"
+          }
+        ]
+      },
+      {
+        title: "CH 20: Lisbeth's Last Desperate Move",
+        steps: [
+          {
+            room: "gym", target: "LISBETH", hint: "GYM -> Tap LISBETH (Long Scene)",
+            btn: "Hear Lisbeth's last-ditch scheme 🐍",
+            turns: [
+              {
+                text: "LISBETH (Arms crossed in the center of the gym): 'Since Father Franklin won't do anything, I told Coach Miller that team morale is distracted by your little romance.'",
+                options: [
+                  { id: "ch20_1", label: "Look around at the squad: 'Ask them yourself.' 🦁", title: "CH 20: Squad Loyalty Test", effect: "Elise let the Lions squad speak for themselves.", reply: "ELISE doesn't even raise her voice—she just looks at Katie, Claire, Britney, and Bailey.", tr: ["lisbeth", -10] }
+                ]
+              },
+              {
+                text: "BRITNEY steps forward: 'Literally the only distraction on this team is you complaining every practice, Lisbeth.' BAILEY nods: 'Period.'",
+                options: [
+                  { id: "ch20_2", label: "Let Katie & Claire chime in too 💖", title: "CH 20: Squad Solidarity", effect: "The entire Lions team united behind Elise & Anya.", reply: "KATIE: 'Elise and Anya carried us to a Regionals trophy. Back off.' CLAIRE: 'Yeah, what she said!'", bbD: 8 }
+                ]
+              },
+              {
+                text: "COACH MILLER blows her whistle: 'Enough! Lisbeth, either dance in the back row with a good attitude or stay home from Nationals. Your choice.'",
+                options: [
+                  { id: "ch20_3", label: "Give Lisbeth a calm nod & start warmups 🏆", title: "CH 20: Undisputed Leaders", effect: "Lisbeth finally accepted defeat.", reply: "LISBETH swallows her pride and quietly walks to the back row. The drama is officially over.", tr: ["coach", 10], aD: 8 }
+                ]
+              }
+            ],
+            msg: "✅ CH 20 COMPLETE! The entire Lions squad has your back—next up: BluntBarbie's big day in Chapter 21!",
+            heart: "🦁"
+          }
+        ]
+      },
+      {
+        title: "CH 21: BluntBarbie's First Public Date",
+        steps: [
+          {
+            room: "hallway", target: "CLAIRE", hint: "HALL -> Tap CLAIRE (Long Scene)",
+            btn: "Help Katie & Claire go public at school 💖",
+            turns: [
+              {
+                text: "CLAIRE (Adjusting Katie's oversized red Lions hoodie): 'Elise... Katie wants to hold hands walking to lunch today, and my heart is beating at 200 mph.'",
+                options: [
+                  { id: "ch21_1", label: "'You two are already wearing matching outfits, Barbie 😂💖'", title: "CH 21: Hyping BluntBarbie", effect: "Made Claire laugh away her nerves.", reply: "CLAIRE giggles: 'Okay fair point! When you say it like that, everyone probably already guessed.'", bbD: 10 }
+                ]
+              },
+              {
+                text: "KATIE walks up, slips her hand into Claire's, and looks at Elise: 'Look at us—taking notes from the co-captains.'",
+                options: [
+                  { id: "ch21_2", label: "Walk beside them with Anya like a double date ❤️💖", title: "CH 21: St. Mark's Power Couples", effect: "Anya×Elise and BluntBarbie walked the halls together.", reply: "ANYA links arms with Elise right next to Katie & Claire—all four of you own the hallway!", aD: 8, bbD: 12 }
+                ]
+              },
+              {
+                text: "TYLER passes by and blinks twice: 'Wait... Katie and Claire too?!' KATIE smirks: 'Keep walking, Tyler.' TYLER laughs: 'Congrats guys, seriously.'",
+                options: [
+                  { id: "ch21_3", label: "Celebrate BluntBarbie being 100% out! 💖✨", title: "CH 21: BluntBarbie Public", effect: "BluntBarbie is officially out to the entire school.", reply: "CLAIRE beams brighter than ever: 'That was way less scary than I thought 💖'", bbD: 12 }
+                ]
+              }
+            ],
+            msg: "✅ CH 21 COMPLETE! Both couples are completely out at St. Mark's! Next: Packing for Nationals in Chapter 22!",
+            heart: "💖"
+          }
+        ]
+      },
+      {
+        title: "CH 22: Packing for Nationals Sleepover",
+        steps: [
+          {
+            room: "sleepover", target: "KATIE", hint: "SLEEPOVER -> Tap KATIE (Long Scene)",
+            btn: "Pack bags & talk late into the night 🧳",
+            turns: [
+              {
+                text: "KATIE (Stuffing glittery hairspray into her duffel bag): 'Can you believe we actually leave on the charter bus for Nationals tomorrow morning?!'",
+                options: [
+                  { id: "ch22_1", label: "'Four days away from St. Mark's rules & bells 🙌'", title: "CH 22: Nationals Excitement", effect: "Hyped up the squad for the road trip.", reply: "CLAIRE: 'Plus no parents, no curfews, and hotel room hangouts!'", bbD: 8 }
+                ]
+              },
+              {
+                text: "ANYA sits on the bed next to Elise, inspecting their matching bracelets: 'Remember when we had to whisper in empty stairwells just to talk for two minutes?'",
+                options: [
+                  { id: "ch22_2", label: "'And now we're sharing Room 204 at Nationals ❤️'", title: "CH 22: Room 204 Anticipation", effect: "Deepened Anya & Elise's bond before the trip.", reply: "ANYA blushes and leans against Elise's shoulder: 'Best trade the Twins ever made ❤️'", aD: 12 }
+                ]
+              },
+              {
+                text: "CLAIRE yawns: 'Okay, everyone get some sleep before Coach Miller makes us run laps at 6 AM!'",
+                options: [
+                  { id: "ch22_3", label: "Turn off the fairy lights & get ready for the trip ✨", title: "CH 22: Ready for Nationals", effect: "Squad is rested and packed for Nationals.", reply: "You drift off smiling—tomorrow, the Lions hit the road!", aD: 6, bbD: 6 }
+                ]
+              }
+            ],
+            msg: "✅ CH 22 COMPLETE! All packed for Nationals—hop on the bus in Chapter 23!",
+            heart: "🧳"
+          }
+        ]
+      },
+      {
+        title: "CH 23: The Nationals Charter Bus",
+        steps: [
+          {
+            room: "bleachers", target: "ANYA", hint: "BLEACHERS (Bus Stop) -> Tap ANYA (Long Scene)",
+            btn: "Share headphones with Anya on the bus 🎧",
+            turns: [
+              {
+                text: "ANYA hands Elise one side of her silver Sony Walkman headphones: 'I burned a road-trip mixtape—track four is our song.'",
+                options: [
+                  { id: "ch23_1", label: "Rest your head on Anya's shoulder & listen ❤️", title: "CH 23: Bus Ride Mixtape", effect: "Shared a quiet romantic bus ride with Anya.", reply: "ANYA interlaces her fingers with Elise's under her Lions jacket as 'Confide in Me' plays softly ❤️", aD: 12 }
+                ]
+              },
+              {
+                text: "Two rows back, Claire is fast asleep on Katie's shoulder while Katie tries not to move a muscle so she doesn't wake her.",
+                options: [
+                  { id: "ch23_2", label: "Snap a sneaky Polaroid of sleeping BluntBarbie 📸💖", title: "CH 23: Bus Polaroid", effect: "Captured an iconic BluntBarbie road-trip memory.", reply: "KATIE mouths 'I'm gonna get you back for that' while smiling down at Claire 💖", bbD: 10 }
+                ]
+              },
+              {
+                text: "COACH MILLER stands up at the front of the bus: 'Eyes up, Lions! Welcome to the Nationals Hotel!'",
+                options: [
+                  { id: "ch23_3", label: "Grab your bags & head for Room 204 🏨", title: "CH 23: Arrived at Nationals", effect: "Arrived at the Nationals hotel.", reply: "The lobby is packed with rival dance teams—and the Lions look unstoppable!", aD: 6 }
+                ]
+              }
+            ],
+            msg: "✅ CH 23 COMPLETE! Welcome to Nationals—unlock Room 204 in Chapter 24!",
+            heart: "🎧"
+          }
+        ]
+      },
+      {
+        title: "CH 24: Checking Into Room 204",
+        steps: [
+          {
+            room: "sleepover", target: "ANYA", hint: "SLEEPOVER (Room 204) -> Tap ANYA (Long Scene)",
+            btn: "Unlock Room 204 with Anya 🔑❤️",
+            turns: [
+              {
+                text: "ELISE clicks the deadbolt shut on Room 204 and tosses the keycard onto the dresser. ANYA spins around: 'No hallway monitors, no Steven, no Father Franklin—just us.'",
+                options: [
+                  { id: "ch24_1", label: "Pull Anya into a real kiss without looking over your shoulder ❤️", title: "CH 24: Alone in Room 204", effect: "Anya & Elise finally had complete privacy.", reply: "ANYA melts into the kiss, laughing softly against Elise's lips: 'I could get very used to this ❤️'", aD: 15 }
+                ]
+              },
+              {
+                text: "A knock echoes at the door—it's BRITNEY & BAILEY holding room-service sodas: 'Just checking that Room 204 is up to co-captain standards! 👯‍♀️'",
+                options: [
+                  { id: "ch24_2", label: "Thank the Twins for the key swap 👯‍♀️🥤", title: "CH 24: Twins Room Service", effect: "Twins kept watch over the hallway.", reply: "BAILEY: 'We're right across the hall in 205 if Coach does bed checks!' *Winks and leaves*", tr: ["twins", 10] }
+                ]
+              },
+              {
+                text: "ANYA opens the sliding glass door to the hotel balcony overlooking the city lights: 'Come out here for a minute, Elise.'",
+                options: [
+                  { id: "ch24_3", label: "Step out onto the balcony with Anya 🌃❤️", title: "CH 24: Balcony Night", effect: "Set up a deep midnight talk with Anya.", reply: "The night air is warm and quiet—perfect for talking about everything ahead.", aD: 8 }
+                ]
+              }
+            ],
+            msg: "✅ CH 24 COMPLETE! Continue your midnight balcony talk with Anya in Chapter 25!",
+            heart: "🔑"
+          }
+        ]
+      },
+      {
+        title: "CH 25: Midnight Balcony Confession",
+        steps: [
+          {
+            room: "bleachers", target: "ANYA", hint: "BLEACHERS (Balcony) -> Tap ANYA (Deep 4-Turn Talk)",
+            btn: "Talk about life after graduation ❤️",
+            turns: [
+              {
+                text: "ANYA (Leaning on the balcony railing): 'Elise... when senior year ends in a few months, I don't want us to just be a high school memory.'",
+                options: [
+                  { id: "ch25_1", label: "'You're stuck with me way past graduation, Anya ❤️'", title: "CH 25: Future Promise", effect: "Committed to staying together after high school.", reply: "ANYA's eyes light up: 'Really? Even if we end up at different colleges?'", aD: 12 }
+                ]
+              },
+              {
+                text: "ELISE: 'Whether it's weekend road trips, late-night phone calls, or sharing an apartment—I'm not going anywhere.'",
+                options: [
+                  { id: "ch25_2", label: "Show her your matching bracelet ❤️", title: "CH 25: Matching Bracelets Forever", effect: "Reaffirmed your promise to Anya.", reply: "ANYA traces the bracelet on Elise's wrist: 'Then it's a promise. Co-captains for life ❤️'", aD: 12 }
+                ]
+              },
+              {
+                text: "ANYA rests her head on Elise's chest: 'Thank you for never giving up on me when I was too scared to be honest.'",
+                options: [
+                  { id: "ch25_3", label: "Kiss the top of her head & head inside to rest ❤️", title: "CH 25: Unbreakable Bond", effect: "Anya×Elise reached 100% emotional trust.", reply: "Tomorrow is Nationals Semi-Finals—and nothing can shake you.", aD: 10 }
+                ]
+              }
+            ],
+            msg: "✅ CH 25 COMPLETE! Nationals Semi-Finals begin in Chapter 26!",
+            heart: "🌃"
+          }
+        ]
+      },
+      {
+        title: "CH 26: Nationals Semi-Finals",
+        steps: [
+          {
+            room: "gym", target: "COACH", hint: "GYM (Nationals Arena) -> Tap COACH MILLER",
+            btn: "Gather the Lions for Semi-Finals 🦁",
+            turns: [
+              {
+                text: "COACH MILLER: 'This arena is huge, Lions. Breathe, trust your training, and show the judges what St. Mark's is made of!'",
+                options: [
+                  { id: "ch26_1", label: "Lead the pre-show Lions huddle with Anya 🔥", title: "CH 26: Semi-Finals Huddle", effect: "Led an unforgettable pre-show huddle.", reply: "ELISE & ANYA: 'Hands in! One, two, three—LIONS!!' The whole arena hears your chant!", aD: 8, bbD: 8 }
+                ]
+              }
+            ],
+            msg: "Open 📱 PHONE -> 💃 LIONS BEAT and score 6+ hits to advance to the Nationals Finals!"
+          },
+          {
+            room: "phone", target: "BEAT", hint: "PHONE -> 💃 LIONS BEAT (Score 6+ Hits!)",
+            btn: "Dance Nationals Semi-Finals 💃",
+            msg: "✅ CH 26 COMPLETE! Standing ovation!! St. Mark's Lions advance to the Nationals Championship Finals! 🏆",
+            aD: 12, bbD: 12, heart: "🔥"
+          }
+        ]
+      },
+      {
+        title: "CH 27: Shutting Down the Defending Champs",
+        steps: [
+          {
+            room: "hallway", target: "KATIE", hint: "HALL (Backstage) -> Tap KATIE (Long Scene)",
+            btn: "Back up Katie & Claire against rival trash talk 😤",
+            turns: [
+              {
+                text: "KATIE (Stepping between Claire and the reigning champions from Westlake Prep): 'Say that about our choreography one more time.'",
+                options: [
+                  { id: "ch27_1", label: "Step right beside Katie: 'Save it for the scoreboard.' 🔥", title: "CH 27: Backstage Confrontation", effect: "Intimidated Westlake Prep calmly.", reply: "ELISE's deadpan stare makes Westlake's captain step back immediately. CLAIRE whispers: 'Iconic 💖'", bbD: 12, aD: 6 }
+                ]
+              },
+              {
+                text: "BRITNEY & BAILEY walk up holding the Finals lineup sheet: 'Guess who goes last in the prime-time slot tonight? ST. MARK'S LIONS! 👯‍♀️🏆'",
+                options: [
+                  { id: "ch27_2", label: "High-five the whole squad 🙌🦁", title: "CH 27: Prime-Time Slot", effect: "Secured the final headline slot at Nationals.", reply: "ANYA grins: 'They saved the best for last, co-captain ❤️'", aD: 8, bbD: 8 }
+                ]
+              }
+            ],
+            msg: "✅ CH 27 COMPLETE! It's time for the Nationals Championship Finals in Chapter 28!",
+            heart: "🏆"
+          }
+        ]
+      },
+      {
+        title: "CH 28: Nationals Championship Finals",
+        steps: [
+          {
+            room: "gym", target: "ANYA", hint: "GYM (Finals Stage) -> Tap ANYA",
+            btn: "Take center stage with Anya for Finals ❤️",
+            turns: [
+              {
+                text: "ANYA looks out at the arena spotlight, then smiles at Elise: 'Ready to make history, co-captain?'",
+                options: [
+                  { id: "ch28_1", label: "'Born ready, captain. Let's bring it home ❤️🔥'", title: "CH 28: Finals Curtain Call", effect: "Delivered a legendary Nationals Finals duet.", reply: "The music drops—open 💃 LIONS BEAT and hit 6+ notes to win Nationals!", aD: 12 }
+                ]
+              }
+            ],
+            msg: "Open 📱 PHONE -> 💃 LIONS BEAT and score 6+ hits to win the National Championship!"
+          },
+          {
+            room: "phone", target: "BEAT", hint: "PHONE -> 💃 LIONS BEAT (Score 6+ Hits!)",
+            btn: "Win the National Championship 💃",
+            msg: "👑 NATIONAL CHAMPIONS 2004!! Confetti rains down on St. Mark's Lions! Celebrate in Chapter 29! 🏆🎉",
+            aD: 15, bbD: 15, heart: "👑"
+          }
+        ]
+      },
+      {
+        title: "CH 29: National Champions Trophy Night",
+        steps: [
+          {
+            room: "sleepover", target: "CLAIRE", hint: "SLEEPOVER (Trophy Party) -> Tap CLAIRE (Long Scene)",
+            btn: "Celebrate with the National Champions 🏆",
+            turns: [
+              {
+                text: "CLAIRE holds up the giant gold Nationals trophy while Katie wraps an arm around her waist: 'First place in the entire country!! Somebody pinch me!! 💖🏆'",
+                options: [
+                  { id: "ch29_1", label: "'You two killed every single count out there! 💖'", title: "CH 29: Trophy Celebration", effect: "Celebrated BluntBarbie's Nationals victory.", reply: "KATIE laughs: 'Only because Claire was trying to show off for me in the front row 😳💖'", bbD: 15 }
+                ]
+              },
+              {
+                text: "BRITNEY & BAILEY burst in with pizza boxes and sodas: 'CO-CAPTAINS!! Coach Miller said no curfew tonight—we're officially legends! 👯‍♀️🍕'",
+                options: [
+                  { id: "ch29_2", label: "Toast to the greatest squad of 2004 🥂🦁", title: "CH 29: Squad Toast", effect: "Immortalized the 2004 Lions squad.", reply: "ANYA raises her soda next to Elise: 'To the Lions—and to never hiding again ❤️'", aD: 12, bbD: 10 }
+                ]
+              },
+              {
+                text: "Once the party winds down back home in St. Mark's, Anya texts you: 'Meet me behind the bleachers at sunset? One last time before graduation ❤️'",
+                options: [
+                  { id: "ch29_3", label: "Head to the Bleachers for the Grand Epilogue ❤️", title: "CH 29: Sunset Invitation", effect: "Unlocked the Chapter 30 Grand Epilogue.", reply: "You grab your red Lions jacket and walk toward the bleachers as the sun sets.", aD: 8 }
+                ]
+              }
+            ],
+            msg: "✅ CH 29 COMPLETE! Go to the BLEACHERS and tap ANYA for the Chapter 30 Grand Epilogue!",
+            heart: "🏆"
+          }
+        ]
+      },
+      {
+        title: "CH 30: Senior Sunset & Forever Co-Captains",
+        steps: [
+          {
+            room: "bleachers", target: "ANYA", hint: "BLEACHERS -> Tap ANYA (5-Turn Grand Epilogue!)",
+            btn: "Meet Anya at sunset where it all began ❤️",
+            turns: [
+              {
+                text: "ANYA is sitting on the top bleacher in the golden sunset light, wearing her Lions jacket and smiling as Elise climbs up beside her.",
+                options: [
+                  { id: "ch30_1", label: "Sit close & look out over St. Mark's field ❤️", title: "CH 30: Where It All Started", effect: "Returned to the bleachers where your secret began.", reply: "ANYA: 'Hard to believe this used to be the only place we could even look at each other without worrying who was watching.'", aD: 10 }
+                ]
+              },
+              {
+                text: "ELISE: 'We survived Lisbeth's blackmail, Steven's drama, Father Franklin's lectures, and still brought home a National trophy.'",
+                options: [
+                  { id: "ch30_2", label: "'And we helped Katie & Claire come out too 💖'", title: "CH 30: Helping BluntBarbie", effect: "Remembered helping BluntBarbie find their courage.", reply: "ANYA laughs: 'BluntBarbie is already planning double dates for freshman year of college! 💖'", bbD: 15 }
+                ]
+              },
+              {
+                text: "ANYA turns to face Elise, holding both of Elise's hands in hers: 'Thank you for being my co-captain, my best friend, and the best thing that ever happened to me at St. Mark's.'",
+                options: [
+                  { id: "ch30_3", label: "'I love you, Anya. Always have ❤️'", title: "CH 30: Saying I Love You", effect: "Confessed your love at sunset.", reply: "ANYA's eyes shine with happy tears: 'I love you too, Elise. So much ❤️'", aD: 20 }
+                ]
+              },
+              {
+                text: "As the stadium lights flicker on in the twilight, Anya pulls Elise in for a slow, unhurried kiss—no rules, no hiding, just the two of them.",
+                options: [
+                  { id: "ch30_4", label: "Complete ELISE OS 2004 (30/30 Chapters) 👑❤️💖", title: "CH 30: True Series Grand Finale", effect: "100% Completed all 30 Chapters of ELISE OS 2004!", reply: "👑 CONGRATULATIONS!! You completed all 30 Chapters of ELISE OS 2004! Open 🦋 CHOICES anytime to relive every decision you made! ❤️💖🏆", aD: 25, bbD: 25 }
+                ]
+              }
+            ],
+            msg: "👑 ALL 30 CHAPTERS COMPLETE!! Anya × Elise & BluntBarbie — St. Mark's Legends Forever! ❤️💖🏆",
+            heart: "👑", unlockAE: true, unlockBB: true
+          }
+        ]
+      }
+    );
+
+    const chTop = document.querySelector("#inner-chapters .os-topbar span");
+    if (chTop) chTop.textContent = "📖 STORY CHAPTERS (1 → 30)";
+  }
+
+  updateHUD();
+  renderWorld();
+</script>
 </body>
 </html>
+
 
