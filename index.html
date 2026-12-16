@@ -2424,7 +2424,393 @@
   updateHUD();
   renderWorld();
 </script>
+<script>
+  // =====================================
+  // GYM ANYA FIX & CHAPTERS 31–40 (PROM, SUMMER & ALUMNI ARC)
+  // =====================================
+
+  // 1. Fix renderWorld() so ANYA is always present in the GYM (Fixes CH 17 & CH 28!)
+  const _prevRenderWorld = renderWorld;
+  renderWorld = function() {
+    if (room !== "gym") {
+      _prevRenderWorld();
+      return;
+    }
+
+    entities.innerHTML = "";
+    const active = getActiveStep();
+    const targetRoom = active ? active.step.room : null;
+    const targetName = active ? active.step.target : null;
+
+    if (squadMode === "regular") {
+      eliseAvatar.style.display = "none";
+    } else {
+      eliseAvatar.style.display = "block";
+    }
+
+    // Spaced cleanly across the gym floor so all 6 characters are easy to tap
+    spawnCharacter("LISBETH", "lisbeth", 9, targetRoom === "gym" && targetName === "LISBETH");
+    spawnCharacter("TWINS", "twins", 25, targetRoom === "gym" && targetName === "TWINS");
+    spawnCharacter("COACH", "coach", 42, targetRoom === "gym" && targetName === "COACH");
+    spawnCharacter("ANYA", "anya", 59, targetRoom === "gym" && targetName === "ANYA");
+    spawnCharacter("KATIE", "katie", 75, targetRoom === "gym" && targetName === "KATIE");
+    spawnCharacter("CLAIRE", "claire", 91, targetRoom === "gym" && targetName === "CLAIRE");
+  };
+
+  // 2. Extend Story from Chapter 30 to Chapter 40 (Long, Multi-Turn Dialogue Scenes)
+  if (typeof CHAPTERS !== "undefined") {
+    const ch30 = CHAPTERS.find(c => c.title.startsWith("CH 30"));
+    if (ch30 && ch30.steps[0]) {
+      ch30.title = "CH 30: Senior Sunset Behind the Bleachers";
+      ch30.steps[0].msg = "✅ CH 30 COMPLETE! Sunset locked in—next up: Senior Prom Night in Chapter 31! 👑";
+      const lastOpt = ch30.steps[0].turns[3].options[0];
+      lastOpt.label = "Head into Senior Prom season together 👑❤️";
+      lastOpt.reply = "Anya smiles against your shoulder: 'Next stop: Senior Prom, co-captain ❤️'";
+    }
+
+    CHAPTERS.push(
+      {
+        title: "CH 31: The Senior Prom Proposal",
+        steps: [
+          {
+            room: "bleachers", target: "ANYA", hint: "BLEACHERS -> Tap ANYA (4-Turn Scene)",
+            btn: "Surprise Anya after practice ❤️",
+            turns: [
+              {
+                text: "ELISE pulls a small crimson velvet box and a handwritten Lions ticket out of her jacket behind the bleachers.",
+                options: [
+                  { id: "ch31_1", label: "Ask Anya to Senior Prom officially ❤️", title: "CH 31: Prom Proposal", effect: "Elise planned a romantic promposal for Anya.", reply: "ELISE: 'No hiding, no fake dates—will you go to Senior Prom with me, Anya?'", aD: 10 }
+                ]
+              },
+              {
+                text: "ANYA covers her mouth, eyes lighting up: 'Elise!! Look at the ticket—\"Admit Two: St. Mark's Co-Captains\"!'",
+                options: [
+                  { id: "ch31_2", label: "Slide a matching crimson corsage ribbon onto her wrist ❤️", title: "CH 31: Matching Corsage", effect: "Gave Anya a custom crimson Lions corsage.", reply: "ANYA: 'Yes!! A thousand times yes, Elise ❤️'", aD: 10 }
+                ]
+              },
+              {
+                text: "Suddenly, loud cheering erupts from the top bleacher—KATIE, CLAIRE, BRITNEY, and BAILEY were hiding with a camera!",
+                options: [
+                  { id: "ch31_3", label: "Laugh & pose with Anya for the squad photo 📸❤️", title: "CH 31: Squad Promposal Photo", effect: "Captured the promposal on film.", reply: "CLAIRE: 'Best promposal at St. Mark's history!! 💖'", bbD: 8 }
+                ]
+              },
+              {
+                text: "KATIE winks at Claire: 'Guess I have to step up my game before Friday now, Barbie.' CLAIRE blushes bright red.",
+                options: [
+                  { id: "ch31_4", label: "Get ready for Prom Night in Chapter 32 ✨", title: "CH 31: Prom Ready", effect: "Both couples are locked in for Senior Prom.", reply: "Prom night is officially on!", aD: 6, bbD: 6 }
+                ]
+              }
+            ],
+            msg: "✅ CH 31 COMPLETE! Head to the SLEEPOVER room to get ready for Senior Prom in Chapter 32!",
+            heart: "💐"
+          }
+        ]
+      },
+      {
+        title: "CH 32: Senior Prom Night",
+        steps: [
+          {
+            room: "sleepover", target: "CLAIRE", hint: "SLEEPOVER -> Tap CLAIRE (4-Turn Prom Scene)",
+            btn: "Get dressed & take Prom photos 💖",
+            turns: [
+              {
+                text: "CLAIRE spins around in a pastel pink Y2K prom dress while KATIE adjusts a sharp burgundy blazer: 'Okay be honest—how do we look?! 💖'",
+                options: [
+                  { id: "ch32_1", label: "'Literal prom royalty, BluntBarbie! 👑💖'", title: "CH 32: BluntBarbie Prom Looks", effect: "Hyped up Katie & Claire on Prom night.", reply: "KATIE grins: 'Wait till you see Anya—she's been fixing her hair for an hour.'", bbD: 10 }
+                ]
+              },
+              {
+                text: "ANYA steps out wearing a sleek crimson gown with her matching bracelet gleaming on her wrist. She freezes when she sees Elise.",
+                options: [
+                  { id: "ch32_2", label: "Take Anya's hand: 'You look breathtaking, captain ❤️'", title: "CH 32: Seeing Anya at Prom", effect: "Anya & Elise stole the spotlight at Prom.", reply: "ANYA blushes softly: 'Right back at you, co-captain ❤️'", aD: 12 }
+                ]
+              },
+              {
+                text: "At the dance, the DJ puts on a slow 2004 ballad. Right in the center of the gym floor, Anya pulls Elise close while Katie dances with Claire nearby.",
+                options: [
+                  { id: "ch32_3", label: "Slow dance with Anya in front of everyone ❤️", title: "CH 32: Prom Slow Dance", effect: "Danced openly at St. Mark's Senior Prom.", reply: "Even Father Franklin can't stop smiling when the whole senior class cheers for the National Champions! ❤️💖", aD: 12, bbD: 10 }
+                ]
+              },
+              {
+                text: "BRITNEY & BAILEY run up with two plastic tiaras: 'Unofficial Prom Queens of St. Mark's!! 👯‍♀️👑'",
+                options: [
+                  { id: "ch32_4", label: "Celebrate an unforgettable Prom Night 👑", title: "CH 32: Prom Queens", effect: "Crowned Prom icons by the squad.", reply: "A night nobody at St. Mark's will ever forget!", aD: 8 }
+                ]
+              }
+            ],
+            msg: "✅ CH 32 COMPLETE! Senior Prom was legendary—next up: Graduation Day in Chapter 33!",
+            heart: "👑"
+          }
+        ]
+      },
+      {
+        title: "CH 33: Graduation & Goodbye to St. Mark's",
+        steps: [
+          {
+            room: "hallway", target: "ANYA", hint: "HALL -> Tap ANYA (4-Turn Graduation Scene)",
+            btn: "Walk the St. Mark's hallways one last time 🎓",
+            turns: [
+              {
+                text: "Wearing burgundy graduation gowns, Elise and Anya stand by Anya's empty locker—the exact spot where the dropped note started everything.",
+                options: [
+                  { id: "ch33_1", label: "'Crazy how much changed since September ❤️'", title: "CH 33: Locker Memories", effect: "Reflected on your journey at St. Mark's.", reply: "ANYA: 'Back then I was terrified to even stand this close to you in the hall.'", aD: 10 }
+                ]
+              },
+              {
+                text: "LISBETH walks up in her graduation gown, hesitates, and offers a small nod: 'Congrats on Nationals and valedictorian, Anya. You two earned it.'",
+                options: [
+                  { id: "ch33_2", label: "Accept the truce: 'Good luck at college, Lisbeth.' 🎓", title: "CH 33: Graduation Truce", effect: "Ended high school with zero lingering bitterness.", reply: "LISBETH gives a genuine small smile and walks toward the auditorium.", tr: ["lisbeth", 15] }
+                ]
+              },
+              {
+                text: "KATIE, CLAIRE, BRITNEY, and BAILEY wave from the doors: 'Graduation caps on!! Ceremony starts in two minutes! 🎓🦁'",
+                options: [
+                  { id: "ch33_3", label: "Walk into graduation hand-in-hand with Anya 🎓❤️", title: "CH 33: Graduating Together", effect: "Graduated from St. Mark's out and proud.", reply: "As the caps fly into the air, Elise & Anya kiss amidst the cheering crowd!", aD: 12, bbD: 10 }
+                ]
+              }
+            ],
+            msg: "✅ CH 33 COMPLETE! You graduated from St. Mark's—hit the Summer Beach Road Trip in Chapter 34!",
+            heart: "🎓"
+          }
+        ]
+      },
+      {
+        title: "CH 34: Summer Beach Road Trip",
+        steps: [
+          {
+            room: "bleachers", target: "KATIE", hint: "BLEACHERS (Beach Boardwalk) -> Tap KATIE (4-Turn Scene)",
+            btn: "Arrive at the coast with the squad 🌊",
+            turns: [
+              {
+                text: "KATIE parks the convertible by the ocean boardwalk while CLAIRE blasts 2004 summer pop on the stereo: 'NO MORE BELLS! NO MORE UNIFORMS! 🌊☀️'",
+                options: [
+                  { id: "ch34_1", label: "High-five Katie & grab beach towels 🏖️💖", title: "CH 34: Summer Kickoff", effect: "Kicked off the senior summer beach trip.", reply: "CLAIRE: 'First one in the ocean buys boardwalk fries for everyone!'", bbD: 10 }
+                ]
+              },
+              {
+                text: "ANYA rolls up her jeans and splashes cold ocean water right at Elise: 'Too slow, co-captain! 😂❤️'",
+                options: [
+                  { id: "ch34_2", label: "Splash Anya back & chase her down the shoreline 🌊❤️", title: "CH 34: Ocean Splash Fight", effect: "Shared a carefree summer afternoon with Anya.", reply: "ANYA laughs breathlessly as Elise catches her around the waist by the waves ❤️", aD: 12 }
+                ]
+              },
+              {
+                text: "BRITNEY & BAILEY set up a beach bonfire pit as the sky turns orange and purple: 'Bonfire squad meeting at dusk!! 🔥👯‍♀️'",
+                options: [
+                  { id: "ch34_3", label: "Head to the bonfire with Anya & BluntBarbie 🔥", title: "CH 34: Bonfire Setup", effect: "Gathered the squad for a beach bonfire night.", reply: "The ocean breeze and crackling fire set the stage for tonight.", aD: 6, bbD: 6 }
+                ]
+              }
+            ],
+            msg: "✅ CH 34 COMPLETE! Join the Beach Bonfire in Chapter 35!",
+            heart: "🌊"
+          }
+        ]
+      },
+      {
+        title: "CH 35: Beach Bonfire Under the Stars",
+        steps: [
+          {
+            room: "sleepover", target: "ANYA", hint: "SLEEPOVER (Beach Cabin) -> Tap ANYA (4-Turn Scene)",
+            btn: "Sit by the bonfire with Anya 🔥❤️",
+            turns: [
+              {
+                text: "Wrapped in a shared Lions blanket by the beach fire, ANYA traces the stars: 'Two weeks until we move into our college apartment, Elise.'",
+                options: [
+                  { id: "ch35_1", label: "'Still feels surreal that we're actually doing this ❤️'", title: "CH 35: Moving In Together", effect: "Celebrated your upcoming move-in day.", reply: "ANYA: 'No sneaking out at 2 AM anymore—just waking up together every morning ❤️'", aD: 12 }
+                ]
+              },
+              {
+                text: "Across the fire, Claire is fast asleep wrapped in Katie's hoodie while Katie roasts marshmallows for both of them.",
+                options: [
+                  { id: "ch35_2", label: "Smile at how happy BluntBarbie is 💖", title: "CH 35: BluntBarbie Summer", effect: "Watched Katie & Claire thrive over summer.", reply: "KATIE catches your eye and raises a toasted marshmallow in a silent salute 💖", bbD: 10 }
+                ]
+              },
+              {
+                text: "ANYA leans in and kisses Elise softly by the firelight: 'Best summer of my entire life, Elise.'",
+                options: [
+                  { id: "ch35_3", label: "Stargaze together until sunrise ✨❤️", title: "CH 35: Stargazing Promise", effect: "Locked in an unforgettable summer memory.", reply: "Summer flies by—next stop: College Move-In Day!", aD: 10 }
+                ]
+              }
+            ],
+            msg: "✅ CH 35 COMPLETE! Unpack your boxes on College Move-In Day in Chapter 36!",
+            heart: "🔥"
+          }
+        ]
+      },
+      {
+        title: "CH 36: College Apartment Move-In",
+        steps: [
+          {
+            room: "sleepover", target: "ANYA", hint: "SLEEPOVER (New Apartment) -> Tap ANYA (4-Turn Scene)",
+            btn: "Unpack boxes & decorate your place 📦❤️",
+            turns: [
+              {
+                text: "Surrounded by cardboard boxes, string lights, and your gold Nationals trophy on the bookshelf, ANYA holds up a framed photo from St. Mark's.",
+                options: [
+                  { id: "ch36_1", label: "Hang the framed squad photo right above the desk 🖼️❤️", title: "CH 36: Decorating Together", effect: "Made your first apartment feel like home.", reply: "ANYA: 'Right next to our matching bracelets and burned CDs ❤️'", aD: 10 }
+                ]
+              },
+              {
+                text: "ELISE pulls two sets of apartment keys from her pocket—one with a tiny gold lion keychain for Anya.",
+                options: [
+                  { id: "ch36_2", label: "Hand Anya her apartment key 🔑❤️", title: "CH 36: Official Roommates", effect: "Officially shared keys to your first home.", reply: "ANYA smiles brightly: 'Welcome home, co-captain ❤️'", aD: 12 }
+                ]
+              },
+              {
+                text: "Your flip-phone buzzes with a text from CLAIRE: 'Katie and I just finished unpacking 15 mins away—double date in the city tomorrow?! 💖'",
+                options: [
+                  { id: "ch36_3", label: "Reply yes to the city double date! 📱💖", title: "CH 36: City Double Date Set", effect: "Planned a college double date with BluntBarbie.", reply: "Time to explore the city together!", bbD: 10 }
+                ]
+              }
+            ],
+            msg: "✅ CH 36 COMPLETE! Meet Katie & Claire in the city in Chapter 37!",
+            heart: "🔑"
+          }
+        ]
+      },
+      {
+        title: "CH 37: City Double Date with BluntBarbie",
+        steps: [
+          {
+            room: "hallway", target: "CLAIRE", hint: "HALL (City Record Shop) -> Tap CLAIRE (4-Turn Scene)",
+            btn: "Meet Katie & Claire downtown ☕💖",
+            turns: [
+              {
+                text: "CLAIRE hugs Elise and Anya outside a downtown record store while KATIE carries four iced coffees: 'Look at us—actual college adults!! 💖☕'",
+                options: [
+                  { id: "ch37_1", label: "Browse the 2004 pop & R&B vinyls together 💿", title: "CH 37: Record Store Hangout", effect: "Had a fun double date downtown.", reply: "ANYA immediately spots 'Confide in Me' on CD and holds it up laughing!", aD: 8, bbD: 8 }
+                ]
+              },
+              {
+                text: "KATIE pulls out a glossy postcard from St. Mark's: 'Coach Miller invited all four of us back this Friday to guest-choreograph for the new Lions squad!'",
+                options: [
+                  { id: "ch37_2", label: "'Britney & Bailey are senior co-captains now—we HAVE to go! 🦁'", title: "CH 37: Alumni Invite", effect: "Accepted Coach Miller's alumni coaching invite.", reply: "CLAIRE: 'Road trip back to St. Mark's gym on Friday!! 💖'", bbD: 10 }
+                ]
+              },
+              {
+                text: "ANYA squeezes Elise's hand over coffee: 'Going back to St. Mark's with zero secrets is going to feel amazing ❤️'",
+                options: [
+                  { id: "ch37_3", label: "Head back to St. Mark's Gym in Chapter 38 🦁", title: "CH 37: Return to St. Mark's", effect: "Prepared for your alumni return.", reply: "Friday can't come soon enough!", aD: 8 }
+                ]
+              }
+            ],
+            msg: "✅ CH 37 COMPLETE! Return to St. Mark's GYM as Alumni Coaches in Chapter 38!",
+            heart: "☕"
+          }
+        ]
+      },
+      {
+        title: "CH 38: Alumni Choreographers at St. Mark's",
+        steps: [
+          {
+            room: "gym", target: "COACH", hint: "GYM -> Tap COACH MILLER (4-Turn Alumni Scene)",
+            btn: "Walk into the St. Mark's Gym as Alumni 🦁🏆",
+            turns: [
+              {
+                text: "COACH MILLER blows her whistle as the new Lions team lines up: 'Listen up! Show some respect to the 2004 National Champions—Elise, Anya, Katie, and Claire!'",
+                options: [
+                  { id: "ch38_1", label: "Wave to the team & hype up Co-Captains Britney & Bailey 👯‍♀️", title: "CH 38: Alumni Welcome", effect: "Inspired the next generation of Lions dancers.", reply: "BRITNEY & BAILEY beam proudly in their captain jackets: 'Welcome back, legends!! 👯‍♀️🔥'", tr: ["twins", 15] }
+                ]
+              },
+              {
+                text: "Two nervous freshmen on the team whisper and glance at Anya & Elise holding hands—then smile when they see how confident you both are.",
+                options: [
+                  { id: "ch38_2", label: "Give the squad a pep talk about trusting each other ❤️💖", title: "CH 38: Passing the Torch", effect: "Left a lasting impact on St. Mark's culture.", reply: "ANYA: 'Never let anyone make you shrink who you are—on or off the mat ❤️'", aD: 12, bbD: 10 }
+                ]
+              },
+              {
+                text: "COACH MILLER smiles: 'Alright, show them how the championship chorus is really done!'",
+                options: [
+                  { id: "ch38_3", label: "Hit the floor for an Alumni Exhibition Dance 💃🔥", title: "CH 38: Alumni Exhibition", effect: "Danced one last routine in the St. Mark's gym.", reply: "Open 💃 LIONS BEAT and hit 6+ notes to bring the house down!", aD: 8 }
+                ]
+              }
+            ],
+            msg: "Open 📱 PHONE -> 💃 LIONS BEAT and score 6+ hits for your Alumni Exhibition!"
+          },
+          {
+            room: "phone", target: "BEAT", hint: "PHONE -> 💃 LIONS BEAT (Score 6+ Hits!)",
+            btn: "Perform Alumni Routine 💃",
+            msg: "✅ CH 38 COMPLETE! The whole gym erupts in applause—next up: Your One-Year Anniversary in Chapter 39! 🏆",
+            aD: 12, bbD: 12, heart: "🦁"
+          }
+        ]
+      },
+      {
+        title: "CH 39: One-Year Anniversary Surprise",
+        steps: [
+          {
+            room: "sleepover", target: "ANYA", hint: "SLEEPOVER (Apartment) -> Tap ANYA (4-Turn Scene)",
+            btn: "Celebrate One Year Out & Proud ❤️",
+            turns: [
+              {
+                text: "Fairy lights glow across your apartment living room as ANYA sets down a homemade cake decorated with tiny red and gold stars.",
+                options: [
+                  { id: "ch39_1", label: "'Happy one-year anniversary, my love ❤️'", title: "CH 39: One-Year Anniversary", effect: "Celebrated one full year together.", reply: "ANYA: 'One whole year of holding your hand wherever we go ❤️'", aD: 12 }
+                ]
+              },
+              {
+                text: "ANYA hands Elise a small silver charm shaped like a tiny lion to clip onto your matching bracelet.",
+                options: [
+                  { id: "ch39_2", label: "Clip the lion charm onto your bracelet 🦁❤️", title: "CH 39: Anniversary Charm", effect: "Added a gold lion charm to your matching bracelet.", reply: "ELISE pulls Anya into a long, warm hug: 'Best gift ever, Anya ❤️'", aD: 12 }
+                ]
+              },
+              {
+                text: "ANYA looks at you softly: 'Want to take a late-night drive back past St. Mark's bleachers just for fun?'",
+                options: [
+                  { id: "ch39_3", label: "Grab your keys for the Chapter 40 Grand Finale ❤️", title: "CH 39: Midnight Drive", effect: "Headed to the bleachers for the Chapter 40 Finale.", reply: "You grab your red Lions jackets and head out into the night.", aD: 10 }
+                ]
+              }
+            ],
+            msg: "✅ CH 39 COMPLETE! Go to the BLEACHERS and tap ANYA for the Chapter 40 Grand Finale!",
+            heart: "🎂"
+          }
+        ]
+      },
+      {
+        title: "CH 40: Forever & Always — True Finale",
+        steps: [
+          {
+            room: "bleachers", target: "ANYA", hint: "BLEACHERS -> Tap ANYA (5-Turn True Finale!)",
+            btn: "Celebrate 40 Chapters of ELISE OS 2004 👑❤️",
+            turns: [
+              {
+                text: "Under the quiet stadium stars at St. Mark's, Elise and Anya sit side-by-side on the top bleacher—right where Chapter 1 began.",
+                options: [
+                  { id: "ch40_1", label: "Look back at everything you survived together ❤️", title: "CH 40: Full Circle", effect: "Came full circle at the St. Mark's bleachers.", reply: "ELISE: 'From hiding dropped notes and dodging Steven to National Champions and roommates.'", aD: 10 }
+                ]
+              },
+              {
+                text: "ANYA laughs softly: 'And remember my old rule? \"No kissing on the mouth\"?'",
+                options: [
+                  { id: "ch40_2", label: "'Glad we broke that rule permanently 😜❤️'", title: "CH 40: Breaking Every Rule", effect: "Laughed over Anya's old secret rule.", reply: "ANYA grins: 'Best rule I ever broke, Elise ❤️'", aD: 12 }
+                ]
+              },
+              {
+                text: "Your flip-phone chimes one last time—a group selfie from KATIE, CLAIRE, BRITNEY, and BAILEY: 'LIONS 2004 FOREVER!! ❤️💖👯‍♀️🏆'",
+                options: [
+                  { id: "ch40_3", label: "Smile at your found family 💖👯‍♀️", title: "CH 40: Lions Family Forever", effect: "Celebrated your lifelong friendship with BluntBarbie & the Twins.", reply: "Everyone you protected and stood by is thriving.", bbD: 15 }
+                ]
+              },
+              {
+                text: "ANYA leans in under the starlight, kisses Elise slowly, and rests her head on Elise's shoulder: 'Here's to forever, co-captain.'",
+                options: [
+                  { id: "ch40_4", label: "Complete ELISE OS 2004 (40/40 Chapters) 👑❤️💖", title: "CH 40: 100% Series Completion", effect: "Completed all 40 Chapters of ELISE OS 2004!", reply: "👑 CONGRATULATIONS!! You completed all 40 Chapters of ELISE OS 2004! Check 🦋 CHOICES anytime to relive your entire journey! ❤️💖🏆", aD: 25, bbD: 25 }
+                ]
+              }
+            ],
+            msg: "👑 ALL 40 CHAPTERS COMPLETE!! Anya × Elise & BluntBarbie — Legends Forever! ❤️💖🏆",
+            heart: "👑", unlockAE: true, unlockBB: true
+          }
+        ]
+      }
+    );
+
+    const chTop = document.querySelector("#inner-chapters .os-topbar span");
+    if (chTop) chTop.textContent = "📖 STORY CHAPTERS (1 → 40)";
+  }
+
+  updateHUD();
+  renderWorld();
+</script>
 </body>
 </html>
-
 
