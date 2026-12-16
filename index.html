@@ -1927,6 +1927,814 @@
     };
   }
 </script>
+<script>
+  // =====================================
+  // PART 4: PLUG-AND-PLAY CAST & FILENAME OVERRIDE
+  // =====================================
+
+  // 1. Safely ensure SQUAD_OUTFITS exists and set exact filenames
+  window.SQUAD_OUTFITS = window.SQUAD_OUTFITS || {};
+  SQUAD_OUTFITS.elise = {
+    uniform: ["elise_tracksuit.png", "elise_annoyed.png", "elise_silly.png"],
+    regular: "elise_regular.png",
+    comp: "elise_comp.png"
+  };
+  SQUAD_OUTFITS.anya = {
+    uniform: "anya.png",
+    regular: "anya_elise.png",
+    comp: "anya_comp.png"
+  };
+  SQUAD_OUTFITS.lisbeth = {
+    uniform: "lisbeth.png",
+    regular: "lisbeth_regular.png",
+    comp: "lisbeth_comp.png"
+  };
+  SQUAD_OUTFITS.katie = {
+    uniform: "katie.png",
+    regular: "bluntbarbie_regular.png",
+    comp: "katie_comp.png"
+  };
+  SQUAD_OUTFITS.claire = {
+    uniform: "claire.png",
+    regular: "bluntbarbie_regular.png",
+    comp: "claire_comp.png"
+  };
+  SQUAD_OUTFITS.twins = {
+    uniform: "twins.png",
+    regular: "twins_regular.png",
+    comp: "twins_comp.png"
+  };
+  SQUAD_OUTFITS.coach = {
+    uniform: "coach.png",
+    regular: "coach.png",
+    comp: "coach.png"
+  };
+  SQUAD_OUTFITS.tyler = {
+    uniform: "tyler.png",
+    regular: "tyler.png",
+    comp: "tyler.png"
+  };
+  SQUAD_OUTFITS.steven = {
+    uniform: "steven.png",
+    regular: "steven.png",
+    comp: "steven.png"
+  };
+
+  // 2. Cleanly replace renderWorld so no duplicate characters spawn
+  renderWorld = function() {
+    entities.innerHTML = "";
+
+    // Hide separate Elise sprite when anya_elise.png duo art is active in Regular mode
+    if (typeof squadMode !== "undefined" && squadMode === "regular" && (room === "hallway" || room === "bleachers" || room === "sleepover")) {
+      eliseAvatar.style.display = "none";
+    } else {
+      eliseAvatar.style.display = "block";
+    }
+
+    if (room === "hallway") {
+      dialogueText.textContent = "St. Mark's Hallway: Anya is avoiding Steven while Lisbeth watches.";
+      spawnProp("🥤", "SNACKS", 42, () => walkTo(42, () => {
+        updateStats(0, 0, 15);
+        setLook(2);
+        dialogueText.textContent = "ELISE: \"Grabbed a cold soda & snacks from the hallway machine. (+15 Energy)\"";
+      }));
+
+      spawnNPC("STEVEN", "steven.png", 62, () => walkTo(50, () => {
+        setLook(1);
+        dialogueText.textContent = "STEVEN: \"Hey Elise, have you seen Anya? She's been ignoring my texts all day.\"";
+        setChoices([
+          { txt: "Cover for Anya 🙄", fn: () => { updateStats(8, 0, 0); dialogueText.textContent = "ELISE: \"She's busy with captain duties, Steven. Give her space.\" (+8% Anya×Elise)"; } },
+          { txt: "Tease him 😜", fn: () => { setLook(2); dialogueText.textContent = "ELISE: \"Maybe she's tired of pretending to care about soccer practice.\""; } }
+        ]);
+      }));
+
+      spawnNPC("ANYA", "anya.png", 84, () => walkTo(70, () => {
+        setLook(2);
+        dialogueText.textContent = "ANYA: \"Not right here, Elise—Steven is right there! Meet me behind the bleachers?\"";
+        setChoices([
+          { txt: "Touch matching bracelets ❤️", fn: () => { updateStats(8, 0, 0); popHearts("❤️", 82); dialogueText.textContent = "Anya squeezes Elise's wrist briefly before slipping away."; } },
+          { txt: "Sneak to Bleachers", fn: () => setRoom("bleachers", document.querySelectorAll(".r-pill")[2]) }
+        ]);
+      }));
+
+      spawnNPC("LISBETH", "lisbeth.png", 16, () => walkTo(30, () => {
+        setLook(1);
+        dialogueText.textContent = "LISBETH: \"I'm only trying to help Anya keep the Lions together while Grace is in the hospital.\"";
+        setChoices([
+          { txt: "Call her bluff 🙄", fn: () => { updateStats(3, 0, 0); dialogueText.textContent = "ELISE: \"Save the saint act, Lisbeth. Nobody invited you onto this squad.\""; } },
+          { txt: "Go to Gym 💃", fn: () => setRoom("gym", document.querySelectorAll(".r-pill")[1]) }
+        ]);
+      }));
+    }
+
+    else if (room === "gym") {
+      dialogueText.textContent = "Lions Gym: Coach Miller, Britney & Bailey, and BluntBarbie are rehearsing!";
+      spawnNPC("LISBETH", "lisbeth.png", 14, () => walkTo(26, () => {
+        setLook(1);
+        dialogueText.textContent = "LISBETH: \"If I take Grace's spot in the front formation, we'll definitely win Regionals.\"";
+        setChoices([{ txt: "Shut her down 🙄", fn: () => { dialogueText.textContent = "ELISE: \"Over my dead body, Lisbeth.\""; } }]);
+      }));
+
+      spawnNPC("TWINS", "twins.png", 36, () => walkTo(30, () => {
+        setLook(0);
+        dialogueText.textContent = "BRITNEY & BAILEY: \"Co-captain! Tell us our twin sync in 'Confide in Me' isn't totally flawless!\"";
+        setChoices([
+          { txt: "Hype the twins 🦁", fn: () => { updateStats(3, 3, 5); popHearts("🦁", 36); dialogueText.textContent = "ELISE: \"Nobody touches Britney & Bailey's sync. Regionals is ours.\""; } },
+          { txt: "Run Beat Mini-Game 💃", fn: () => openDirectApp("beat") }
+        ]);
+      }));
+
+      spawnNPC("COACH", "coach.png", 56, () => walkTo(48, () => {
+        setLook(0);
+        dialogueText.textContent = "COACH MILLER: \"Lions! Tight formations, sharp arms—show the judges why St. Mark's runs Regionals!\"";
+        setChoices([
+          { txt: "Promise 1st place 🔥", fn: () => { updateStats(4, 4, 0); dialogueText.textContent = "ELISE: \"Don't worry Coach, Anya and I have the squad locked in.\""; } },
+          { txt: "Start Regionals 🏆", fn: () => startRegionalsEvent() }
+        ]);
+      }));
+
+      spawnNPC("KATIE", "katie.png", 74, () => walkTo(64, () => {
+        setLook(2);
+        dialogueText.textContent = "KATIE: \"Elise, tell Claire she doesn't need to stress about Coach Miller watching our counts.\"";
+        setChoices([
+          { txt: "Ship BluntBarbie 💖", fn: () => { updateStats(0, 8, 0); popHearts("💖", 80); dialogueText.textContent = "ELISE: \"You two are literally attached at the hip anyway.\""; } },
+          { txt: "Bedazzle Jackets ✨", fn: () => openDirectApp("bedazzle") }
+        ]);
+      }));
+
+      spawnNPC("CLAIRE", "claire.png", 88, () => walkTo(76, () => {
+        setLook(2);
+        dialogueText.textContent = "CLAIRE: \"OMG Elise, did you finish bedazzling the Regionals warmups yet?!\"";
+        setChoices([
+          { txt: "Tease her about Katie 😜", fn: () => { updateStats(0, 10, 0); popHearts("💖", 82); dialogueText.textContent = "Claire blushes and hides behind Katie's shoulder!"; } },
+          { txt: "Run 'Confide in Me' 💃", fn: () => openDirectApp("beat") }
+        ]);
+      }));
+    }
+
+    else if (room === "bleachers") {
+      dialogueText.textContent = "Behind the Bleachers: Away from St. Mark's eyes & Father Franklin.";
+      spawnNPC("TYLER", "tyler.png", 22, () => walkTo(36, () => {
+        setLook(1);
+        dialogueText.textContent = "TYLER: \"Yo Elise, what's really going on with the Lions? Everyone's acting super weird since Halloween.\"";
+        setChoices([
+          { txt: "Shut down rumors 🙄", fn: () => { updateStats(4, 2, 0); dialogueText.textContent = "ELISE: \"Mind your own business, Tyler. It's just stress before Regionals.\""; } },
+          { txt: "Ask about Steven 👀", fn: () => { dialogueText.textContent = "TYLER: \"Steven's clueless as usual—he has no idea why Anya's blowing him off.\""; } }
+        ]);
+      }));
+
+      spawnNPC("ANYA", "anya.png", 78, () => walkTo(62, () => {
+        setLook(2);
+        dialogueText.textContent = "ANYA: \"You know my rule—no kissing on the mouth...\"";
+        setChoices([
+          { txt: "Kiss her cheek & tease ❤️", fn: () => { updateStats(12, 0, 5); popHearts("❤️", 76); setLook(2); dialogueText.textContent = "ELISE: \"Whatever you say, captain.\" Anya melts immediately."; } },
+          { txt: "Take secret selfie 📸", fn: () => openDirectApp("cam") }
+        ]);
+      }));
+    }
+
+    else if (room === "sleepover") {
+      dialogueText.textContent = "Lions Sleepover: Off the clock from Catholic school guilt!";
+      spawnNPC("KATIE", "katie.png", 20, () => walkTo(34, () => {
+        setLook(2);
+        dialogueText.textContent = "KATIE: \"Claire's already asleep on my shoulder, don't wake her up.\"";
+        setChoices([{ txt: "Snap BluntBarbie pic 💖", fn: () => { updateStats(0, 12, 5); popHearts("💖", 28); dialogueText.textContent = "ELISE: \"Best 'just best friends' at St. Mark's.\""; } }]);
+      }));
+
+      spawnNPC("CLAIRE", "claire.png", 34, () => walkTo(46, () => {
+        setLook(2);
+        dialogueText.textContent = "CLAIRE: \"Are you and Anya gonna sneak out to the kitchen again? 👀\"";
+        setChoices([{ txt: "Play it cool 😜", fn: () => { updateStats(5, 6, 0); dialogueText.textContent = "ELISE: \"Mind your business, Barbie.\""; } }]);
+      }));
+
+      spawnNPC("ANYA", "anya.png", 78, () => walkTo(62, () => {
+        setLook(0);
+        dialogueText.textContent = "ANYA: \"Everyone's finally asleep... put your headphones on with me?\"";
+        setChoices([{ txt: "Share earbuds ❤️", fn: () => { updateStats(15, 0, 10); popHearts("❤️", 78); dialogueText.textContent = "Elise and Anya stay up talking till 3 AM."; } }]);
+      }));
+    }
+  };
+
+  // 3. Safely add Contacts only if they don't already exist
+  const contactBarEl = document.querySelector(".contact-bar");
+  if (contactBarEl) {
+    [
+      { id: "twins", label: "TWINS 👯‍♀️" },
+      { id: "coach", label: "COACH" },
+      { id: "steven", label: "STEVEN" },
+      { id: "tyler", label: "TYLER" }
+    ].forEach(c => {
+      if (!document.getElementById("tab-" + c.id)) {
+        const btn = document.createElement("button");
+        btn.className = "c-tab";
+        btn.id = "tab-" + c.id;
+        btn.textContent = c.label;
+        btn.onclick = () => pickContact(c.id);
+        contactBarEl.appendChild(btn);
+      }
+    });
+  }
+
+  THREADS.twins = THREADS.twins || [{ dir: "in", txt: "BRITNEY & BAILEY: Elise!! did u see Lisbeth trying to copy our counts today?! 🙄" }];
+  SMS_DB.twins = [{
+    cat: "Twin Tea 👯‍♀️",
+    opts: [
+      { q: "nobody out-dances Britney & Bailey, ignore her 🔥", a: "PERIODD CO-CAPTAIN!! Lions on top 🦁❤️", aD: 3, bbD: 3, lk: 2 },
+      { q: "make sure u two wear the blue comp outfits Friday", a: "already steamed & hair bows ready!! ✨", lk: 0 },
+      { q: "cover for me & Anya if Coach asks where we went 👀", a: "say less, we got u ❤️", aD: 6, lk: 2 }
+    ]
+  }];
+
+  THREADS.coach = THREADS.coach || [{ dir: "in", txt: "COACH MILLER: Elise, make sure Anya and the Lions are ready for 'Confide in Me' run-throughs." }];
+  SMS_DB.coach = [{
+    cat: "Regionals 🏆",
+    opts: [
+      { q: "squad is 100% ready Coach, we're taking 1st place", a: "That's the leadership I expect from my co-captain!", aD: 2, bbD: 2, lk: 0 },
+      { q: "Lisbeth is trying to change our formation without asking", a: "I'll handle Lisbeth. You and Anya keep the routine clean.", lk: 1 }
+    ]
+  }];
+
+  THREADS.steven = THREADS.steven || [{ dir: "in", txt: "STEVEN: yo Elise is Anya with u right now? she's not answering my calls" }];
+  SMS_DB.steven = [{
+    cat: "Distract Him 🙄",
+    opts: [
+      { q: "she's in the gym with Coach Miller, leave her alone", a: "oh okay thanks, tell her to call me after practice", aD: 6, lk: 1 },
+      { q: "maybe take a hint bro 😂", a: "what is that supposed to mean??", aD: 8, lk: 2 },
+      { q: "focus on soccer practice Steven", a: "whatever, see u at assembly.", aD: 4, lk: 1 }
+    ]
+  }];
+
+  THREADS.tyler = THREADS.tyler || [{ dir: "in", txt: "TYLER: yo Elise what is going on with Father Franklin questioning everyone?" }];
+  SMS_DB.tyler = [{
+    cat: "School Rumors 👀",
+    opts: [
+      { q: "nothing to do with the Lions, tell everyone to chill", a: "got u, people at St. Mark's are way too dramatic anyway", lk: 0 },
+      { q: "keep Steven distracted during lunch for me 😂", a: "say less, I'll drag him to the soccer field", aD: 7, lk: 2 }
+    ]
+  }];
+
+  renderWorld();
+</script>
+<script>
+  // =====================================
+  // PART 5: RELATIONSHIP MEMORY, MULTI-TURN CALLS & 4 NEW PLOTS
+  // =====================================
+
+  // 1. Individual Character Trust & Attitude Memory (-100 to 100)
+  window.charTrust = {
+    anya: 80,
+    lisbeth: 30,
+    katie: 80,
+    claire: 80,
+    twins: 70,
+    coach: 65,
+    steven: 45,
+    tyler: 55
+  };
+
+  window.plotProgress = {
+    distractSteven: 0, // 0: Not started, 1: Talked to Tyler, 2: Texted Steven, 3: Complete!
+    twinAlibi: 0,      // 0: Not started, 1: Twins agreed, 2: Coach convinced, 3: Complete!
+    lisbethTrap: 0,    // 0: Not started, 1: Clues from Katie/Claire, 2: Confronted Lisbeth, 3: Complete!
+    bluntBarbie: 0     // 0: Not started, 1: Wingwoman in Gym, 2: Sleepover Confession, 3: Complete!
+  };
+
+  // Load saved trust & plots if available
+  try {
+    const extraSave = JSON.parse(localStorage.getItem("elise_os_rpg_v1") || "{}");
+    if (extraSave.charTrust) Object.assign(charTrust, extraSave.charTrust);
+    if (extraSave.plotProgress) Object.assign(plotProgress, extraSave.plotProgress);
+  } catch (e) {}
+
+  function saveRpgState() {
+    try {
+      localStorage.setItem("elise_os_rpg_v1", JSON.stringify({ charTrust, plotProgress }));
+    } catch (e) {}
+  }
+
+  function modTrust(who, amount) {
+    if (charTrust[who] === undefined) return;
+    charTrust[who] = Math.max(0, Math.min(100, charTrust[who] + amount));
+    saveRpgState();
+  }
+
+  function getAttitude(who) {
+    const t = charTrust[who] || 50;
+    if (t >= 80) return "LOYAL / OBSESSED";
+    if (t >= 60) return "FRIENDLY";
+    if (t >= 40) return "NEUTRAL / CAUTIOUS";
+    if (t >= 20) return "COLD / ANNOYED";
+    return "HOSTILE / ENEMY";
+  }
+
+  // 2. Add "📋 PLOTS & TRUST" App to Flip-Phone Home Grid
+  const appGrid5 = document.querySelector(".app-grid");
+  const phoneOS5 = document.getElementById("phoneOS");
+
+  if (appGrid5 && phoneOS5) {
+    const plotTile = document.createElement("div");
+    plotTile.className = "app-icon";
+    plotTile.innerHTML = `<span class="em">📋</span><span class="lbl">PLOTS & REP</span>`;
+    plotTile.onclick = () => {
+      openInnerApp("plots");
+      renderPlotsApp();
+    };
+    appGrid5.appendChild(plotTile);
+
+    const plotAppDiv = document.createElement("div");
+    plotAppDiv.className = "inner-app";
+    plotAppDiv.id = "inner-plots";
+    plotAppDiv.innerHTML = `
+      <div class="os-topbar" style="background:var(--burgundy);">
+        <span>📋 ACTIVE PLOTS & REPUTATION</span>
+        <button class="os-btn-sm" onclick="closeInnerApp()">APPS</button>
+      </div>
+      <div class="chat-box" id="plotsContent" style="background:#f7f2eb;gap:7px;"></div>
+    `;
+    phoneOS5.appendChild(plotAppDiv);
+
+    // 3. Full Interactive Multi-Turn Phone Call Screen (#inner-call)
+    const callAppDiv = document.createElement("div");
+    callAppDiv.className = "inner-app";
+    callAppDiv.id = "inner-call";
+    callAppDiv.innerHTML = `
+      <div class="os-topbar" style="background:#1b4332;color:#fff;">
+        <span id="liveCallHeader">📞 ON CALL...</span>
+        <button class="os-btn-sm" style="background:#c92a2a;color:#fff;" onclick="endLiveCall()">HANG UP</button>
+      </div>
+      <div class="game-wrap" style="justify-content:space-between;background:#eef5fc;padding:10px;">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+          <img id="callAvatar" src="anya.png" style="height:105px;object-fit:contain;border:2px solid #1d3557;border-radius:14px;background:#fff;padding:4px;" />
+          <div id="callAttitudeTag" style="font-size:0.58rem;font-weight:bold;background:#1d3557;color:#ebd078;padding:2px 7px;border-radius:8px;">STATUS: FRIENDLY</div>
+        </div>
+        <div id="callDialogueBox" style="width:100%;background:#fff;border:1.5px solid #1d3557;border-radius:10px;padding:8px;font-size:0.68rem;font-weight:bold;min-height:68px;display:flex;align-items:center;justify-content:center;text-align:center;">
+          "Hey Elise, can you talk right now?"
+        </div>
+        <div id="callChoicesBox" style="width:100%;display:flex;flex-direction:column;gap:5px;"></div>
+      </div>
+    `;
+    phoneOS5.appendChild(callAppDiv);
+  }
+
+  window.renderPlotsApp = function() {
+    const box = document.getElementById("plotsContent");
+    const plots = [
+      {
+        name: "1. Operation Distract Steven",
+        step: plotProgress.distractSteven,
+        max: 3,
+        hint: plotProgress.distractSteven === 0 ? "Talk to Tyler at the Bleachers to set up a soccer distraction."
+            : plotProgress.distractSteven === 1 ? "Talk to Steven in the Hallway to send him to the field."
+            : plotProgress.distractSteven === 2 ? "Meet Anya behind the Bleachers while Steven is gone!"
+            : "✅ COMPLETE! Steven is completely clueless."
+      },
+      {
+        name: "2. The Twins' Twin-Swap Alibi",
+        step: plotProgress.twinAlibi,
+        max: 3,
+        hint: plotProgress.twinAlibi === 0 ? "Talk to Britney & Bailey in the Gym and hype their sync."
+            : plotProgress.twinAlibi === 1 ? "Talk to Coach Miller in the Gym while the Twins cover for you."
+            : "✅ COMPLETE! Britney & Bailey are your permanent alibi."
+      },
+      {
+        name: "3. Exposing Lisbeth's Blackmail",
+        step: plotProgress.lisbethTrap,
+        max: 2,
+        hint: plotProgress.lisbethTrap === 0 ? "Talk to Katie or Claire in the Gym to get dirt on Lisbeth."
+            : plotProgress.lisbethTrap === 1 ? "Confront Lisbeth in the Hallway with the receipts!"
+            : "✅ COMPLETE! Lisbeth backed off Anya."
+      },
+      {
+        name: "4. BluntBarbie Sleepover Setup",
+        step: plotProgress.bluntBarbie,
+        max: 2,
+        hint: plotProgress.bluntBarbie === 0 ? "Play wingwoman for Katie & Claire in the Gym."
+            : plotProgress.bluntBarbie === 1 ? "Visit the Sleepover room to lock in their confession!"
+            : "✅ COMPLETE! Katie & Claire are official."
+      }
+    ];
+
+    let html = `<div style="font-weight:bold;color:#7a1020;font-size:0.72rem;">🎬 STORYLINES & PLOTS:</div>`;
+    plots.forEach(p => {
+      html += `
+        <div class="msg-bubble in" style="max-width:100%;border-left:4px solid ${p.step >= p.max ? '#2b9348' : '#7a1020'};">
+          <b>${p.name} (${Math.min(p.step, p.max)}/${p.max})</b><br>
+          <span style="font-size:0.62rem;opacity:0.85;">${p.hint}</span>
+        </div>
+      `;
+    });
+
+    html += `<div style="font-weight:bold;color:#7a1020;font-size:0.72rem;margin-top:4px;">📊 HOW THEY TREAT ELISE:</div>`;
+    Object.keys(charTrust).forEach(k => {
+      html += `
+        <div class="msg-bubble in" style="max-width:100%;display:flex;justify-content:space-between;">
+          <span><b>${k.toUpperCase()}</b> (${charTrust[k]}%)</span>
+          <span style="color:#7a1020;">${getAttitude(k)}</span>
+        </div>
+      `;
+    });
+
+    box.innerHTML = html;
+  };
+
+  // 4. Multi-Turn Interactive Phone Call Engine
+  const LIVE_CALL_TREES = {
+    anya: {
+      img: "anya.png",
+      start: () => charTrust.anya >= 75
+        ? "ANYA (Whispering): \"Elise, I'm hiding in the empty choir room... I miss you. Can we talk?\""
+        : "ANYA (Stressed): \"Elise, people are staring at us in the hall. You have to stop being so obvious!\"",
+      opts: [
+        {
+          txt: "Calm her down & reassure her ❤️",
+          reply: "ANYA: \"Okay... sorry I snapped. When you talk like that I forget everyone else exists. Meet at the bleachers?\"",
+          trust: 8, aD: 8,
+          next: [
+            { txt: "On my way right now ❤️", endMsg: "ANYA: \"Hurry before 5th period bell! ❤️\"", aD: 6 },
+            { txt: "Bring our matching bracelets", endMsg: "ANYA: \"Never take mine off. See you in 2 mins.\"", aD: 8 }
+          ]
+        },
+        {
+          txt: "Tease her about Steven 😜",
+          reply: "ANYA: \"Ugh don't say his name right now, you know he means nothing compared to you...\"",
+          trust: 4, aD: 5,
+          next: [
+            { txt: "Then ditch him after school", endMsg: "ANYA: \"Deal. Tell Tyler to keep him busy at practice!\"", aD: 7 },
+            { txt: "Keep acting innocent 🙄", endMsg: "ANYA: \"Elise stoppp you're making me blush in the hallway!\"", aD: 5 }
+          ]
+        }
+      ]
+    },
+    lisbeth: {
+      img: "lisbeth.png",
+      start: () => charTrust.lisbeth >= 55
+        ? "LISBETH: \"Elise, since we're actually getting along... Coach Miller wants our final Regionals lineup.\""
+        : "LISBETH: \"If you don't stop interfering with Anya and me, Father Franklin might hear about Halloween.\"",
+      opts: [
+        {
+          txt: "Call her bluff & threaten back 🙄",
+          reply: "LISBETH: \"You think you're untouchable because you're co-captain. Watch what happens Friday.\"",
+          trust: -12, aD: 4,
+          next: [
+            { txt: "Try me, Lisbeth.", endMsg: "LISBETH: *Click — hung up angrily*", trust: -5 },
+            { txt: "The whole squad backs me, not you.", endMsg: "LISBETH: \"We'll see about that at rehearsal.\"", trust: -4 }
+          ]
+        },
+        {
+          txt: "Play smart & pretend to cooperate 🐍",
+          reply: "LISBETH: \"...Good. Keep the Lions focused on 'Confide in Me' and stay out of my way.\"",
+          trust: 10,
+          next: [
+            { txt: "Fine, just don't mess up our counts.", endMsg: "LISBETH: \"I never miss a beat, Elise.\"", trust: 5 },
+            { txt: "See you in the gym.", endMsg: "LISBETH: \"Don't be late.\"", trust: 3 }
+          ]
+        }
+      ]
+    },
+    twins: {
+      img: "twins.png",
+      start: () => "BRITNEY & BAILEY: \"ELISE!! Emergency!! Lisbeth just tried to steal our front-row mirror spot!\"",
+      opts: [
+        {
+          txt: "Back the Twins 100% 👯‍♀️",
+          reply: "BRITNEY & BAILEY: \"WE LOVE YOU CO-CAPTAIN!! Also we saw Steven looking for Anya—want us to stall him?\"",
+          trust: 12,
+          next: [
+            { txt: "Yes! Tell him Anya went home sick 😂", endMsg: "TWINS: \"On it!! Best alibi ever 🦁❤️\"", aD: 8, trust: 6 },
+            { txt: "Just keep him out of the gym!", endMsg: "TWINS: \"Locked and loaded!\"", aD: 5, trust: 4 }
+          ]
+        },
+        {
+          txt: "Tell them to handle it themselves",
+          reply: "BRITNEY & BAILEY: \"Ugh fine, thought you had our backs...\"",
+          trust: -10,
+          next: [
+            { txt: "Sorry, just stressed about Regionals", endMsg: "TWINS: \"Okay fine, we forgive u!\"", trust: 4 }
+          ]
+        }
+      ]
+    },
+    tyler: {
+      img: "tyler.png",
+      start: () => charTrust.tyler >= 60
+        ? "TYLER: \"Yo Elise, my favorite Lions captain! Steven's asking me where Anya is again.\""
+        : "TYLER: \"Hey Elise, why are you always telling Steven to get lost?\"",
+      opts: [
+        {
+          txt: "Ask Tyler to drag Steven to soccer practice ⚽",
+          reply: "TYLER: \"Haha say less, I'll tell him Coach is scouting today. You owe me one!\"",
+          trust: 10, aD: 8,
+          next: [
+            { txt: "You're a lifesaver Tyler 🔥", endMsg: "TYLER: \"Anytime! Go hang with Anya.\"", aD: 5 }
+          ]
+        },
+        {
+          txt: "Ask for St. Mark's hallway gossip 👀",
+          reply: "TYLER: \"Word is Father Franklin is checking locker logs from Halloween night.\"",
+          trust: 6,
+          next: [
+            { txt: "Thanks for the heads up!", endMsg: "TYLER: \"Stay sharp out there.\"", trust: 4 }
+          ]
+        }
+      ]
+    }
+  };
+
+  window.answerCall = function() {
+    document.getElementById("incomingCall").classList.remove("ringing");
+    const callerKey = LIVE_CALL_TREES[currentCaller] ? currentCaller : "anya";
+    startInteractiveCall(callerKey);
+  };
+
+  window.startInteractiveCall = function(who) {
+    beep(820, 0.08);
+    togglePhoneOS(true);
+    openInnerApp("call");
+    const tree = LIVE_CALL_TREES[who] || LIVE_CALL_TREES.anya;
+    document.getElementById("liveCallHeader").textContent = "📞 CALL: " + who.toUpperCase();
+    document.getElementById("callAvatar").src = tree.img;
+    document.getElementById("callAttitudeTag").textContent = `${who.toUpperCase()}: ${getAttitude(who)} (${charTrust[who]}%)`;
+    document.getElementById("callDialogueBox").textContent = tree.start();
+
+    const cBox = document.getElementById("callChoicesBox");
+    cBox.innerHTML = "";
+    tree.opts.forEach(opt => {
+      const btn = document.createElement("button");
+      btn.className = "hw-key";
+      btn.style.cssText = "width:100%;padding:6px;font-size:0.65rem;";
+      btn.textContent = opt.txt;
+      btn.onclick = () => {
+        beep(700);
+        modTrust(who, opt.trust || 0);
+        updateStats(opt.aD || 0, opt.bbD || 0, 0);
+        document.getElementById("callDialogueBox").textContent = opt.reply;
+        cBox.innerHTML = "";
+        opt.next.forEach(n => {
+          const b2 = document.createElement("button");
+          b2.className = "hw-key phone-open";
+          b2.style.cssText = "width:100%;padding:6px;font-size:0.65rem;";
+          b2.textContent = n.txt;
+          b2.onclick = () => {
+            beep(860);
+            modTrust(who, n.trust || 0);
+            updateStats(n.aD || 0, n.bbD || 0, 0);
+            document.getElementById("callDialogueBox").textContent = n.endMsg;
+            cBox.innerHTML = `<button class="hw-key red" style="width:100%;padding:6px;" onclick="endLiveCall()">END CALL</button>`;
+          };
+          cBox.appendChild(b2);
+        });
+      };
+      cBox.appendChild(btn);
+    });
+  };
+
+  window.endLiveCall = function() {
+    beep(420);
+    closeInnerApp();
+    togglePhoneOS(false);
+  };
+
+  // 5. Deep Multi-Turn World Interactions Based on Reputation & Active Plots
+  const _v4RenderWorld = renderWorld;
+  renderWorld = function() {
+    _v4RenderWorld();
+
+    // Override character click handlers with dynamic multi-turn attitude & plot dialogues!
+    const npcs = entities.querySelectorAll(".npc");
+    npcs.forEach(npc => {
+      const label = npc.querySelector(".name-tag").textContent;
+
+      if (label.includes("TYLER")) {
+        npc.onclick = (e) => {
+          e.stopPropagation();
+          walkTo(36, () => {
+            setLook(charTrust.tyler >= 50 ? 2 : 1);
+            if (charTrust.tyler < 30) {
+              dialogueText.textContent = "TYLER (Cold): \"Why would I help you after the way you talked to me?\"";
+              setChoices([{ txt: "Apologize & offer snacks", fn: () => { modTrust("tyler", 15); dialogueText.textContent = "TYLER: \"Alright cool, we're good.\""; } }]);
+            } else {
+              dialogueText.textContent = "TYLER: \"Yo Elise! Steven's looking all over for Anya. Want me to run interference?\"";
+              setChoices([
+                {
+                  txt: "Start Plot: Distract Steven ⚽",
+                  fn: () => {
+                    plotProgress.distractSteven = Math.max(plotProgress.distractSteven, 1);
+                    modTrust("tyler", 10);
+                    saveRpgState();
+                    dialogueText.textContent = "TYLER: \"Done! Go tell Steven in the Hallway that Coach needs him on the field!\" (Plot Step 1/3)";
+                  }
+                },
+                {
+                  txt: "Call Tyler on Flip-Phone 📞",
+                  fn: () => startInteractiveCall("tyler")
+                }
+              ]);
+            }
+          });
+        };
+      }
+
+      if (label.includes("STEVEN")) {
+        npc.onclick = (e) => {
+          e.stopPropagation();
+          walkTo(50, () => {
+            if (charTrust.steven < 25) {
+              setLook(1);
+              dialogueText.textContent = "STEVEN (Suspicious): \"I'm not stupid, Elise. Why are you always hiding Anya from me?!\"";
+              setChoices([
+                { txt: "Play innocent & smooth it over", fn: () => { modTrust("steven", 12); dialogueText.textContent = "STEVEN: \"...Fine. Just tell her to text me.\""; } }
+              ]);
+            } else {
+              setLook(2);
+              dialogueText.textContent = "STEVEN: \"Hey Elise, any idea where Anya went?\"";
+              setChoices([
+                {
+                  txt: plotProgress.distractSteven === 1 ? "Send him to Tyler's practice! ⚽" : "Tell him she's in the Gym",
+                  fn: () => {
+                    if (plotProgress.distractSteven === 1) {
+                      plotProgress.distractSteven = 2;
+                      modTrust("steven", 8);
+                      updateStats(10, 0, 0);
+                      saveRpgState();
+                      dialogueText.textContent = "STEVEN: \"Oh snap, thanks for telling me!\" *Runs to soccer field* — Go meet Anya at the Bleachers! (Step 2/3)";
+                    } else {
+                      modTrust("steven", 5);
+                      dialogueText.textContent = "STEVEN: \"Cool, thanks Elise.\"";
+                    }
+                  }
+                },
+                {
+                  txt: "Roast him brutally 🙄",
+                  fn: () => {
+                    modTrust("steven", -15);
+                    setLook(1);
+                    dialogueText.textContent = "STEVEN: \"Wow, real mature Elise.\" (Steven now distrusts you!)";
+                  }
+                }
+              ]);
+            }
+          });
+        };
+      }
+
+      if (label.includes("TWINS")) {
+        npc.onclick = (e) => {
+          e.stopPropagation();
+          walkTo(30, () => {
+            setLook(2);
+            dialogueText.textContent = `BRITNEY & BAILEY (${getAttitude("twins")}): "Co-captain! Need twin backup today?"`;
+            setChoices([
+              {
+                txt: "Start Plot: Twin-Swap Alibi 👯‍♀️",
+                fn: () => {
+                  plotProgress.twinAlibi = Math.max(plotProgress.twinAlibi, 1);
+                  modTrust("twins", 10);
+                  saveRpgState();
+                  dialogueText.textContent = "TWINS: \"We'll tell Coach Miller you and Anya are fitting costumes! Go talk to Coach!\" (Step 1/3)";
+                }
+              },
+              {
+                txt: "Live Call with Twins 📞",
+                fn: () => startInteractiveCall("twins")
+              }
+            ]);
+          });
+        };
+      }
+
+      if (label.includes("COACH")) {
+        npc.onclick = (e) => {
+          e.stopPropagation();
+          walkTo(48, () => {
+            setLook(0);
+            dialogueText.textContent = `COACH MILLER (${getAttitude("coach")}): "Elise, where is Anya? Regionals counts have to be locked today."`;
+            setChoices([
+              {
+                txt: plotProgress.twinAlibi === 1 ? "Use Twins' Costume Alibi ✨" : "Promise we're ready 🔥",
+                fn: () => {
+                  if (plotProgress.twinAlibi === 1) {
+                    plotProgress.twinAlibi = 3;
+                    modTrust("coach", 15);
+                    updateStats(10, 5, 0);
+                    saveRpgState();
+                    dialogueText.textContent = "COACH MILLER: \"Britney & Bailey already told me! Great teamwork, Elise.\" (Twin Alibi Plot Complete! 🏆)";
+                  } else {
+                    modTrust("coach", 6);
+                    dialogueText.textContent = "COACH MILLER: \"Good. Keep Lisbeth from changing the choreography.\"";
+                  }
+                }
+              },
+              {
+                txt: "Start Regionals 🏆",
+                fn: () => startRegionalsEvent()
+              }
+            ]);
+          });
+        };
+      }
+
+      if (label.includes("LISBETH")) {
+        npc.onclick = (e) => {
+          e.stopPropagation();
+          walkTo(30, () => {
+            setLook(1);
+            if (charTrust.lisbeth <= 20) {
+              dialogueText.textContent = "LISBETH (Hostile): \"Stay out of my way, Elise, or Father Franklin gets an anonymous note.\"";
+            } else {
+              dialogueText.textContent = `LISBETH (${getAttitude("lisbeth")}): "I'm only doing what's best for the Lions, Elise."`;
+            }
+            setChoices([
+              {
+                txt: plotProgress.lisbethTrap >= 1 ? "Expose her with Katie's receipts! 🔥" : "Confront her 🙄",
+                fn: () => {
+                  if (plotProgress.lisbethTrap >= 1) {
+                    plotProgress.lisbethTrap = 2;
+                    modTrust("lisbeth", -10);
+                    updateStats(12, 5, 0);
+                    saveRpgState();
+                    dialogueText.textContent = "LISBETH freezes when Elise shows Katie & Claire's receipts! \"Fine... I'll back off Anya.\" (Plot Complete! ✅)";
+                  } else {
+                    modTrust("lisbeth", -8);
+                    dialogueText.textContent = "ELISE: \"Keep telling yourself that, Lisbeth.\"";
+                  }
+                }
+              },
+              {
+                txt: "Live Call Confrontation 📞",
+                fn: () => startInteractiveCall("lisbeth")
+              }
+            ]);
+          });
+        };
+      }
+
+      if (label.includes("KATIE") || label.includes("CLAIRE")) {
+        npc.onclick = (e) => {
+          e.stopPropagation();
+          walkTo(64, () => {
+            setLook(2);
+            dialogueText.textContent = "KATIE & CLAIRE: \"Elise! We overheard Lisbeth plotting by the lockers—and we need sleepover advice 💖\"";
+            setChoices([
+              {
+                txt: "Get Lisbeth dirt (Plot 3) 🔍",
+                fn: () => {
+                  plotProgress.lisbethTrap = Math.max(plotProgress.lisbethTrap, 1);
+                  modTrust("katie", 8);
+                  modTrust("claire", 8);
+                  saveRpgState();
+                  dialogueText.textContent = "KATIE: \"She faked Coach's signature on the lineup sheet! Go confront her in the Hallway!\" (Step 1/2)";
+                }
+              },
+              {
+                txt: "Wingwoman BluntBarbie (Plot 4) 💖",
+                fn: () => {
+                  plotProgress.bluntBarbie = Math.max(plotProgress.bluntBarbie, 1);
+                  updateStats(0, 10, 0);
+                  popHearts("💖", 78);
+                  saveRpgState();
+                  dialogueText.textContent = "CLAIRE blushes furiously! \"Meet us in the SLEEPOVER room tonight!\" (Step 1/2)";
+                }
+              }
+            ]);
+          });
+        };
+      }
+
+      if (label.includes("ANYA")) {
+        npc.onclick = (e) => {
+          e.stopPropagation();
+          walkTo(68, () => {
+            setLook(2);
+            if (room === "bleachers" && plotProgress.distractSteven === 2) {
+              plotProgress.distractSteven = 3;
+              updateStats(15, 0, 10);
+              popHearts("❤️", 76);
+              saveRpgState();
+              dialogueText.textContent = "ANYA: \"Steven's at soccer practice?! Best co-captain ever ❤️\" *Anya breaks her rule and kisses Elise's cheek!* (Plot Complete! ✅)";
+              return;
+            }
+            if (room === "sleepover" && plotProgress.bluntBarbie === 1) {
+              plotProgress.bluntBarbie = 2;
+              updateStats(8, 15, 10);
+              popHearts("💖", 50);
+              saveRpgState();
+              dialogueText.textContent = "SLEEPOVER CONFESSION: Katie & Claire finally admit they're together while Anya & Elise cheer them on! (Plot Complete! 💖)";
+              return;
+            }
+            dialogueText.textContent = `ANYA (${getAttitude("anya")}): "I'm so glad you're here, Elise... St. Mark's is driving me crazy."`;
+            setChoices([
+              { txt: "Live Call / Deep Talk 📞", fn: () => startInteractiveCall("anya") },
+              { txt: "Hold hands & touch bracelets ❤️", fn: () => { modTrust("anya", 8); updateStats(8, 0, 5); popHearts("❤️", 76); dialogueText.textContent = "Anya smiles softly and leans against Elise."; } }
+            ]);
+          });
+        };
+      }
+    });
+  };
+
+  renderWorld();
+</script>
 </body>
 </html>
+
 
